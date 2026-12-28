@@ -13,9 +13,9 @@ export interface ContributionDay {
 
 export interface Sheep {
   state: State;
-  /** 올해 먹은 풀을 7로 나눈 몫 */
+  /** 먹은 풀을 7로 나눈 몫 */
   wool: number;
-  /** 올해 만난 양의 수. 처음부터 한 마리가 있다 */
+  /** 만난 양의 수. 처음부터 한 마리가 있다 */
   met: number;
   clothes: Clothing[];
   /** true면 고른 색 대신 전부 무지개색 */
@@ -60,34 +60,34 @@ export function bitesOf(count: number): number {
   return count < 10 ? 2 : 3;
 }
 
-/** 올해 1월 1일부터 오늘까지의 기록 */
-export function thisYear(days: ContributionDay[], today: string): ContributionDay[] {
-  const start = `${today.slice(0, 4)}-01-01`;
-  return days.filter((d) => d.date >= start && d.date <= today);
+/** 세기 시작한 날부터 오늘까지의 기록 */
+function counted(days: ContributionDay[], today: string, since: string): ContributionDay[] {
+  return days.filter((d) => d.date >= since && d.date <= today);
 }
 
-/** 올해 먹은 풀 */
-export function eatenThisYear(days: ContributionDay[], today: string): number {
-  return thisYear(days, today).reduce((sum, d) => sum + bitesOf(d.count), 0);
+/** 지금까지 먹은 풀. 줄지 않는다 */
+export function eatenBy(days: ContributionDay[], today: string, since: string): number {
+  return counted(days, today, since).reduce((sum, d) => sum + bitesOf(d.count), 0);
 }
 
 const woolFrom = (eaten: number) => Math.floor(eaten / BITES_PER_WOOL);
 
 /** 마지막으로 커밋한 날에 양털이 생겼는지 */
-function justShorn(days: ContributionDay[], today: string): boolean {
-  const last = thisYear(days, today)
+function justShorn(days: ContributionDay[], today: string, since: string): boolean {
+  const last = counted(days, today, since)
     .filter((d) => d.count > 0)
     .reduce<ContributionDay | null>((max, d) => (max === null || d.date > max.date ? d : max), null);
   if (!last) return false;
-  const eaten = eatenThisYear(days, today);
+  const eaten = eatenBy(days, today, since);
   return woolFrom(eaten) > woolFrom(eaten - bitesOf(last.count));
 }
 
-export function sheepOn(days: ContributionDay[], today: string): Sheep {
+/** 상태는 모든 기록으로, 양털과 만난 양은 since부터 센다 */
+export function sheepOn(days: ContributionDay[], today: string, since: string): Sheep {
   const rest = restDays(days, today);
-  const wool = woolFrom(eatenThisYear(days, today));
+  const wool = woolFrom(eatenBy(days, today, since));
   return {
-    state: stateFor(rest, justShorn(days, today)),
+    state: stateFor(rest, justShorn(days, today, since)),
     wool,
     met: Math.floor(wool / WOOL_PER_SHEEP) + 1,
     clothes: CLOTHES.filter((c) => wool >= WOOL_FOR[c]),

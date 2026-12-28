@@ -17,6 +17,7 @@ test('기본값', () => {
     picture: 'sheep',
     style: 'classic',
     background: null,
+    favorite: null,
     color: 'navy',
     dayFile: 'sheep.svg',
     nightFile: 'sheep-dark.svg',
@@ -33,6 +34,13 @@ test('name을 적으면 아이디 대신 쓴다', () => {
 test('양 버전과 배경을 고른다', () => {
   expect(read({ style: 'felt', background: 'ranch' })).toMatchObject({ style: 'felt', background: 'ranch' });
   expect(read({ background: 'random' }).background).toBe('random');
+});
+
+test('대표 양의 이름은 대소문자와 띄어쓰기를 가리지 않는다', () => {
+  for (const favorite of ['toasty loaf', 'Toasty Loaf', ' TOASTY  loaf ']) {
+    expect(read({ favorite }).favorite).toEqual({ shape: 'loaf', wool: 'toasty' });
+  }
+  expect(() => read({ favorite: 'toasty' })).toThrow('Choose one of Milky Lump, ');
 });
 
 test('잘못 적으면 쓸 수 있는 이름을 알려준다', () => {
@@ -58,6 +66,7 @@ describe('잘못된 값은 어떤 설정인지 알려준다', () => {
     ['style', 'Pixel'],
     ['background', 'beach'],
     ['picture', 'lawn'],
+    ['favorite', 'golden loaf'],
     ['color', 'red'],
     ['color', 'rainbow'],
     ['token', ''],

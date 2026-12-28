@@ -2,6 +2,7 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Font } from 'opentype.js';
 import { BACKGROUNDS, type Background } from './background.ts';
+import { FLOCK, type Breed, breedName } from './flock.ts';
 import { COLORS, type Color } from './styles/classic/render.ts';
 
 export const PICTURES = ['sheep', 'grass', 'both'] as const;
@@ -19,6 +20,8 @@ export interface Config {
   style: Style;
   /** 안 적으면 null */
   background: Background | 'random' | null;
+  /** 목장에 세울 양. 안 적으면 null */
+  favorite: Breed | null;
   color: Color;
   /** 저장소 기준 경로. 낮과 밤 */
   dayFile: string;
@@ -48,6 +51,7 @@ export function readConfig(input: (name: string) => string, workspace: string): 
   const picture = oneOf('picture', input('picture') || 'sheep', PICTURES);
   const style = oneOf('style', input('style') || 'classic', STYLES);
   const background = input('background');
+  const favorite = input('favorite');
 
   const color = input('color') || 'navy';
   if (!isColor(color)) {
@@ -66,6 +70,7 @@ export function readConfig(input: (name: string) => string, workspace: string): 
     picture,
     style,
     background: background ? oneOf('background', background, BACKGROUND_CHOICES) : null,
+    favorite: favorite ? breedOf(favorite) : null,
     color,
     dayFile,
     nightFile: beforeExtension(dayFile, '-dark'),
@@ -80,6 +85,13 @@ const beforeExtension = (file: string, words: string) => file.replace(/\.svg$/i,
 function oneOf<T extends string>(setting: string, value: string, choices: readonly T[]): T {
   const found = choices.find((choice) => choice === value);
   if (!found) throw new Error(`${setting}: "${value}" is not a ${setting}. Choose one of ${choices.join(', ')}.`);
+  return found;
+}
+
+function breedOf(name: string): Breed {
+  const wanted = name.trim().split(/\s+/).join(' ').toLowerCase();
+  const found = FLOCK.find((breed) => breedName(breed).toLowerCase() === wanted);
+  if (!found) throw new Error(`favorite: "${name}" is not a sheep. Choose one of ${FLOCK.map(breedName).join(', ')}.`);
   return found;
 }
 

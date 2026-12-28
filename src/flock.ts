@@ -1,4 +1,4 @@
-// 양 15마리. GitHub 아이디와 연도로 순서를 정해서, 언제 어디서 그려도 같은 양이 나온다
+// 양 15마리. GitHub 아이디로 순서를 정해서, 언제 어디서 그려도 같은 양이 나온다
 
 export const SHAPES = ['lump', 'loaf', 'noodle'] as const;
 export type Shape = (typeof SHAPES)[number];
@@ -35,6 +35,9 @@ function scatter(hash: number): number {
   return (h ^ (h >>> 16)) >>> 0;
 }
 
+/** 처음에는 해마다 순서가 달랐다. 이미 만난 양이 바뀌지 않게 첫해의 순서를 그대로 쓴다 */
+const ORDER = '2026';
+
 function pick(from: readonly Breed[], hash: number): Breed {
   let left = hash % from.reduce((sum, { shape, wool }) => sum + ODDS[shape][wool], 0);
   for (const breed of from) {
@@ -45,17 +48,17 @@ function pick(from: readonly Breed[], hash: number): Breed {
 }
 
 /**
- * 그해에 만난 양을 만난 순서대로. 만난 양은 빼고 뽑고, 15마리를 다 만나면 처음부터 다시 뽑는다.
+ * 만난 양을 만난 순서대로. 만난 양은 빼고 뽑고, 15마리를 다 만나면 처음부터 다시 뽑는다.
  * 어떤 그림에서든 같은 순서여야 하고, 이 식과 확률이 바뀌면 이미 만난 양도 바뀐다
  */
-export function flockOf(username: string, year: string, count: number): Breed[] {
+export function flockOf(username: string, count: number): Breed[] {
   const met: Breed[] = [];
   let left: Breed[] = [];
   while (met.length < count) {
     if (left.length === 0) left = [...FLOCK];
     // 새로 섞은 첫 양이 방금 그 양이면 새 양이 온 것 같지 않다
     const fresh = left.filter((breed) => breed !== met.at(-1));
-    const breed = pick(fresh, scatter(hashOf(`${username}/${year}/${met.length}`)));
+    const breed = pick(fresh, scatter(hashOf(`${username}/${ORDER}/${met.length}`)));
     met.push(breed);
     left = left.filter((other) => other !== breed);
   }
