@@ -13,7 +13,7 @@ GitHub 프로필 README에 사는 펠트 양. 커밋하면 뽀송하고, 쉬면 
 - **비용:** 0원. 공개 저장소의 GitHub Actions에서 돈다
 - **원칙**
   - 기여 기록만 있으면 언제든 같은 결과가 나온다. 따로 저장하는 상태가 없다
-  - 결과 그림은 낮 `sheep.svg`와 밤 `sheep-dark.svg` 두 개다
+  - 결과 그림은 낮 `sheep.svg`와 밤 `sheep-dark.svg` 두 개다. 잔디밭을 고르면 `sheep-grass.svg`와 `sheep-grass-dark.svg`가 생긴다
   - 순위, 점수, 남과 비교하는 기능은 넣지 않는다
 
 ## 2. 돌아가는 순서
@@ -200,6 +200,7 @@ README에 아래를 추가한다. GitHub 테마가 밝으면 낮, 어두우면 �
 | 이름 | 기본값 | 설명 |
 |---|---|---|
 | `username` | 저장소 주인 | 누구의 기여를 볼지 |
+| `picture` | `sheep` | 만들 그림. `sheep`은 목장의 양, `grass`는 잔디밭, `both`는 둘 다 |
 | `style` | `classic` | 양 버전. `classic`, `felt` |
 | `background` | `random` | 펠트 배경. `random`, `field`, `ranch`, `hill`, `pond`. classic이면 쓰지 않고, 안 쓴다고 알려준다 |
 | `name` | `username` | 이름표에 적을 이름. classic에서만 쓴다. 길면 두 줄로 나누고, 25자부터는 줄인다 |
@@ -223,7 +224,8 @@ git-baack/
 ├ action.yml
 ├ assets/
 │ ├ classic/     양, 옷, 들판, tag.json
-│ ├ pixel/       도트 양과 배경. 아직 쓰지 않는다
+│ ├ pixel/       도트 양의 상태, 옷, 말풍선, 배경. 양과 옷은 잔디밭이 쓴다
+│ ├ grass/       잔디밭의 배경, 양, 새 양이 올 때 쓰는 물건
 │ ├ felt/        펠트 양 15마리의 다섯 상태, 옷, 말풍선, 배경, 움직임(moves.json)
 │ └ font/        폰트
 ├ src/
@@ -235,6 +237,11 @@ git-baack/
 │ ├ background.ts  배경 이름과 날마다 바뀌는 랜덤 (순수 함수)
 │ ├ draw.ts      고른 스타일로 낮과 밤 그리기
 │ ├ commit.ts    바뀌었으면 커밋, 푸시
+│ ├ grass/       잔디밭
+│ │ ├ play.ts    기록을 움직임으로 바꾸기 (순수 함수)
+│ │ ├ arrive.ts  새 양이 오는 다섯 가지 방법 (순수 함수)
+│ │ ├ render.ts  SVG 만들기 (순수 함수)
+│ │ └ assets.ts  그림 읽기
 │ └ styles/      classic, felt
 │   ├ render.ts  SVG 만들기 (순수 함수)
 │   └ assets.ts  그림과 폰트 읽기
@@ -243,6 +250,7 @@ git-baack/
 ├ scripts/preview.ts   npm run preview. preview/index.html을 만들고 연다
 ├ scripts/preview-felt.ts   npm run preview:felt. preview/felt.html을 만든다
 ├ scripts/pixel.py     assets/pixel의 그림을 그린다
+├ scripts/grass.py     assets/grass의 그림을 만든다. pixel.py를 가져다 쓴다
 ├ scripts/felt.py      assets/felt의 그림과 움직임을 만든다
 └ .github/workflows/  test.yml, demo.yml
 ```
@@ -258,6 +266,17 @@ git-baack/
 - 랜덤 배경은 아이디와 날짜로 정한다. 나흘마다 네 배경이 한 번씩 나오고, 이틀 연속 같은 배경은 없다
 - 배경은 들판, 목장, 언덕, 연못가. 움직임을 줄이는 설정이면 가만히 서 있는다
 
+### 잔디밭
+
+- 최근 26주의 기여 기록이 풀밭이다. 양이 올해 풀을 뜯고, 다 먹으면 돌아다니다가 쉰다. 작년 풀은 처음부터 뜯겨 있다
+- `style`과 `background`는 상관없고 양은 언제나 도트다. **목장의 양과 같은 양이 같은 순서로 나온다**
+- 풀의 높이는 그날 먹는 양(1–3입)이다. 7입마다 양털이 언덕에 쌓이고, 네 뭉치가 되면 지금 양은 언덕으로 올라가고 새 양이 온다
+- Lump는 털뭉치에서 나오고, Loaf는 굴러서, Noodle은 낙하산으로 온다. 확률 2–3%인 양은 택배로, 1%인 양은 UFO로 온다
+- 옷은 새 양이 물려 입는다. 언덕에는 가장 나중에 만난 네 마리까지 있다
+- 한 번에 뜯는 풀은 최근 56입까지다. 그보다 오래된 풀은 이미 뜯은 자리로 둔다. 그래야 길이와 용량이 넘치지 않는다
+- 삐지면 풀을 뜯지 않고 가운데에서 등을 돌리고 앉는다
+- 쉬는 날에는 같은 주이면 그림이 그대로라서 커밋도 생기지 않는다
+
 ### 기여 기록
 
 GraphQL `user(login:).contributionsCollection.contributionCalendar.weeks.contributionDays`에서 `date`와 `contributionCount`만 쓴다. API가 실패하면 **그림을 건드리지 않고** 실패로 끝낸다. 오류 때문에 양이 삐지면 안 된다.
@@ -265,7 +284,7 @@ GraphQL `user(login:).contributionsCollection.contributionCalendar.weeks.contrib
 ### 커밋
 
 - 이름은 `github-actions[bot]`, 메일은 `41898282+github-actions[bot]@users.noreply.github.com`. **사용자 이름으로 커밋하면 매일 기여한 게 되어 양이 영원히 뽀송해진다**
-- `output`과 밤 파일, 두 개만 한 커밋에 담는다. 다른 파일은 건드리지 않는다
+- 고른 그림의 낮과 밤 파일만 한 커밋에 담는다. 다른 파일은 건드리지 않는다
 - 메시지: `chore: update sheep`
 - 푸시가 밀리면 `git pull --rebase` 후 한 번만 다시 한다. 강제 푸시는 하지 않는다
 

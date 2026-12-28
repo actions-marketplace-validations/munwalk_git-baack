@@ -1,8 +1,10 @@
-// 고른 스타일로 오늘의 낮과 밤 그림을 그린다
+// 고른 스타일로 오늘의 양과 잔디밭을 낮과 밤으로 그린다
 import { type Background, backgroundOn } from './background.ts';
 import { type Config, checkName } from './config.ts';
 import { breedName, flockOf } from './flock.ts';
-import type { Sheep } from './sheep.ts';
+import { loadAssets as loadGrass } from './grass/assets.ts';
+import * as grass from './grass/render.ts';
+import type { ContributionDay, Sheep } from './sheep.ts';
 import * as classic from './styles/classic/render.ts';
 import { loadAssets as loadClassic } from './styles/classic/assets.ts';
 import * as felt from './styles/felt/render.ts';
@@ -35,4 +37,22 @@ export function draw(config: Wanted, { state, clothes, rainbow, met }: Sheep, to
   const picture = (night: boolean) =>
     felt.render({ ...look, breed, background, common: felt.commonOn(today), night }, assets);
   return { day: picture(false), night: picture(true), note: `Style: felt. ${breedName(breed)}, background: ${background}.` };
+}
+
+/** 잔디밭. 양은 언제나 도트이고, 목장의 양과 같은 양이 같은 순서로 나온다 */
+export function drawGrass(
+  config: Pick<Config, 'username' | 'color'>,
+  { state, rainbow, met }: Sheep,
+  days: ContributionDay[],
+  today: string,
+  dir: string,
+): Drawing {
+  const flock = flockOf(config.username, today.slice(0, 4), met);
+  const scene = { days, today, flock, state, color: rainbow ? 'rainbow' : config.color } as const;
+  const assets = loadGrass(dir);
+  return {
+    day: grass.render({ ...scene, night: false }, assets),
+    night: grass.render({ ...scene, night: true }, assets),
+    note: `Grass: ${flock.map(breedName).join(', ')}.`,
+  };
 }

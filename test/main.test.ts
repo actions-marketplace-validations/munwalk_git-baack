@@ -126,6 +126,15 @@ describe.concurrent('액션 전체', () => {
     expect(readFileSync(join(work, 'sheep-dark.svg'), 'utf8')).toContain(`git-baack: ${breed}, fluffy (night)`);
   }, SLOW);
 
+  test.for([
+    ['grass', ['sheep-grass-dark.svg', 'sheep-grass.svg']],
+    ['both', ['sheep-dark.svg', 'sheep-grass-dark.svg', 'sheep-grass.svg', 'sheep.svg']],
+  ] as const)('picture가 %s이면 고른 그림만 만든다', { timeout: SLOW }, async ([picture, files], { expect }) => {
+    const { work } = copyRepo(`picture-${picture}`);
+    expect(await runAction(work, committedToday, { INPUT_PICTURE: picture })).toMatchObject({ code: 0 });
+    expect((await git(work, 'show', '--name-only', '--format=')).split('\n')).toEqual(files);
+  });
+
   test('그 사이 누가 푸시했으면 rebase하고 다시 푸시한다', async ({ expect }) => {
     const { dir, work } = copyRepo('race');
     const other = join(dir, 'other');

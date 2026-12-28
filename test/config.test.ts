@@ -14,11 +14,14 @@ test('기본값', () => {
     username: 'munwalk',
     name: 'munwalk',
     timezone: 'UTC',
+    picture: 'sheep',
     style: 'classic',
     background: null,
     color: 'navy',
     dayFile: 'sheep.svg',
     nightFile: 'sheep-dark.svg',
+    grassDayFile: 'sheep-grass.svg',
+    grassNightFile: 'sheep-grass-dark.svg',
     token: 't',
   });
 });
@@ -41,6 +44,8 @@ test('밤 파일은 같은 폴더에 -dark를 붙인다', () => {
   expect(read({ output: './img/my.sheep.svg' })).toMatchObject({
     dayFile: 'img/my.sheep.svg',
     nightFile: 'img/my.sheep-dark.svg',
+    grassDayFile: 'img/my.sheep-grass.svg',
+    grassNightFile: 'img/my.sheep-grass-dark.svg',
   });
 });
 
@@ -52,6 +57,7 @@ describe('잘못된 값은 어떤 설정인지 알려준다', () => {
     ['style', 'flet'],
     ['style', 'pixel'],
     ['background', 'beach'],
+    ['picture', 'lawn'],
     ['color', 'red'],
     ['color', 'rainbow'],
     ['token', ''],
