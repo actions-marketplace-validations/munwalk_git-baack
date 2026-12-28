@@ -55,9 +55,10 @@ const PLAY: { at: [week: number, day: number]; does: [pose: string, ms: number][
   { at: [14, 2], does: [['stand', 900], ['blink', 130], ['stand', 900]] },
   { at: [19, 5], does: [['stand', 400], ['lie', 1600], ['lie_blink', 2200], ['lie', 500], ['lie_blink', 2600]] },
 ];
+/** 등을 돌리고 있다가 한참씩 돌아본다 */
 const SULK: [pose: string, ms: number][] = [
-  ['rear', 3200], ['rear_tail', 130], ['rear', 130], ['rear_tail', 130], ['rear', 2600], ['rear_look', 1700], ['rear', 3600],
-  ['rear_tail', 130], ['rear', 1900], ['rear_look', 800], ['rear', 400], ['rear_look', 700], ['rear', 2200],
+  ['rear', 2200], ['rear_tail', 130], ['rear', 130], ['rear_tail', 130], ['rear', 300], ['rear_look', 3400], ['rear', 2400],
+  ['rear_tail', 130], ['rear', 1700], ['rear_look', 2400], ['rear', 500], ['rear_look', 900], ['rear', 1800],
 ];
 const REST: [pose: string, ms: number][] = [
   ['blink', 130], ['stand', 1500], ['look', 700], ['stand', 400], ['lie', 1600], ['lie_blink', 2600], ['lie', 300], ['stand', 1200],
@@ -133,7 +134,7 @@ export function play(days: ContributionDay[], today: string, flock: readonly Bre
   };
   for (let i = 0; i < resting; i++) {
     const actor = join(met - resting + i);
-    actor.frames.push([0, ...HILL[i]!, 'stand', 1, 0]);
+    actor.frames.push([0, ...HILL[i]!, sulky ? 'rear' : 'stand', 1, 0]);
     retired.push({ actor, from: 300 * i });
   }
 
@@ -243,11 +244,13 @@ export function play(days: ContributionDay[], today: string, flock: readonly Bre
   }
 
   out.total = now;
+  // 언덕의 양도 같은 상태다. 삐지면 저마다 다른 때에 돌아본다
+  const habit = sulky ? SULK : REST;
   retired.forEach(({ actor: { frames }, from }, order) => {
     const [, restX, restY] = frames.at(-1)!;
     let at = from;
-    for (let i = order; at < now - 900; i++) {
-      const [pose, ms] = REST[i % REST.length]!;
+    for (let i = sulky ? 6 + order * 4 : order; at < now - 900; i++) {
+      const [pose, ms] = habit[i % habit.length]!;
       frames.push([at, restX, restY, pose, 1, 0]);
       at += ms;
     }

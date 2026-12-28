@@ -37292,19 +37292,19 @@ var PLAY = [
   { at: [19, 5], does: [["stand", 400], ["lie", 1600], ["lie_blink", 2200], ["lie", 500], ["lie_blink", 2600]] }
 ];
 var SULK = [
-  ["rear", 3200],
+  ["rear", 2200],
   ["rear_tail", 130],
   ["rear", 130],
   ["rear_tail", 130],
-  ["rear", 2600],
-  ["rear_look", 1700],
-  ["rear", 3600],
+  ["rear", 300],
+  ["rear_look", 3400],
+  ["rear", 2400],
   ["rear_tail", 130],
-  ["rear", 1900],
-  ["rear_look", 800],
-  ["rear", 400],
-  ["rear_look", 700],
-  ["rear", 2200]
+  ["rear", 1700],
+  ["rear_look", 2400],
+  ["rear", 500],
+  ["rear_look", 900],
+  ["rear", 1800]
 ];
 var REST = [
   ["blink", 130],
@@ -37366,7 +37366,7 @@ function play(days, today, flock, sulky, layout) {
   };
   for (let i = 0; i < resting; i++) {
     const actor2 = join7(met - resting + i);
-    actor2.frames.push([0, ...HILL[i], "stand", 1, 0]);
+    actor2.frames.push([0, ...HILL[i], sulky ? "rear" : "stand", 1, 0]);
     retired.push({ actor: actor2, from: 300 * i });
   }
   let now = 0;
@@ -37467,11 +37467,12 @@ function play(days, today, flock, sulky, layout) {
     }
   }
   out.total = now;
+  const habit = sulky ? SULK : REST;
   retired.forEach(({ actor: { frames }, from }, order) => {
     const [, restX, restY] = frames.at(-1);
     let at = from;
-    for (let i = order; at < now - 900; i++) {
-      const [pose, ms] = REST[i % REST.length];
+    for (let i = sulky ? 6 + order * 4 : order; at < now - 900; i++) {
+      const [pose, ms] = habit[i % habit.length];
       frames.push([at, restX, restY, pose, 1, 0]);
       at += ms;
     }
@@ -37527,6 +37528,11 @@ function render2(scene, assets) {
     if (!defs.has(id)) defs.set(id, `<image width="${cuts * (cellW + gap)}" height="${sheetHeight}" href="${png(path4)}"/>`);
     return `<use href="#${id}"/>`;
   };
+  const cutOf = (pose) => {
+    const cut = poses.indexOf(pose);
+    if (cut < 0) throw new Error(`grass: no picture for ${pose}.`);
+    return cut;
+  };
   const place = ([at, x, y, , , flip]) => [
     at,
     flip ? `translate(${x + cellWidth}px,${y}px) scale(-1,1)` : `translate(${x}px,${y}px)`
@@ -37534,7 +37540,7 @@ function render2(scene, assets) {
   const drawSheep = ({ breed, frames, worn }) => {
     const wait = frames[0][0] > 0 ? [[0, AWAY]] : [];
     const body = `${breed.shape}_${breed.wool}`;
-    const picture = sulky ? sheet(`${body}s`, `pixel/sheep/${body}/sulky`, poses.length, cellWidth, cellHeight) : `<g ${animate(frames.map(([at, , , , size]) => [at, `translateY(${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/fluffy`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
+    const picture = sulky ? sheet(`${body}s`, `pixel/sheep/${body}/sulky`, poses.length, cellWidth, cellHeight) : `<g ${animate(frames.map(([at, , , , size]) => [at, `translate(0,${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/fluffy`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
     const clothes = ["socks", "hat"].map((item) => {
       const when = worn[item];
       if (!when) return "";
@@ -37545,7 +37551,7 @@ function render2(scene, assets) {
       const image = sheet(file, `pixel/clothes/${file}`, poses.length, cellWidth, (colors.length + 2) * (cellHeight + gap));
       return `<g ${animate(marks.map(([at, t]) => [at, t === AWAY ? "translate(-999px,0)" : t]))}><g transform="translate(0 ${-row})">${image}</g></g>`;
     }).join("");
-    const cut = animate(frames.map(([at, , , pose]) => [at, `translateX(${-poses.indexOf(pose) * (cellWidth + gap)}px)`]));
+    const cut = animate(frames.map(([at, , , pose]) => [at, `translate(${-cutOf(pose) * (cellWidth + gap)}px,0)`]));
     return `<g ${animate([...wait, ...frames.map(place)])}><svg width="${cellWidth}" height="${cellHeight}"><g ${cut}>${picture}${clothes}</g></svg></g>
 `;
   };
@@ -37560,7 +37566,7 @@ function render2(scene, assets) {
     const [w, h, cuts] = layout.props[name];
     const image = sheet(name, `grass/props/${name}_${time}`, cuts, w, h);
     const at = animate(marks.map(([when, x, y]) => [when, x === null ? AWAY : `translate(${x}px,${y}px)`]));
-    const cut = animate(marks.map(([when, , , i]) => [when, `translateX(${-i * (w + gap)}px)`]));
+    const cut = animate(marks.map(([when, , , i]) => [when, `translate(${-i * (w + gap)}px,0)`]));
     return `<g ${at}><svg width="${w}" height="${h}"><g ${cut}>${image}</g></svg></g>
 `;
   };

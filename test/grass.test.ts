@@ -74,6 +74,7 @@ describe.each(Object.entries(RECORDS))('%s', (_, [days, today]) => {
       expect(Buffer.byteLength(svg)).toBeLessThan(200_000);
       expect(render(scene, assets)).toBe(svg);
       expect(svg).not.toMatch(/NaN|undefined|Infinity/);
+      expect(svg).not.toMatch(/translate[XY]/); // transform 속성에서는 무시된다
     }
   });
 });
@@ -98,7 +99,8 @@ test('삐지면 풀을 뜯지 않고 등을 돌리고 앉는다', () => {
   for (const days of [[], record(60, () => 3, addDays(TODAY, -8))]) {
     const { grass, actors } = playFor(days);
     expect(grass).toHaveLength(0);
-    expect(new Set(actors.at(-1)!.frames.map(([, , , pose]) => pose))).toEqual(new Set(['rear', 'rear_tail', 'rear_look']));
+    // 언덕의 양도 모두 등을 돌리고 가끔 돌아본다
+    for (const { frames } of actors) expect(new Set(frames.map(([, , , pose]) => pose))).toEqual(new Set(['rear', 'rear_tail', 'rear_look']));
   }
 });
 

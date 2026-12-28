@@ -76,6 +76,11 @@ export function render(scene: Scene, assets: Assets): string {
     return `<use href="#${id}"/>`;
   };
 
+  const cutOf = (pose: string) => {
+    const cut = poses.indexOf(pose);
+    if (cut < 0) throw new Error(`grass: no picture for ${pose}.`);
+    return cut;
+  };
   const place = ([at, x, y, , , flip]: SheepFrame): Mark => [
     at,
     flip ? `translate(${x + cellWidth}px,${y}px) scale(-1,1)` : `translate(${x}px,${y}px)`,
@@ -86,7 +91,7 @@ export function render(scene: Scene, assets: Assets): string {
     const body = `${breed.shape}_${breed.wool}`;
     const picture = sulky
       ? sheet(`${body}s`, `pixel/sheep/${body}/sulky`, poses.length, cellWidth, cellHeight)
-      : `<g ${animate(frames.map(([at, , , , size]) => [at, `translateY(${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/fluffy`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
+      : `<g ${animate(frames.map(([at, , , , size]) => [at, `translate(0,${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/fluffy`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
     const clothes = (['socks', 'hat'] satisfies Clothing[])
       .map((item) => {
         const when = worn[item];
@@ -99,7 +104,7 @@ export function render(scene: Scene, assets: Assets): string {
         return `<g ${animate(marks.map(([at, t]) => [at, t === AWAY ? 'translate(-999px,0)' : t]))}><g transform="translate(0 ${-row})">${image}</g></g>`;
       })
       .join('');
-    const cut = animate(frames.map(([at, , , pose]) => [at, `translateX(${-poses.indexOf(pose) * (cellWidth + gap)}px)`]));
+    const cut = animate(frames.map(([at, , , pose]) => [at, `translate(${-cutOf(pose) * (cellWidth + gap)}px,0)`]));
     return `<g ${animate([...wait, ...frames.map(place)])}><svg width="${cellWidth}" height="${cellHeight}"><g ${cut}>${picture}${clothes}</g></svg></g>\n`;
   };
 
@@ -113,7 +118,7 @@ export function render(scene: Scene, assets: Assets): string {
     const [w, h, cuts] = layout.props[name];
     const image = sheet(name, `grass/props/${name}_${time}`, cuts, w, h);
     const at = animate(marks.map(([when, x, y]) => [when, x === null ? AWAY : `translate(${x}px,${y}px)`]));
-    const cut = animate(marks.map(([when, , , i]) => [when, `translateX(${-i * (w + gap)}px)`]));
+    const cut = animate(marks.map(([when, , , i]) => [when, `translate(${-i * (w + gap)}px,0)`]));
     return `<g ${at}><svg width="${w}" height="${h}"><g ${cut}>${image}</g></svg></g>\n`;
   };
 
