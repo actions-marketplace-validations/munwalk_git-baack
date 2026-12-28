@@ -62,8 +62,8 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 내 
 <th colspan="4" align="left">봄 (3–5월)</th>
 </tr>
 <tr valign="top">
-<td width="25%"><img src="docs/images/classic-cherry.webp" alt="벚꽃 들판에 있는 펠트 양" width="100%"><br><code>cherry</code><br>벚꽃</td>
 <td width="25%"><img src="docs/images/classic-wildflower.webp" alt="들꽃 들판에 있는 펠트 양" width="100%"><br><code>wildflower</code><br>들꽃 (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-cherry.webp" alt="벚꽃 들판에 있는 펠트 양" width="100%"><br><code>cherry</code><br>벚꽃</td>
 <td width="25%"><img src="docs/images/classic-sprout.webp" alt="새싹 들판에 있는 펠트 양" width="100%"><br><code>sprout</code><br>새싹</td>
 <td width="25%"><img src="docs/images/classic-canola.webp" alt="유채꽃 들판에 있는 펠트 양" width="100%"><br><code>canola</code><br>유채꽃</td>
 </tr>
@@ -71,9 +71,9 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 내 
 <th colspan="4" align="left">여름 (6–8월)</th>
 </tr>
 <tr valign="top">
+<td width="25%"><img src="docs/images/classic-cloud.webp" alt="뭉게구름 들판에 있는 펠트 양" width="100%"><br><code>cloud</code><br>뭉게구름 (<code>season</code>)</td>
 <td width="25%"><img src="docs/images/classic-green.webp" alt="초록 들판 들판에 있는 펠트 양" width="100%"><br><code>green</code><br>초록 들판</td>
 <td width="25%"><img src="docs/images/classic-forest.webp" alt="짙은 숲 들판에 있는 펠트 양" width="100%"><br><code>forest</code><br>짙은 숲</td>
-<td width="25%"><img src="docs/images/classic-cloud.webp" alt="뭉게구름 들판에 있는 펠트 양" width="100%"><br><code>cloud</code><br>뭉게구름 (<code>season</code>)</td>
 <td width="25%"><img src="docs/images/classic-daisy.webp" alt="하얀 데이지 들판에 있는 펠트 양" width="100%"><br><code>daisy</code><br>하얀 데이지</td>
 </tr>
 <tr>
@@ -89,8 +89,8 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 내 
 <th colspan="4" align="left">겨울 (12–2월)</th>
 </tr>
 <tr valign="top">
-<td width="25%"><img src="docs/images/classic-snow.webp" alt="눈밭 들판에 있는 펠트 양" width="100%"><br><code>snow</code><br>눈밭</td>
 <td width="25%"><img src="docs/images/classic-frost.webp" alt="서리 들판에 있는 펠트 양" width="100%"><br><code>frost</code><br>서리 (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-snow.webp" alt="눈밭 들판에 있는 펠트 양" width="100%"><br><code>snow</code><br>눈밭</td>
 <td width="25%"><img src="docs/images/classic-christmas.webp" alt="크리스마스 트리 들판에 있는 펠트 양" width="100%"><br><code>christmas</code><br>크리스마스 트리</td>
 <td width="25%"><img src="docs/images/classic-sunset.webp" alt="노을 들판에 있는 펠트 양" width="100%"><br><code>sunset</code><br>노을</td>
 </tr>
