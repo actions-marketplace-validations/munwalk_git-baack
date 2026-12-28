@@ -1,10 +1,11 @@
 // npm run preview:pixel: 도트 양 그림을 preview/pixel.html 한 페이지로 만든다
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BACKGROUNDS } from '../src/background.ts';
 import { FLOCK, ODDS, breedName } from '../src/flock.ts';
 import { CLOTHES, STATES } from '../src/sheep.ts';
 import { loadAssets } from '../src/styles/pixel/assets.ts';
-import { BACKGROUNDS, type Scene, render } from '../src/styles/pixel/render.ts';
+import { type Scene, render } from '../src/styles/pixel/render.ts';
 
 const root = join(import.meta.dirname, '..');
 const out = join(root, 'preview');

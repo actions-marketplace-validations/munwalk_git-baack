@@ -9,11 +9,17 @@ inputs:
     description: Whose contributions to look at
     default: ${{ github.repository_owner }}
   name:
-    description: Name on the tag. Defaults to username. Long names wrap to two lines
+    description: Name on the tag, only in the classic style. Defaults to username. Long names wrap to two lines
     default: ''
   timezone:
     description: Time zone that decides what "today" is, such as Asia/Seoul
     default: UTC
+  style:
+    description: 'Which sheep to draw: classic, pixel or felt'
+    default: classic
+  background:
+    description: 'Background for the pixel and felt styles: random (a new one every day), field, ranch, hill or pond. Defaults to random'
+    default: ''
   color:
     description: 'Color of the clothes: green, mustard, navy, pink, purple or sky'
     default: navy

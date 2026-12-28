@@ -1,10 +1,8 @@
 // 도트 양 SVG 만들기. 행동은 양이 아니라 배경이 정하고, 삐지면 어디서든 돌아앉는다. 그림과 움직임은 scripts/pixel.py가 만든다
+import type { Background } from '../../background.ts';
 import { type Breed, type Shape, breedName } from '../../flock.ts';
 import type { Clothing, State } from '../../sheep.ts';
 import type { Color } from '../classic/render.ts';
-
-export const BACKGROUNDS = ['field', 'ranch', 'hill', 'pond'] as const;
-export type Background = (typeof BACKGROUNDS)[number];
 
 /** 몇 컷, x, 땅에서 뜬 높이, 그림, 왼쪽을 보는지, 그림자가 있는지, 연못의 물, 말하는지 */
 export type Cut = [count: number, x: number, up: number, pose: string, left: 0 | 1, shadow: 0 | 1, water: string, talk: 0 | 1];

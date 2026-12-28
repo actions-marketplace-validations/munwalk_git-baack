@@ -20,11 +20,16 @@ export const ODDS: Record<Shape, Record<Wool, number>> = {
 
 export const FLOCK: readonly Breed[] = SHAPES.flatMap((shape) => WOOLS.map((wool) => ({ shape, wool })));
 
+/** FNV-1a. 이 식이 바뀌면 이미 뽑힌 양도 바뀐다 */
+export function hashOf(text: string): number {
+  let hash = 0x811c9dc5;
+  for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 0x01000193);
+  return hash >>> 0;
+}
+
 /** 이미 뽑힌 양이 바뀌므로 이 식과 확률의 순서는 고치지 않는다 */
 export function sheepOf(username: string): Breed {
-  let hash = 0x811c9dc5; // FNV-1a
-  for (const byte of new TextEncoder().encode(username.toLowerCase())) hash = Math.imul(hash ^ byte, 0x01000193);
-  let left = (hash >>> 0) % 100;
+  let left = hashOf(username) % 100;
   for (const breed of FLOCK) {
     left -= ODDS[breed.shape][breed.wool];
     if (left < 0) return breed;

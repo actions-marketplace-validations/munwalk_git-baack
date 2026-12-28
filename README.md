@@ -35,6 +35,51 @@ A commit day is any day with at least one contribution. Pull requests, issues an
 
 Taking a break never costs your sheep its clothes. **Wool and clothes start again from zero every January 1.**
 
+## Styles
+
+Choose a sheep with `style`. Moods and clothes work the same way in all of them.
+
+| `style` | Your sheep |
+|---|---|
+| `classic` | One sheep standing in a meadow, with your name on its tag. This is the default |
+| `pixel` | One of 15 dot-drawn sheep. What it does depends on the background: it climbs the hay, rolls down the hill or gets startled by a fish. Your username decides which one, so it is always the same sheep |
+| `felt` | One of 15 cut-and-stitched felt sheep that walk around, graze and play. Your username decides which one, so it is always the same sheep |
+
+`pixel` and `felt` have the same four backgrounds. Choose one with `background`, or leave it out to get a new one every day.
+
+`pixel`
+
+<table>
+<tr>
+<td width="50%"><code>field</code> (meadow)<br><img src="docs/images/pixel-field.svg" alt="A square brown pixel sheep in a meadow" width="100%"></td>
+<td width="50%"><code>ranch</code> (ranch)<br><img src="docs/images/pixel-ranch.svg" alt="A round pixel sheep with a dark face on a ranch" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><code>hill</code> (hill)<br><img src="docs/images/pixel-hill.svg" alt="A long-necked pixel sheep in front of a hill" width="100%"></td>
+<td width="50%"><code>pond</code> (pond)<br><img src="docs/images/pixel-pond.svg" alt="A round black pixel sheep by a pond" width="100%"></td>
+</tr>
+</table>
+
+`felt`
+
+<table>
+<tr>
+<td width="50%"><code>field</code> (meadow)<br><img src="docs/images/felt-field.svg" alt="A square brown felt sheep in a meadow" width="100%"></td>
+<td width="50%"><code>ranch</code> (ranch)<br><img src="docs/images/felt-ranch.svg" alt="A round felt sheep with a dark face on a ranch" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><code>hill</code> (hill)<br><img src="docs/images/felt-hill.svg" alt="A long-necked felt sheep in front of a hill" width="100%"></td>
+<td width="50%"><code>pond</code> (pond)<br><img src="docs/images/felt-pond.svg" alt="A round black felt sheep by a pond" width="100%"></td>
+</tr>
+</table>
+
+```yaml
+- uses: munwalk/git-baack@v1
+  with:
+    style: felt
+    background: ranch
+```
+
 ## Install
 
 1. Open your profile repository, the public one named after your username (`you/you`). [Create it](https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme) if you don't have one.
@@ -77,7 +122,9 @@ All of them are optional. Put them under `with:`.
 | Name | Default | What it does |
 |---|---|---|
 | `username` | Repository owner | Whose contributions to look at |
-| `name` | `username` | Name on the tag. Long names wrap to two lines, and from 25 characters they are cut short |
+| `style` | `classic` | Which sheep to draw: `classic`, `pixel` or `felt` |
+| `background` | `random` | Background for `pixel` and `felt`: `random` (a new one every day), `field`, `ranch`, `hill` or `pond` |
+| `name` | `username` | Name on the tag, only in `classic`. Long names wrap to two lines, and from 25 characters they are cut short |
 | `timezone` | `UTC` | Time zone that decides what "today" is |
 | `color` | `navy` | Color of the clothes: `green`, `mustard`, `navy`, `pink`, `purple` or `sky` |
 | `output` | `sheep.svg` | Where to save the day picture. The night picture gets `-dark` before the extension |

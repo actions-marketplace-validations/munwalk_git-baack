@@ -33,7 +33,7 @@ const HEIGHT = 303;
 const SHEEP = { x: 250, y: 5, size: 360 };
 const INK = '#4A2A1C';
 
-const SAY: Record<State, string> = {
+export const SAY: Record<State, string> = {
   fluffy: 'Freshly committed!',
   shorn: 'Fresh cut!',
   dusty: "Where'd ewe go?",

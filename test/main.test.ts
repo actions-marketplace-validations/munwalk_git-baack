@@ -30,6 +30,7 @@ async function git(cwd: string, ...args: string[]): Promise<string> {
 async function runAction(
   work: string,
   reply: { status: number; body: unknown },
+  inputs: Record<string, string> = {},
 ): Promise<{ code: number; output: string }> {
   const server = createServer((_, response) => {
     response.writeHead(reply.status, { 'content-type': 'application/json' });
@@ -42,6 +43,7 @@ async function runAction(
     GITHUB_GRAPHQL_URL: `http://127.0.0.1:${(server.address() as AddressInfo).port}`,
     INPUT_USERNAME: 'munwalk',
     INPUT_TOKEN: 'secret',
+    ...inputs,
   };
   return new Promise((done) => {
     // 액션 폴더가 아닌 곳에서 실행해도 그림을 찾아야 한다
@@ -112,6 +114,15 @@ describe.concurrent('액션 전체', () => {
     expect(again.output).toContain('has not changed');
     expect(await remoteLog(dir)).toHaveLength(2);
   }, SLOW);
+
+  test.for(['pixel', 'felt'])('고른 버전과 배경으로 그린다: %s', { timeout: SLOW }, async (style, { expect }) => {
+    const { work } = copyRepo(style);
+    const { code, output } = await runAction(work, committedToday, { INPUT_STYLE: style, INPUT_BACKGROUND: 'pond' });
+    expect(code).toBe(0);
+    expect(output).toContain(`Style: ${style}. Smudgy Lump, background: pond.`);
+    expect(readFileSync(join(work, 'sheep.svg'), 'utf8')).toContain('git-baack: Smudgy Lump, fluffy (day)');
+    expect(readFileSync(join(work, 'sheep-dark.svg'), 'utf8')).toContain('git-baack: Smudgy Lump, fluffy (night)');
+  });
 
   test('그 사이 누가 푸시했으면 rebase하고 다시 푸시한다', async ({ expect }) => {
     const { dir, work } = copyRepo('race');
