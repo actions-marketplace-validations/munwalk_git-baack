@@ -40,12 +40,64 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 내 
 
 | `style` | 그림 | 양 | 배경 | 움직임 |
 |---|---|---|---|---|
-| `classic` (기본) | 이름표를 건 펠트 양 | 한 종류 | 들판 하나 | 서서 두리번거려요 |
+| `classic` (기본) | 이름표를 건 펠트 양 | 한 종류 | **계절마다** 네 가지 | 서서 두리번거려요. 여름 낮에는 머리에 나비가 앉아요 |
 | `pixel` | 점으로 찍은 도트 양 | 15마리 | 네 가지 | **배경마다** 달라요 |
 | `felt` | 오려서 꿰맨 펠트 양 | 15마리 | 네 가지 | **양의 모양마다** 달라요 |
 
-`pixel`과 `felt`의 배경은 `background`로 골라요.<br>
-안 적으면 날마다 바뀌고, 이틀 연속 같은 배경은 안 나와요.
+배경은 `background`로 골라요.<br>
+안 적으면 날마다 바뀌고, 이틀 연속 같은 배경은 안 나와요. `classic`은 그 계절의 들판 안에서만 바뀌어요.
+
+### `classic`의 계절 들판
+
+계절마다 들판이 네 가지씩 있어요. `background`에 아래처럼 적어요.
+
+| `background` | 나오는 들판 |
+|---|---|
+| `random` (기본) | 그 계절의 들판이 날마다 바뀌어요. `christmas`는 12월에만 나와요 |
+| `season` | 계절마다 한 들판만 나와요. 아래에서 `season`이라고 적힌 들판이에요 |
+| 들판 이름 | 그 들판이 일 년 내내 나와요 |
+
+<table>
+<tr>
+<th colspan="4" align="left">봄 (3–5월)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-cherry.webp" alt="벚꽃 들판에 있는 펠트 양" width="100%"><br><code>cherry</code><br>벚꽃</td>
+<td width="25%"><img src="docs/images/classic-wildflower.webp" alt="들꽃 들판에 있는 펠트 양" width="100%"><br><code>wildflower</code><br>들꽃 (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-sprout.webp" alt="새싹 들판에 있는 펠트 양" width="100%"><br><code>sprout</code><br>새싹</td>
+<td width="25%"><img src="docs/images/classic-canola.webp" alt="유채꽃 들판에 있는 펠트 양" width="100%"><br><code>canola</code><br>유채꽃</td>
+</tr>
+<tr>
+<th colspan="4" align="left">여름 (6–8월)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-green.webp" alt="초록 들판 들판에 있는 펠트 양" width="100%"><br><code>green</code><br>초록 들판</td>
+<td width="25%"><img src="docs/images/classic-forest.webp" alt="짙은 숲 들판에 있는 펠트 양" width="100%"><br><code>forest</code><br>짙은 숲</td>
+<td width="25%"><img src="docs/images/classic-cloud.webp" alt="뭉게구름 들판에 있는 펠트 양" width="100%"><br><code>cloud</code><br>뭉게구름 (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-daisy.webp" alt="하얀 데이지 들판에 있는 펠트 양" width="100%"><br><code>daisy</code><br>하얀 데이지</td>
+</tr>
+<tr>
+<th colspan="4" align="left">가을 (9–11월)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-colorful.webp" alt="울긋불긋 들판에 있는 펠트 양" width="100%"><br><code>colorful</code><br>울긋불긋 (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-maple.webp" alt="단풍 들판에 있는 펠트 양" width="100%"><br><code>maple</code><br>단풍</td>
+<td width="25%"><img src="docs/images/classic-ginkgo.webp" alt="은행나무 들판에 있는 펠트 양" width="100%"><br><code>ginkgo</code><br>은행나무</td>
+<td width="25%"><img src="docs/images/classic-brown.webp" alt="갈색 들판 들판에 있는 펠트 양" width="100%"><br><code>brown</code><br>갈색 들판</td>
+</tr>
+<tr>
+<th colspan="4" align="left">겨울 (12–2월)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-snow.webp" alt="눈밭 들판에 있는 펠트 양" width="100%"><br><code>snow</code><br>눈밭</td>
+<td width="25%"><img src="docs/images/classic-frost.webp" alt="서리 들판에 있는 펠트 양" width="100%"><br><code>frost</code><br>서리 (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-christmas.webp" alt="크리스마스 트리 들판에 있는 펠트 양" width="100%"><br><code>christmas</code><br>크리스마스 트리</td>
+<td width="25%"><img src="docs/images/classic-sunset.webp" alt="노을 들판에 있는 펠트 양" width="100%"><br><code>sunset</code><br>노을</td>
+</tr>
+</table>
+
+봄에는 꽃잎, 가을에는 낙엽, 겨울에는 눈이 날려요. 여름에는 낮에 나비, 밤에 반딧불이가 와요.<br>
+계절은 `timezone`으로 정해요. 호주처럼 남쪽에 있는 나라는 계절이 반대로 나와요.
 
 ### `pixel`과 `felt` 비교
 
@@ -279,7 +331,7 @@ picture: grass # 오늘의 양도 쓰려면 both
 |---|---|---|
 | `picture` | `sheep` | `sheep`(오늘의 양), `grass`(잔디밭), `both`(둘 다) 중 하나 |
 | `username` | 저장소 주인 | 누구의 기여를 볼지 |
-| `timezone` | `UTC` | 오늘을 정하는 시간대 |
+| `timezone` | `UTC` | 오늘과 계절을 정하는 시간대 |
 | `color` | `navy` | 옷 색. `green`, `mustard`, `navy`, `pink`, `purple`, `sky` 중 하나 |
 | `output` | `sheep.svg` | 그림을 저장할 위치.<br>밤 그림에는 `-dark`, 잔디밭에는 `-grass`가 확장자 앞에 붙어요 |
 | `token` | `${{ github.token }}` | 기여를 읽을 때 쓰는 토큰 |
@@ -289,7 +341,7 @@ picture: grass # 오늘의 양도 쓰려면 both
 | 이름 | 기본값 | 설명 |
 |---|---|---|
 | `style` | `classic` | `classic`, `pixel`, `felt` 중 하나 |
-| `background` | `random` | `pixel`과 `felt`의 배경.<br>`random`(날마다 바뀜), `field`, `ranch`, `hill`, `pond` 중 하나 |
+| `background` | `random` | `random`은 날마다 바뀌어요.<br>`pixel`과 `felt`: `random`, `field`, `ranch`, `hill`, `pond` 중 하나<br>`classic`: `random`, `season`, [들판 이름](#classic의-계절-들판) 중 하나 |
 | `favorite` | 가장 나중에 만난 양 | `pixel`과 `felt`에 나올 양.<br>`toasty loaf`처럼 만난 양의 이름이나 `random`(날마다 바뀜)을 적어요 |
 | `name` | `username` | 이름표에 적을 이름.<br>`classic`에서만 보여요. 길면 두 줄로 나누고, 25자부터는 줄여요 |
 
