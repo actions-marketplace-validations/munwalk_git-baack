@@ -40,6 +40,8 @@ export interface Moves {
   sulk: [ms: number, pose: string, tall: number][];
   hat: Spot;
   sock: Spot;
+  /** 말풍선의 글, 그림 크기, 꼬리 끝의 자리 */
+  bubble: Record<State, { say: string; size: [width: number, height: number, x: number, y: number] }>;
   /** 나비가 머리 대신 모자에 앉을 때 옮겨 가는 거리 */
   on_hat: [x: number, y: number];
   shapes: Record<
@@ -90,6 +92,9 @@ const HEAD_START = 2.5;
 const BUG = 44;
 const TRAIL = [4, 3, 2, 1];
 const SOCKS = ['far1', 'far2', 'slipped', 'near'];
+/** 두 번째로 말하려면 양이 이보다 왼쪽에 있어야 한다 */
+const SAY_BEFORE = 400;
+const AWAY = 'translate(-500px,0)';
 const DIM = ['R', 'G', 'B'].map((c) => `<feFunc${c} type="linear" slope=".86"/>`).join('');
 
 const TITLE: Record<State, string> = {
@@ -144,6 +149,49 @@ export function timeline(
   return { sheep, bug };
 }
 
+/** 걷는 동안 가끔 말하고, 삐지면 쳐다볼 때 말한다. 말하기 시작하는 때와 끝나는 때 */
+export function talks({ state }: Pick<Scene, 'state'>, sheep: Frame[]): [from: number, to: number][] {
+  const walks: { from: number; to: number; x: number }[] = [];
+  let now = 0;
+  let walking = false;
+  for (const [ms, x, , , pose] of sheep) {
+    if (state === 'sulky' && pose === 'sulk_peek') return [[now + 250, now + 3250]];
+    const walk = pose.startsWith('walk');
+    if (walk && !walking) walks.push({ from: now, to: now, x });
+    walking = walk;
+    now += ms;
+    if (walk) walks.at(-1)!.to = now;
+  }
+  const [first, second] = walks;
+  if (!first) return [];
+  const out: [number, number][] = [[first.to - 2900, first.to - 150]];
+  // 오른쪽으로 많이 갔으면 말풍선이 잘려서 말하지 않는다
+  if (second && second.to - second.from > 4000 && second.x < SAY_BEFORE) out.push([second.from + 600, second.from + 3600]);
+  return out;
+}
+
+/** 말풍선이 양을 따라다닌다. 튀지 않게 조금씩 커졌다가 작아진다 */
+function speech(sheep: Frame[], times: [number, number][], left: number, top: number): { ms: number; transform: string }[] {
+  const moves: [at: number, x: number][] = [];
+  let total = 0;
+  for (const [ms, x] of sheep) {
+    moves.push([total, x]);
+    total += ms;
+  }
+  const marks: [at: number, transform: string][] = [[0, AWAY]];
+  for (const [from, to] of times) {
+    const inside = moves.map(([at]) => at).filter((at) => at > from && at < to);
+    const cuts = new Set([from, from + 60, from + 120, ...inside, to - 100, to - 50]);
+    for (const at of [...cuts].sort((a, b) => a - b)) {
+      const size = at < from + 60 ? 0.6 : at < from + 120 ? 0.85 : at >= to - 50 ? 0.5 : at >= to - 100 ? 0.8 : 1;
+      const x = moves.findLast(([moved]) => moved <= at)![1];
+      marks.push([at, `translate(${n(x + left)}px,${n(top)}px)${size < 1 ? ` scale(${size})` : ''}`]);
+    }
+    marks.push([to, AWAY]);
+  }
+  return marks.map(([at, transform], i) => ({ ms: (marks[i + 1]?.[0] ?? total) - at, transform }));
+}
+
 const n = (value: number, digits = 1) => String(Number(value.toFixed(digits)));
 
 /** 컷마다 뚝뚝 바뀌는 애니메이션. 앞 컷과 같으면 적지 않는다 */
@@ -178,7 +226,7 @@ function dress({ hat, socks }: Wear, left: number, clothes: readonly Clothing[])
 
 export function render(scene: Scene, assets: Assets): string {
   const { breed, background, common, night, state, clothes, color } = scene;
-  const { cell, shapes, sulk, hat, sock } = assets.moves;
+  const { cell, shapes, sulk, hat, sock, bubble } = assets.moves;
   const [cellWidth, cellHeight] = cell;
   const time = night ? 'night' : 'day';
   const webp = (path: string) => `data:image/webp;base64,${assets.image(path)}`;
@@ -230,6 +278,11 @@ export function render(scene: Scene, assets: Assets): string {
     const breath = (tall: number) => `translate(0px,${n(foot)}px) scale(${n(2 - tall, 3)},${n(tall, 3)}) translate(0px,${n(-foot)}px)`;
     css.push(keyframes('q', total, sulk.map(([ms, , tall]) => ({ ms, transform: breath(tall) }))));
   }
+  const [headX, headY] = wear[rest]!.hat;
+  const sayX = headX - cellWidth / 2 + (breed.shape === 'noodle' ? 8 : 2);
+  const sayY = STAND - cellHeight / 2 + headY - (clothes.includes('hat') ? 29 : 11);
+  css.push(keyframes('t', total, speech(sheep, talks(scene, sheep), sayX, sayY)));
+  const [sayWidth, sayHeight, tailX, tailY] = bubble[state].size;
   if (bug.length > 0) {
     const fly = ([ms, x, y, , turn, side]: FlyFrame) => ({
       ms,
@@ -260,17 +313,18 @@ export function render(scene: Scene, assets: Assets): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="t">
 <title id="t">git-baack: ${breedName(breed)}, ${TITLE[state]} (${time})</title>
 <style>
-.x{transform:translate(${REST_AT}px,${n(STAND)}px)}.c{transform:${cut(rest)}}.s{transform:${shadow(REST_AT, 0)}}.b{transform:translate(-100px,-100px)}
-.x,.r,.c,.s,.b,.w,.q{animation:x ${n(seconds, 2)}s ${-HEAD_START}s step-end infinite}.r{animation-name:r}.c{animation-name:c}.s{animation-name:s}.b{animation-name:b}.w{animation-name:w}.q{animation-name:q}
+.x{transform:translate(${REST_AT}px,${n(STAND)}px)}.c{transform:${cut(rest)}}.s{transform:${shadow(REST_AT, 0)}}.b{transform:translate(-100px,-100px)}.t{transform:translate(${n(REST_AT + sayX)}px,${n(sayY)}px)}
+.x,.r,.c,.s,.b,.w,.q,.t{animation:x ${n(seconds, 2)}s ${-HEAD_START}s step-end infinite}.r{animation-name:r}.c{animation-name:c}.s{animation-name:s}.b{animation-name:b}.w{animation-name:w}.q{animation-name:q}.t{animation-name:t}
 ${css.join('\n')}
-@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q{animation:none}}
+@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q,.t{animation:none}}
 </style>
 <defs><clipPath id="o"><rect width="${WIDTH}" height="${HEIGHT}" rx="16"/></clipPath>${dim}${wardrobe}</defs>
 <g clip-path="url(#o)">
 <image width="${WIDTH}" height="${HEIGHT}" href="${webp(`background/${background}_${time}.webp`)}"/>
 <g class="s"><ellipse rx="56" ry="5" fill="${night ? '#0c1a14' : '#2d4a1e'}" opacity=".28"/></g>
 <g class="x"><g class="r"${night ? ' filter="url(#n)"' : ''}><g class="q"><svg ${box}><g class="c">${strip}${worn}</g></svg></g></g></g>
-${visitor}</g>
+${visitor}<image class="t" x="${n(-tailX)}" y="${-tailY}" width="${sayWidth}" height="${sayHeight}" href="${webp(`bubble/${state}.webp`)}"/>
+</g>
 </svg>
 `;
 }

@@ -2,9 +2,9 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { FLOCK, SHAPES } from '../src/flock.ts';
 import { CLOTHES, STATES } from '../src/sheep.ts';
-import { COLORS } from '../src/styles/classic/render.ts';
+import { COLORS, SAY } from '../src/styles/classic/render.ts';
 import { loadAssets } from '../src/styles/felt/assets.ts';
-import { BACKGROUNDS, COMMON, type Scene, commonOn, render, timeline } from '../src/styles/felt/render.ts';
+import { BACKGROUNDS, COMMON, type Scene, commonOn, render, talks, timeline } from '../src/styles/felt/render.ts';
 
 const root = join(import.meta.dirname, '..');
 const assets = loadAssets(join(root, 'assets'));
@@ -96,6 +96,41 @@ describe('상태와 옷', () => {
   });
 });
 
+describe('말풍선', () => {
+  test('classic과 같은 말을 한다', () => {
+    for (const state of STATES) expect(assets.moves.bubble[state].say).toBe(SAY[state]);
+  });
+
+  test('걸을 때만 한두 번 나오고, 그림 밖으로 나가지 않는다', () => {
+    for (const shape of SHAPES)
+      for (const state of ['fluffy', 'dusty', 'dirty', 'shorn'] as const)
+        for (const common of COMMON) {
+          const { sheep } = timeline(scene({ breed: { shape, wool: 'milky' }, common, state }), assets.moves);
+          const times = talks({ state }, sheep);
+          expect([1, 2]).toContain(times.length);
+          const half = assets.moves.bubble[state].size[0] / 2;
+          const head = assets.moves.shapes[shape].wear['stand']!.hat[0] - 118;
+          let now = 0;
+          for (const [ms, x, , , pose] of sheep) {
+            if (times.some(([from, to]) => now + ms > from && now < to)) {
+              expect(pose).toMatch(/^walk/);
+              expect(x + head - half).toBeGreaterThan(-10);
+              expect(x + head + half).toBeLessThan(830);
+            }
+            now += ms;
+          }
+        }
+  });
+
+  test('삐지면 쳐다볼 때 말한다', () => {
+    const { sheep } = timeline(scene({ state: 'sulky' }), assets.moves);
+    const [[from] = [0]] = talks({ state: 'sulky' }, sheep);
+    let now = 0;
+    const pose = sheep.find(([ms]) => (now += ms) > from)?.[4];
+    expect(pose).toBe('sulk_peek');
+  });
+});
+
 describe('SVG', () => {
   test('모든 양, 상태, 행동, 배경이 옷을 다 입어도 낮과 밤 모두 200KB 이하이고 바깥 파일과 스크립트가 없다', () => {
     for (const s of [...everyScene, ...everyBackground]) {
@@ -116,6 +151,6 @@ describe('SVG', () => {
   });
 
   test('움직임을 줄이는 설정이면 멈춰 서 있다', () => {
-    expect(render(scene(), assets)).toContain('@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q{animation:none}}');
+    expect(render(scene(), assets)).toContain('@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q,.t{animation:none}}');
   });
 });

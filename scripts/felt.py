@@ -1,7 +1,7 @@
 """펠트 양 15마리의 다섯 상태, 옷, 배경, 움직임을 만들어 assets/felt에 넣는다. 3분쯤 걸린다.
 
 py scripts/felt.py                (Pillow, numpy, opencv-python 필요)
-py scripts/felt.py dirty clothes  이름을 적으면 그것만: 상태 이름, clothes, background, moves
+py scripts/felt.py dirty clothes  이름을 적으면 그것만: 상태 이름, clothes, bubble, background, moves
 """
 import json
 import math
@@ -11,7 +11,7 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).parent.parent / 'assets' / 'felt'
 
@@ -573,6 +573,42 @@ def draw_sock(page, color, i):
     page.lay(at([(-.8, top), (.8, top), (.8, top + h), (-.8, top + h)]), cuff, .4, .35)
 
 
+# ---- 말풍선: 흰 펠트 조각에 글자를 수놓는다 ----
+
+SAY = dict(fluffy='Freshly committed!', dusty="Where'd ewe go?", dirty='I need a commit...', shorn='Fresh cut!', sulky='Git baa-ck to work!')
+FINE = 2  # 글자가 또렷하도록 두 배로 그린다
+FONT = OUT.parent / 'font/Gaegu-Bold.ttf'
+
+
+def bubble_size(state):
+    """[그림 너비, 높이, 꼬리 끝의 x, y]"""
+    wide = ImageFont.truetype(str(FONT), 27 * FINE).getlength(SAY[state]) / FINE
+    w = int((wide + 52) * FINE) // 2 * 2 / FINE
+    return [w, 74, w / 2 + 1.5, 65]
+
+
+def draw_bubble(page, state):
+    z, say, w, h = FINE, SAY[state], page.w, page.h
+    m, high, middle, white = 7 * z, 45 * z, w / 2, rgb('#f3efe5')
+    page.r = np.random.default_rng(4)
+    page.lay([(middle - 9 * z, m + high - 6 * z), (middle + 9 * z, m + high - 5 * z), (middle + 3 * z, m + high + 13 * z)], white * .97, 1.2, .8)
+    k, edge = 17 * z, []
+    for x, y, start in ((w - m - k, m + k, -90), (w - m - k, m + high - k, 0), (m + k, m + high - k, 90), (m + k, m + k, 180)):
+        edge += [(x + k * math.cos(math.radians(start + a)), y + k * math.sin(math.radians(start + a))) for a in range(0, 91, 15)]
+    wobble = np.random.default_rng(len(say)).normal(0, .7, (len(edge), 2)).astype(np.float32)
+    page.sew(page.lay(pts(edge) + wobble, white, 1.6, 1), rgb('#b9ab94'), 5 * z, 3, 11, 9)
+
+    ink = Image.new('L', (w, h))
+    ImageDraw.Draw(ink).text((middle, m + high / 2), say, font=ImageFont.truetype(str(FONT), 27 * z), fill=255, anchor='mm')
+    t = np.asarray(ink, np.float32) / 255
+    page.im = page.im * (1 - page.shift(t, 1.2, 2, 1.1)[..., None] * .3)
+    ply = .5 + .5 * np.sin((page.xx * .55 + page.yy) * 2 * math.pi / 5)  # 비스듬한 실의 결
+    soft = cv2.GaussianBlur(t, (0, 0), 1.6)
+    light = (cv2.Sobel(soft, cv2.CV_32F, 1, 0) + cv2.Sobel(soft, cv2.CV_32F, 0, 1) * 1.3) * .16
+    thread = np.clip(rgb('#4a3a33') * (.82 + .42 * ply + light)[..., None], 0, 1)
+    page.im = page.im * (1 - t[..., None]) + thread * t[..., None]
+
+
 def wear(shape, name):
     """그 컷에서 모자 자리 [x, y, 기울기]와 양말 네 짝의 자리 [x, y, 기울기, 길이]. 그림 안의 픽셀"""
     n = lambda *v: [round(float(x), 2) for x in v]
@@ -826,7 +862,8 @@ def sulk():
 
 
 def moves():
-    out = dict(cell=[CELL_W, CELL_H], walk=round(WALK, 3), sulk=sulk(), hat=[HAT_SIZE, *HAT_AT], sock=[SOCK_SIZE, *SOCK_AT], shapes={})
+    out = dict(cell=[CELL_W, CELL_H], walk=round(WALK, 3), sulk=sulk(), hat=[HAT_SIZE, *HAT_AT], sock=[SOCK_SIZE, *SOCK_AT],
+               bubble={state: dict(say=SAY[state], size=bubble_size(state)) for state in STATES}, shapes={})
     for shape in SHAPES:
         m = dict(graze=graze(shape), run=run(shape), jump=jump(shape))
         if shape == 'noodle':
@@ -872,6 +909,10 @@ def make(job):
             page = Page(CELL_W, CELL_H)  # 작은 종이에 그리면 천 결 때문에 한쪽으로 밀린다
             left, top = int(CENTER[0]) - x, int(CENTER[1]) - y
             save(cutout(page, lambda: draw(page, color)).crop((left, top, left + size, top + size)), f'clothes/{name}_{color}.webp', 80)
+    elif kind == 'bubble':
+        w, h = bubble_size(rest[0])[:2]
+        page = Page(int(w * FINE), h * FINE)
+        save(cutout(page, lambda: draw_bubble(page, rest[0])), f'bubble/{rest[0]}.webp', 62)
     else:
         state, shape, color = rest
         page, done = Page(CELL_W, CELL_H), {}
@@ -884,14 +925,16 @@ def make(job):
                     done[name] = cutout(page, lambda: draw_sulk(page, shape, color, *SULK[name]) if state == 'sulky'
                                         else draw_sheep(page, shape, color, state, POSES[name]))
                 strip.paste(done[name], (j * CELL_W, 0))
-            save(strip, f'sheep/{shape}_{color}/{state}/{sheet}.webp', 74)
+            save(strip, f'sheep/{shape}_{color}/{state}/{sheet}.webp', 58 if shape == 'loaf' else 74)  # 네모 양은 컷이 많아서 더 줄인다
 
 
 if __name__ == '__main__':
-    only = sys.argv[1:] or [*STATES, 'clothes', 'background', 'moves']
+    only = sys.argv[1:] or [*STATES, 'clothes', 'bubble', 'background', 'moves']
     jobs = [('sheep', state, s, c) for state in STATES if state in only for s in SHAPES for c in COLORS]
     if 'clothes' in only:
         jobs += [('clothes', c) for c in CLOTHES]
+    if 'bubble' in only:
+        jobs += [('bubble', state) for state in STATES]
     if 'background' in only:
         jobs += [('background', n, night) for n in SUN for night in (False, True)] + [('visitor', False), ('visitor', True)]
     with ProcessPoolExecutor(6) as pool:
