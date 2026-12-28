@@ -23,7 +23,7 @@ Use one, or use both. Click a picture to read more.
 <td width="50%"><a href="#the-grass"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/button-grass-dark.svg"><img src="docs/images/button-grass.svg" alt="A pixel sheep eating the grass on a contribution graph" width="100%"></picture></a></td>
 </tr>
 <tr>
-<td align="center"><a href="#todays-sheep"><b>Today's sheep</b></a><br>One sheep, as it is today.<br>Choose from three styles and four backgrounds.<br><code>picture: sheep</code> (default)</td>
+<td align="center"><a href="#todays-sheep"><b>Today's sheep</b></a><br>One sheep, as it is today.<br>Choose a style and a background.<br><code>picture: sheep</code> (default)</td>
 <td align="center"><a href="#the-grass"><b>The grass</b></a><br>A sheep eats your contribution graph.<br>Always in pixel style.<br><code>picture: grass</code></td>
 </tr>
 </table>
@@ -40,12 +40,64 @@ A big picture of one sheep, as it is today. Choose how it looks with `style`.
 
 | `style` | Look | Sheep | Backgrounds | Moves |
 |---|---|---|---|---|
-| `classic` (default) | A felt sheep with a name tag | One kind | One meadow | Stands and looks around |
+| `classic` (default) | A felt sheep with a name tag | One kind | Four for **each season** | Stands and looks around. On summer days a butterfly lands on its head |
 | `pixel` | A pixel art sheep | 15 | Four | Depend on **the background** |
 | `felt` | A cut-and-stitched felt sheep | 15 | Four | Depend on **the sheep's shape** |
 
-Choose the background for `pixel` and `felt` with `background`.<br>
-Leave it out and it changes every day, never the same one two days in a row.
+Choose the background with `background`.<br>
+Leave it out and it changes every day, never the same one two days in a row. `classic` only uses the meadows of the current season.
+
+### Seasonal meadows in `classic`
+
+There are four meadows for each season. Set `background` to one of these.
+
+| `background` | Meadow |
+|---|---|
+| `random` (default) | A new meadow every day, within the season. `christmas` only appears in December |
+| `season` | One meadow for each season, marked `season` below |
+| A meadow name | That meadow all year |
+
+<table>
+<tr>
+<th colspan="4" align="left">Spring (March–May)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-wildflower.webp" alt="A felt sheep in a wildflower meadow" width="100%"><br><code>wildflower</code><br>Wildflowers (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-cherry.webp" alt="A felt sheep in a meadow with cherry trees" width="100%"><br><code>cherry</code><br>Cherry blossoms</td>
+<td width="25%"><img src="docs/images/classic-sprout.webp" alt="A felt sheep in a meadow with new leaves" width="100%"><br><code>sprout</code><br>New leaves</td>
+<td width="25%"><img src="docs/images/classic-canola.webp" alt="A felt sheep in a canola meadow" width="100%"><br><code>canola</code><br>Canola flowers</td>
+</tr>
+<tr>
+<th colspan="4" align="left">Summer (June–August)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-cloud.webp" alt="A felt sheep in a meadow under fluffy clouds" width="100%"><br><code>cloud</code><br>Fluffy clouds (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-green.webp" alt="A felt sheep in a green meadow" width="100%"><br><code>green</code><br>Green meadow</td>
+<td width="25%"><img src="docs/images/classic-forest.webp" alt="A felt sheep in a deep green meadow" width="100%"><br><code>forest</code><br>Deep green woods</td>
+<td width="25%"><img src="docs/images/classic-daisy.webp" alt="A felt sheep in a daisy meadow" width="100%"><br><code>daisy</code><br>White daisies</td>
+</tr>
+<tr>
+<th colspan="4" align="left">Autumn (September–November)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-colorful.webp" alt="A felt sheep in a meadow in mixed autumn colors" width="100%"><br><code>colorful</code><br>Mixed autumn colors (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-maple.webp" alt="A felt sheep in a meadow with red maples" width="100%"><br><code>maple</code><br>Red maples</td>
+<td width="25%"><img src="docs/images/classic-ginkgo.webp" alt="A felt sheep in a meadow with yellow ginkgos" width="100%"><br><code>ginkgo</code><br>Yellow ginkgos</td>
+<td width="25%"><img src="docs/images/classic-brown.webp" alt="A felt sheep in a brown meadow" width="100%"><br><code>brown</code><br>Brown meadow</td>
+</tr>
+<tr>
+<th colspan="4" align="left">Winter (December–February)</th>
+</tr>
+<tr valign="top">
+<td width="25%"><img src="docs/images/classic-frost.webp" alt="A felt sheep in a frosty meadow" width="100%"><br><code>frost</code><br>Frost (<code>season</code>)</td>
+<td width="25%"><img src="docs/images/classic-snow.webp" alt="A felt sheep in a snowy meadow" width="100%"><br><code>snow</code><br>Snow</td>
+<td width="25%"><img src="docs/images/classic-christmas.webp" alt="A felt sheep in a snowy meadow with Christmas trees" width="100%"><br><code>christmas</code><br>Christmas trees</td>
+<td width="25%"><img src="docs/images/classic-sunset.webp" alt="A felt sheep in a snowy meadow at sunset" width="100%"><br><code>sunset</code><br>Sunset</td>
+</tr>
+</table>
+
+Petals fall in spring, leaves in autumn and snow in winter. In summer, butterflies come by day and fireflies by night.<br>
+The season follows your `timezone`, so it is reversed in southern countries such as Australia.
 
 ### `pixel` and `felt` side by side
 
@@ -267,7 +319,7 @@ All of them are optional. Put them under `with:`.
 |---|---|---|
 | `picture` | `sheep` | `sheep` (today's sheep), `grass` or `both` |
 | `username` | Repository owner | Whose contributions to look at |
-| `timezone` | `UTC` | Time zone that decides what "today" is |
+| `timezone` | `UTC` | Time zone that decides what "today" is and which season it is |
 | `color` | `navy` | Color of the clothes: `green`, `mustard`, `navy`, `pink`, `purple` or `sky` |
 | `output` | `sheep.svg` | Where to save the picture.<br>Before the extension, night pictures get `-dark` and the grass gets `-grass` |
 | `token` | `${{ github.token }}` | Token used to read contributions |
@@ -277,7 +329,7 @@ All of them are optional. Put them under `with:`.
 | Name | Default | What it does |
 |---|---|---|
 | `style` | `classic` | `classic`, `pixel` or `felt` |
-| `background` | `random` | Background for `pixel` and `felt`.<br>`random` (changes every day), `field`, `ranch`, `hill` or `pond` |
+| `background` | `random` | `random` changes every day.<br>`pixel` and `felt`: `random`, `field`, `ranch`, `hill` or `pond`<br>`classic`: `random`, `season` or [a meadow name](#seasonal-meadows-in-classic) |
 | `favorite` | The newest sheep | Which sheep you have met to show in `pixel` and `felt`.<br>A name such as `toasty loaf`, or `random` for a different one every day |
 | `name` | `username` | Name on the tag, only in `classic`.<br>Long names wrap to two lines, and from 25 characters they are cut short |
 
