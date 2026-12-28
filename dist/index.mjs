@@ -36753,6 +36753,9 @@ function setFailed(message) {
 function error(message, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
+function notice(message, properties = {}) {
+  issueCommand("notice", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
 function info(message) {
   process.stdout.write(message + os4.EOL);
 }
@@ -37114,8 +37117,10 @@ async function run() {
   checkName(config.name, assets.font);
   const days = await fetchContributions(config.username, config.token);
   const today = todayIn(config.timezone, /* @__PURE__ */ new Date());
-  const { state, wool, clothes, rainbow } = sheepOn(days, today);
-  info(`${today}: ${state}, wool ${wool}, wearing ${clothes.join(", ") || "nothing"}`);
+  const { state, clothes, rainbow } = sheepOn(days, today);
+  notice(
+    `${today}: ${state}, wearing ${clothes.join(", ") || "nothing"}. Commit days this year: ${daysThisYear(days, today)}. Days since the last one: ${restDays(days, today) ?? "over a year"}.`
+  );
   const scene = { state, clothes, color: rainbow ? "rainbow" : config.color, name: config.name };
   const pictures = [
     { file: config.dayFile, svg: render({ ...scene, night: false }, assets) },

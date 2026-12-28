@@ -7,7 +7,7 @@ import { commitAndPush } from './commit.ts';
 import { checkName, readConfig } from './config.ts';
 import { fetchContributions } from './github.ts';
 import { render } from './render.ts';
-import { sheepOn, todayIn } from './sheep.ts';
+import { daysThisYear, restDays, sheepOn, todayIn } from './sheep.ts';
 
 async function run(): Promise<void> {
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
@@ -19,8 +19,12 @@ async function run(): Promise<void> {
 
   const days = await fetchContributions(config.username, config.token);
   const today = todayIn(config.timezone, new Date());
-  const { state, wool, clothes, rainbow } = sheepOn(days, today);
-  core.info(`${today}: ${state}, wool ${wool}, wearing ${clothes.join(', ') || 'nothing'}`);
+  const { state, clothes, rainbow } = sheepOn(days, today);
+  // 왜 이 모습인지 실행 화면에서 바로 볼 수 있게 남긴다
+  core.notice(
+    `${today}: ${state}, wearing ${clothes.join(', ') || 'nothing'}. ` +
+      `Commit days this year: ${daysThisYear(days, today)}. Days since the last one: ${restDays(days, today) ?? 'over a year'}.`,
+  );
 
   const scene = { state, clothes, color: rainbow ? 'rainbow' : config.color, name: config.name } as const;
   const pictures = [
