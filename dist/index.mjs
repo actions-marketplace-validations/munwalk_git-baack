@@ -37091,13 +37091,14 @@ import { readFileSync } from "node:fs";
 import { join as join3 } from "node:path";
 function loadAssets(dir) {
   const json = (path4) => JSON.parse(readFileSync(join3(dir, path4), "utf8"));
-  const { poses, sulky_poses: sulkyPoses, colors } = json("pixel/moves.json");
+  const { poses, sulky_poses: sulkyPoses, colors, bubble: bubble2 } = json("pixel/moves.json");
   const cache = /* @__PURE__ */ new Map();
   return {
     layout: json("grass/layout.json"),
     poses,
     sulkyPoses,
     colors,
+    bubble: bubble2,
     image(path4) {
       let base64 = cache.get(path4);
       if (base64 === void 0) {
@@ -37306,6 +37307,7 @@ var SULK = [
   ["rear_look", 900],
   ["rear", 1800]
 ];
+var FIRST_LOOK = SULK.findIndex(([pose]) => pose === "rear_look");
 var REST = [
   ["blink", 130],
   ["stand", 1500],
@@ -37352,7 +37354,7 @@ function play(days, today, flock, sulky, layout) {
   let total = eaten - fresh.reduce((sum, c) => sum + c.bites, 0);
   const met = Math.floor(total / BITES_PER_SHEEP);
   const coming = Math.floor(eaten / BITES_PER_SHEEP) - met;
-  const out = { total: 0, stubs: cells.map(({ week, day }) => [week, day]), grass: [], actors: [], balls: [], props: [] };
+  const out = { total: 0, stubs: cells.map(({ week, day }) => [week, day]), grass: [], actors: [], balls: [], props: [], talks: [] };
   const spot = ({ week, day }) => [
     layout.left + week * layout.pitch - 13,
     layout.top + day * layout.pitch + 4 - layout.foot
@@ -37396,6 +37398,7 @@ function play(days, today, flock, sulky, layout) {
   }));
   out.balls.push(...slotted);
   dress2();
+  if (!sulky) out.talks.push({ actor, from: 1200, to: 4700 });
   const shear = () => {
     const [toX, toY] = layout.slots[(total / BITES_PER_WOOL - 1) % WOOL_PER_SHEEP];
     show("stand", 0);
@@ -37434,7 +37437,8 @@ function play(days, today, flock, sulky, layout) {
     go(back);
   };
   if (sulky) {
-    for (const [pose, ms] of SULK) {
+    for (const [i, [pose, ms]] of SULK.entries()) {
+      if (i === FIRST_LOOK) out.talks.push({ actor, from: now + 250, to: now + 3250 });
       show(pose, 1);
       now += ms;
     }
@@ -37458,6 +37462,7 @@ function play(days, today, flock, sulky, layout) {
       const last = now >= AT_LEAST - 9e3;
       const { at: [week, day], does } = PLAY[last ? PLAY.length - 1 : i];
       go(spot({ week, day }), 1.25);
+      if (last) out.talks.push({ actor, from: now + 500, to: now + 4500 });
       const facing = actor.frames.at(-1)[5];
       for (const [pose, ms] of does) {
         show(pose, coat(total), facing);
@@ -37483,6 +37488,10 @@ function play(days, today, flock, sulky, layout) {
 // src/grass/render.ts
 var SCALE = 4.6;
 var AWAY = "translate(-99px,0)";
+var SAY2 = 0.8;
+var SAY_HEIGHT = 9;
+var FLY_CUTS = 23;
+var FLY = { day: "#222", night: "#c9c9b8" };
 var HERE = "translate(0,0)";
 var BEAM_STEPS = 5;
 var n = (value) => String(Number(value.toFixed(3)));
@@ -37498,7 +37507,7 @@ function render2(scene, assets) {
   const ink = layout.ink[time];
   const png = (path4) => `data:image/png;base64,${assets.image(`${path4}.png`)}`;
   const css = [];
-  const animate = (marks) => {
+  const animate = (marks, still = marks.at(-1)[1]) => {
     let last = "";
     let body = "";
     for (const [at, transform] of marks) {
@@ -37508,7 +37517,7 @@ function render2(scene, assets) {
     if (marks.every(([, transform]) => transform === last)) return `transform="${last.replaceAll("px", "")}"`;
     const name = `a${css.length}`;
     css.push(`@keyframes ${name}{${body}}`);
-    return `class="a" style="animation-name:${name};transform:${last}"`;
+    return `class="a" style="animation-name:${name};transform:${still}"`;
   };
   const box = (x, y, w, h, fill) => `<path fill="${fill}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`;
   const defs = /* @__PURE__ */ new Map();
@@ -37537,10 +37546,14 @@ function render2(scene, assets) {
     at,
     flip ? `translate(${x + cellWidth}px,${y}px) scale(-1,1)` : `translate(${x}px,${y}px)`
   ];
+  const look = state === "dusty" || state === "dirty" ? state : "fluffy";
+  const flies = state === "dirty" || sulky;
+  const swarm = flies ? [0, 1].map((i) => `<rect class="f${i}" width="1" height="1" fill="${FLY[time]}"/>`).join("") : "";
   const drawSheep = ({ breed, frames, worn }) => {
+    const resting = frames[0][0] === 0 && frames[0][1] > 0 && frames[0][2] < 12;
     const wait = frames[0][0] > 0 ? [[0, AWAY]] : [];
     const body = `${breed.shape}_${breed.wool}`;
-    const picture = sulky ? sheet(`${body}s`, `pixel/sheep/${body}/sulky`, poses.length, cellWidth, cellHeight) : `<g ${animate(frames.map(([at, , , , size]) => [at, `translate(0,${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/fluffy`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
+    const picture = sulky ? sheet(`${body}s`, `pixel/sheep/${body}/sulky`, poses.length, cellWidth, cellHeight) : `<g ${animate(frames.map(([at, , , , size]) => [at, `translate(0,${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/${look}`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
     const clothes = ["socks", "hat"].map((item) => {
       const when = worn[item];
       if (!when) return "";
@@ -37552,7 +37565,7 @@ function render2(scene, assets) {
       return `<g ${animate(marks.map(([at, t]) => [at, t === AWAY ? "translate(-999px,0)" : t]))}><g transform="translate(0 ${-row})">${image}</g></g>`;
     }).join("");
     const cut = animate(frames.map(([at, , , pose]) => [at, `translate(${-cutOf(pose) * (cellWidth + gap)}px,0)`]));
-    return `<g ${animate([...wait, ...frames.map(place)])}><svg width="${cellWidth}" height="${cellHeight}"><g ${cut}>${picture}${clothes}</g></svg></g>
+    return `<g ${animate([...wait, ...frames.map(place)])}><svg width="${cellWidth}" height="${cellHeight}"><g ${cut}>${picture}${clothes}</g></svg>${resting ? "" : swarm}</g>
 `;
   };
   const drawProp = ({ name, frames, long = 0 }) => {
@@ -37570,16 +37583,48 @@ function render2(scene, assets) {
     return `<g ${at}><svg width="${w}" height="${h}"><g ${cut}>${image}</g></svg></g>
 `;
   };
+  const speech2 = () => {
+    const wide = assets.bubble[state];
+    const spot = ([, x, y, , , flip]) => {
+      const head = y + (show.actors.at(-1).worn.hat ? 0 : 4);
+      const tail = Math.round((x + (sulky ? 8 : flip ? 3 : 13)) / SAY2);
+      const last = Math.floor(width / SAY2) - 2 - wide;
+      const box2 = Math.max(2, Math.min(last, tail - (wide >> 1)));
+      return { box: box2, tail: Math.max(box2 + 3, Math.min(box2 + wide - 5, tail)), y: Math.max(1, Math.round(head / SAY2) - SAY_HEIGHT - 2) };
+    };
+    const put = (x, y) => `translate(${n(x * SAY2)}px,${n(y * SAY2)}px)`;
+    const boxes = [[0, AWAY]];
+    const tails = [[0, AWAY]];
+    for (const { actor: { frames }, from, to } of show.talks) {
+      const start = frames.findLast(([when]) => when <= from) ?? frames[0];
+      for (const frame of [start, ...frames.filter(([when]) => when > from && when < to)]) {
+        const { box: box2, tail, y } = spot(frame);
+        boxes.push([Math.max(from, frame[0]), put(box2, y)]);
+        tails.push([Math.max(from, frame[0]), put(tail - 1, y + SAY_HEIGHT)]);
+      }
+      boxes.push([to, AWAY]);
+      tails.push([to, AWAY]);
+    }
+    const still = spot(show.actors.at(-1).frames.at(-1));
+    return `<g ${animate(boxes, put(still.box, still.y))}><image width="${n(wide * SAY2)}" height="${n(SAY_HEIGHT * SAY2)}" href="${png(`pixel/bubble/${state}`)}"/></g><g ${animate(tails, put(still.tail - 1, still.y + SAY_HEIGHT))}><path transform="scale(${SAY2})" d="M0 0h3v1h-1v1h-1v-1h-1z" fill="#fff"/></g>
+`;
+  };
   const behind = show.props.filter((p) => !p.front).map(drawProp).join("");
   const sheep = show.actors.map(drawSheep).join("");
-  const front = [...show.props.filter((p) => p.front), ...show.balls].map(drawProp).join("");
+  const front = [...show.props.filter((p) => p.front), ...show.balls].map(drawProp).join("") + speech2();
+  const flyAt = (fly, cut) => {
+    const turn = 2 * Math.PI * cut / FLY_CUTS;
+    return `translate(${Math.round(7 + fly * 2 + 6 * Math.cos(2 * turn + fly * 2))}px,${Math.round(4 + 2.4 * Math.sin(3 * turn + fly * 4))}px)`;
+  };
+  const swarmCss = flies ? [0, 1].map((i) => `.f${i}{transform:${flyAt(i, 0)};animation:f${i} 3.45s step-end infinite}@keyframes f${i}{${Array.from({ length: FLY_CUTS }, (_, cut) => `${n(cut / FLY_CUTS * 100)}%{transform:${flyAt(i, cut)}}`).join("")}}`).join("\n") : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(width * SCALE)}" height="${Math.round(height * SCALE)}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="t" shape-rendering="crispEdges">
 <title id="t">git-baack: ${breedName(flock.at(-1))} ${sulky ? "sulking" : "grazing"} on the contribution graph (${time})</title>
 <style>
 image{image-rendering:pixelated}
 .a{animation:${n(show.total / 1e3)}s step-end infinite}
 ${css.join("\n")}
-@media (prefers-reduced-motion:reduce){.a{animation:none}}
+${swarmCss}
+@media (prefers-reduced-motion:reduce){.a,.f0,.f1{animation:none}}
 </style>
 <defs><clipPath id="r"><rect width="${width}" height="${height}" rx="3.5"/></clipPath>${[...defs].map(([id, body]) => `<g id="${id}">${body}</g>`).join("")}</defs>
 <g clip-path="url(#r)">

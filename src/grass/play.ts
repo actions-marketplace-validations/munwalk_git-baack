@@ -38,6 +38,8 @@ export interface Play {
   /** 자리에 놓인 양털. 자리가 null이면 안 보인다 */
   balls: Prop[];
   props: Prop[];
+  /** 누가 언제 말하는지 */
+  talks: { actor: Actor; from: number; to: number }[];
 }
 
 /** 한 번에 보여줄 풀. 이보다 많으면 오래된 풀은 이미 뜯은 자리로 둔다. 새 양은 많아야 둘이 온다 */
@@ -60,6 +62,7 @@ const SULK: [pose: string, ms: number][] = [
   ['rear', 2200], ['rear_tail', 130], ['rear', 130], ['rear_tail', 130], ['rear', 300], ['rear_look', 3400], ['rear', 2400],
   ['rear_tail', 130], ['rear', 1700], ['rear_look', 2400], ['rear', 500], ['rear_look', 900], ['rear', 1800],
 ];
+const FIRST_LOOK = SULK.findIndex(([pose]) => pose === 'rear_look');
 const REST: [pose: string, ms: number][] = [
   ['blink', 130], ['stand', 1500], ['look', 700], ['stand', 400], ['lie', 1600], ['lie_blink', 2600], ['lie', 300], ['stand', 1200],
 ];
@@ -118,7 +121,7 @@ export function play(days: ContributionDay[], today: string, flock: readonly Bre
   const met = Math.floor(total / BITES_PER_SHEEP);
   const coming = Math.floor(eaten / BITES_PER_SHEEP) - met;
 
-  const out: Play = { total: 0, stubs: cells.map(({ week, day }) => [week, day]), grass: [], actors: [], balls: [], props: [] };
+  const out: Play = { total: 0, stubs: cells.map(({ week, day }) => [week, day]), grass: [], actors: [], balls: [], props: [], talks: [] };
   const spot = ({ week, day }: Pick<Cell, 'week' | 'day'>): [number, number] => [
     layout.left + week * layout.pitch - 13,
     layout.top + day * layout.pitch + 4 - layout.foot,
@@ -164,6 +167,8 @@ export function play(days: ContributionDay[], today: string, flock: readonly Bre
   }));
   out.balls.push(...slotted);
   dress();
+  // 들어와서 풀을 뜯기 시작할 때도 말한다
+  if (!sulky) out.talks.push({ actor, from: 1200, to: 4700 });
 
   /** 양털이 생겨서 자리로 날아간다 */
   const shear = () => {
@@ -209,7 +214,9 @@ export function play(days: ContributionDay[], today: string, flock: readonly Bre
   };
 
   if (sulky) {
-    for (const [pose, ms] of SULK) {
+    for (const [i, [pose, ms]] of SULK.entries()) {
+      // 처음 돌아볼 때 말한다
+      if (i === FIRST_LOOK) out.talks.push({ actor, from: now + 250, to: now + 3250 });
       show(pose, 1);
       now += ms;
     }
@@ -234,6 +241,8 @@ export function play(days: ContributionDay[], today: string, flock: readonly Bre
       const last = now >= AT_LEAST - 9000;
       const { at: [week, day], does } = PLAY[last ? PLAY.length - 1 : i]!;
       go(spot({ week, day }), 1.25);
+      // 엎드려 쉴 때 말한다
+      if (last) out.talks.push({ actor, from: now + 500, to: now + 4500 });
       const facing = actor.frames.at(-1)![5];
       for (const [pose, ms] of does) {
         show(pose, coat(total), facing);

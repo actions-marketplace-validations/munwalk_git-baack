@@ -219,7 +219,7 @@ if __name__ == '__main__':
     for shape in P.BODY:
         _, states = P.looks(shape)
         for wool in P.WOOL:
-            for state in ('fluffy',):
+            for state in ('fluffy', 'dusty', 'dirty'):
                 rows = [P.strip([P.color_in(coat(im, size), P.inks(wool, state)) for im in states[state].values()]) for size in range(3)]
                 save(P.stack(rows), f'sheep/{shape}_{wool}/{state}')
     sizes = {}

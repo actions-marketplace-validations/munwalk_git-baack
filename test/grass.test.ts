@@ -6,7 +6,7 @@ import { arrive, kindOf } from '../src/grass/arrive.ts';
 import { loadAssets } from '../src/grass/assets.ts';
 import { MAX_BITES, play } from '../src/grass/play.ts';
 import { render } from '../src/grass/render.ts';
-import { type ContributionDay, bitesOf, sheepOn } from '../src/sheep.ts';
+import { type ContributionDay, STATES, bitesOf, sheepOn } from '../src/sheep.ts';
 
 const dir = join(import.meta.dirname, '../assets');
 const assets = loadAssets(dir);
@@ -102,6 +102,31 @@ test('삐지면 풀을 뜯지 않고 등을 돌리고 앉는다', () => {
     // 언덕의 양도 모두 등을 돌리고 가끔 돌아본다
     for (const { frames } of actors) expect(new Set(frames.map(([, , , pose]) => pose))).toEqual(new Set(['rear', 'rear_tail', 'rear_look']));
   }
+});
+
+test.each(STATES)('%s: 상태에 맞는 양과 말풍선이 나오고 200KB 이하다', (state) => {
+  const days = record(363, (ago) => (ago % 3 ? 0 : 1));
+  const flock = flockOf('munwalk', '2026', sheepOn(days, TODAY).met);
+  for (const night of [false, true]) {
+    const svg = render({ days, today: TODAY, flock, state, color: 'rainbow', night }, assets);
+    expect(Buffer.byteLength(svg)).toBeLessThan(200_000);
+    expect(svg).toContain(assets.image(`pixel/bubble/${state}.png`));
+    const { shape, wool } = flock.at(-1)!;
+    const look = state === 'shorn' ? 'fluffy' : state;
+    expect(svg).toContain(assets.image(`${state === 'sulky' ? 'pixel' : 'grass'}/sheep/${shape}_${wool}/${look}.png`));
+    expect(svg.includes('class="f0"')).toBe(state === 'dirty' || state === 'sulky');
+  }
+});
+
+test('풀을 뜯기 시작할 때와 쉴 때만 말하고, 삐지면 돌아볼 때 말한다', () => {
+  const { talks, actors, total } = playFor(record(60, () => 1));
+  expect(talks.map(({ actor }) => actor)).toEqual([actors[0], actors.at(-1)]);
+  for (const { from, to } of talks) expect(to - from).toBeLessThanOrEqual(4000);
+  expect(talks[1]!.to).toBeLessThan(total);
+
+  const [talk, ...more] = playFor([]).talks;
+  expect(more).toEqual([]);
+  expect(talk!.actor.frames.findLast(([at]) => at <= talk!.from)![3]).toBe('rear_look');
 });
 
 test('언덕으로 올라간 양은 옷을 벗고, 새 양이 물려 입는다', () => {

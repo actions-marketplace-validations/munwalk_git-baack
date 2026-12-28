@@ -18,6 +18,12 @@ export interface Scene {
 
 const SCALE = 4.6;
 const AWAY = 'translate(-99px,0)';
+/** 말풍선의 한 칸은 양의 도트보다 작다 */
+const SAY = 0.8;
+const SAY_HEIGHT = 9;
+/** 파리 두 마리가 돈다. 23컷이면 처음 자리로 온다 */
+const FLY_CUTS = 23;
+const FLY = { day: '#222', night: '#c9c9b8' };
 const HERE = 'translate(0,0)';
 /** UFO의 빛은 자라는 동안 이만큼씩 길어진다 */
 const BEAM_STEPS = 5;
@@ -39,7 +45,7 @@ export function render(scene: Scene, assets: Assets): string {
 
   const css: string[] = [];
   /** 컷마다 뚝뚝 바뀌는 애니메이션. 움직임을 줄이면 마지막 모습으로 멈춘다 */
-  const animate = (marks: Mark[]): string => {
+  const animate = (marks: Mark[], still = marks.at(-1)![1]): string => {
     let last = '';
     let body = '';
     for (const [at, transform] of marks) {
@@ -49,7 +55,7 @@ export function render(scene: Scene, assets: Assets): string {
     if (marks.every(([, transform]) => transform === last)) return `transform="${last.replaceAll('px', '')}"`;
     const name = `a${css.length}`;
     css.push(`@keyframes ${name}{${body}}`);
-    return `class="a" style="animation-name:${name};transform:${last}"`;
+    return `class="a" style="animation-name:${name};transform:${still}"`;
   };
 
   const box = (x: number, y: number, w: number, h: number, fill: string) => `<path fill="${fill}" d="M${x} ${y}h${w}v${h}h${-w}z"/>`;
@@ -85,13 +91,21 @@ export function render(scene: Scene, assets: Assets): string {
     at,
     flip ? `translate(${x + cellWidth}px,${y}px) scale(-1,1)` : `translate(${x}px,${y}px)`,
   ];
+  // 쉬면 언덕의 양까지 같이 더러워져서 언제 봐도 쉰 게 보인다
+  const look = state === 'dusty' || state === 'dirty' ? state : 'fluffy';
+  const flies = state === 'dirty' || sulky;
+  const swarm = flies
+    ? [0, 1].map((i) => `<rect class="f${i}" width="1" height="1" fill="${FLY[time]}"/>`).join('')
+    : '';
   const drawSheep = ({ breed, frames, worn }: Actor): string => {
+    // 처음부터 언덕에 있던 양에게는 파리가 없다
+    const resting = frames[0]![0] === 0 && frames[0]![1] > 0 && frames[0]![2] < 12;
     // 늦게 오는 양은 올 때까지 밖에 있다
     const wait: Mark[] = frames[0]![0] > 0 ? [[0, AWAY]] : [];
     const body = `${breed.shape}_${breed.wool}`;
     const picture = sulky
       ? sheet(`${body}s`, `pixel/sheep/${body}/sulky`, poses.length, cellWidth, cellHeight)
-      : `<g ${animate(frames.map(([at, , , , size]) => [at, `translate(0,${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/fluffy`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
+      : `<g ${animate(frames.map(([at, , , , size]) => [at, `translate(0,${-size * (cellHeight + gap)}px)`]))}>${sheet(body, `grass/sheep/${body}/${look}`, poses.length, cellWidth, 3 * (cellHeight + gap))}</g>`;
     const clothes = (['socks', 'hat'] satisfies Clothing[])
       .map((item) => {
         const when = worn[item];
@@ -105,7 +119,7 @@ export function render(scene: Scene, assets: Assets): string {
       })
       .join('');
     const cut = animate(frames.map(([at, , , pose]) => [at, `translate(${-cutOf(pose) * (cellWidth + gap)}px,0)`]));
-    return `<g ${animate([...wait, ...frames.map(place)])}><svg width="${cellWidth}" height="${cellHeight}"><g ${cut}>${picture}${clothes}</g></svg></g>\n`;
+    return `<g ${animate([...wait, ...frames.map(place)])}><svg width="${cellWidth}" height="${cellHeight}"><g ${cut}>${picture}${clothes}</g></svg>${resting ? '' : swarm}</g>\n`;
   };
 
   const drawProp = ({ name, frames, long = 0 }: Prop): string => {
@@ -122,9 +136,47 @@ export function render(scene: Scene, assets: Assets): string {
     return `<g ${at}><svg width="${w}" height="${h}"><g ${cut}>${image}</g></svg></g>\n`;
   };
 
+  /** 머리 위에 떠서 양을 따라다닌다. 화면 끝에서는 꼬리만 머리를 따라간다 */
+  const speech = (): string => {
+    const wide = assets.bubble[state];
+    const spot = ([, x, y, , , flip]: SheepFrame) => {
+      // 모자를 쓰면 그만큼 위에 뜬다
+      const head = y + (show.actors.at(-1)!.worn.hat ? 0 : 4);
+      const tail = Math.round((x + (sulky ? 8 : flip ? 3 : 13)) / SAY);
+      const last = Math.floor(width / SAY) - 2 - wide;
+      const box = Math.max(2, Math.min(last, tail - (wide >> 1)));
+      return { box, tail: Math.max(box + 3, Math.min(box + wide - 5, tail)), y: Math.max(1, Math.round(head / SAY) - SAY_HEIGHT - 2) };
+    };
+    const put = (x: number, y: number) => `translate(${n(x * SAY)}px,${n(y * SAY)}px)`;
+    const boxes: Mark[] = [[0, AWAY]];
+    const tails: Mark[] = [[0, AWAY]];
+    for (const { actor: { frames }, from, to } of show.talks) {
+      const start = frames.findLast(([when]) => when <= from) ?? frames[0]!;
+      for (const frame of [start, ...frames.filter(([when]) => when > from && when < to)]) {
+        const { box, tail, y } = spot(frame);
+        boxes.push([Math.max(from, frame[0]), put(box, y)]);
+        tails.push([Math.max(from, frame[0]), put(tail - 1, y + SAY_HEIGHT)]);
+      }
+      boxes.push([to, AWAY]);
+      tails.push([to, AWAY]);
+    }
+    const still = spot(show.actors.at(-1)!.frames.at(-1)!);
+    return (
+      `<g ${animate(boxes, put(still.box, still.y))}><image width="${n(wide * SAY)}" height="${n(SAY_HEIGHT * SAY)}" href="${png(`pixel/bubble/${state}`)}"/></g>` +
+      `<g ${animate(tails, put(still.tail - 1, still.y + SAY_HEIGHT))}><path transform="scale(${SAY})" d="M0 0h3v1h-1v1h-1v-1h-1z" fill="#fff"/></g>\n`
+    );
+  };
+
   const behind = show.props.filter((p) => !p.front).map(drawProp).join('');
   const sheep = show.actors.map(drawSheep).join('');
-  const front = [...show.props.filter((p) => p.front), ...show.balls].map(drawProp).join('');
+  const front = [...show.props.filter((p) => p.front), ...show.balls].map(drawProp).join('') + speech();
+  const flyAt = (fly: number, cut: number) => {
+    const turn = (2 * Math.PI * cut) / FLY_CUTS;
+    return `translate(${Math.round(7 + fly * 2 + 6 * Math.cos(2 * turn + fly * 2))}px,${Math.round(4 + 2.4 * Math.sin(3 * turn + fly * 4))}px)`;
+  };
+  const swarmCss = flies
+    ? [0, 1].map((i) => `.f${i}{transform:${flyAt(i, 0)};animation:f${i} 3.45s step-end infinite}@keyframes f${i}{${Array.from({ length: FLY_CUTS }, (_, cut) => `${n((cut / FLY_CUTS) * 100)}%{transform:${flyAt(i, cut)}}`).join('')}}`).join('\n')
+    : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(width * SCALE)}" height="${Math.round(height * SCALE)}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="t" shape-rendering="crispEdges">
 <title id="t">git-baack: ${breedName(flock.at(-1)!)} ${sulky ? 'sulking' : 'grazing'} on the contribution graph (${time})</title>
@@ -132,7 +184,8 @@ export function render(scene: Scene, assets: Assets): string {
 image{image-rendering:pixelated}
 .a{animation:${n(show.total / 1000)}s step-end infinite}
 ${css.join('\n')}
-@media (prefers-reduced-motion:reduce){.a{animation:none}}
+${swarmCss}
+@media (prefers-reduced-motion:reduce){.a,.f0,.f1{animation:none}}
 </style>
 <defs><clipPath id="r"><rect width="${width}" height="${height}" rx="3.5"/></clipPath>${[...defs].map(([id, body]) => `<g id="${id}">${body}</g>`).join('')}</defs>
 <g clip-path="url(#r)">
