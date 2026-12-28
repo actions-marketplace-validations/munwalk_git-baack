@@ -35589,7 +35589,7 @@ var require_opentype = __commonJS({
 });
 
 // src/main.ts
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync as readFileSync5, writeFileSync } from "node:fs";
 import { dirname as dirname3, join as join7 } from "node:path";
 
 // node_modules/@actions/core/lib/command.js
@@ -36004,6 +36004,7 @@ var Summary = class {
   }
 };
 var _summary = new Summary();
+var summary = _summary;
 
 // node_modules/@actions/core/lib/platform.js
 import os3 from "os";
@@ -36785,6 +36786,34 @@ async function commitAndPush(files, cwd) {
 // src/config.ts
 import { isAbsolute, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
 
+// src/hash.ts
+function hashOf(text) {
+  let hash = 2166136261;
+  for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
+  return hash >>> 0;
+}
+
+// src/daily.ts
+function dailyOf(items, username, today, nameOf) {
+  const day = Date.parse(`${today}T00:00:00Z`) / 864e5;
+  const at = day % items.length;
+  if (items.length < 3) return items[at];
+  const shuffled = (round3) => {
+    const rank = (item) => hashOf(`${username}/${round3}/${nameOf(item)}`);
+    return [...items].sort((a, b) => rank(a) - rank(b));
+  };
+  const round2 = Math.floor(day / items.length);
+  const order = shuffled(round2);
+  if (order[0] === shuffled(round2 - 1).at(-1)) order.splice(0, 2, order[1], order[0]);
+  return order[at];
+}
+
+// src/background.ts
+var BACKGROUNDS = ["field", "ranch", "hill", "pond"];
+function backgroundOn(username, today) {
+  return dailyOf(BACKGROUNDS, username, today, (background) => background);
+}
+
 // src/flock.ts
 var SHAPES = ["lump", "loaf", "noodle"];
 var WOOLS = ["milky", "smudgy", "toasty", "dusty", "inky"];
@@ -36794,17 +36823,13 @@ var ODDS = {
   noodle: { milky: 6, smudgy: 4, toasty: 2, dusty: 2, inky: 1 }
 };
 var FLOCK = SHAPES.flatMap((shape) => WOOLS.map((wool) => ({ shape, wool })));
-function hashOf(text) {
-  let hash = 2166136261;
-  for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
-  return hash >>> 0;
-}
 function scatter(hash) {
   let h = hash;
   h = Math.imul(h ^ h >>> 16, 2246822507);
   h = Math.imul(h ^ h >>> 13, 3266489909);
   return (h ^ h >>> 16) >>> 0;
 }
+var ORDER = "2026";
 function pick(from, hash) {
   let left = hash % from.reduce((sum, { shape, wool }) => sum + ODDS[shape][wool], 0);
   for (const breed of from) {
@@ -36813,34 +36838,24 @@ function pick(from, hash) {
   }
   throw new Error("There is no sheep to pick from.");
 }
-function flockOf(username, year, count) {
+function flockOf(username, count) {
   const met = [];
   let left = [];
   while (met.length < count) {
     if (left.length === 0) left = [...FLOCK];
     const fresh = left.filter((breed2) => breed2 !== met.at(-1));
-    const breed = pick(fresh, scatter(hashOf(`${username}/${year}/${met.length}`)));
+    const breed = pick(fresh, scatter(hashOf(`${username}/${ORDER}/${met.length}`)));
     met.push(breed);
     left = left.filter((other) => other !== breed);
   }
   return met;
 }
+function shownOn(flock, favorite, username, today) {
+  if (favorite === "random") return dailyOf([...new Set(flock)], username, today, breedName);
+  return flock.find((breed) => breed === favorite) ?? flock.at(-1);
+}
 function breedName({ shape, wool }) {
   return [wool, shape].map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
-}
-
-// src/background.ts
-var BACKGROUNDS = ["field", "ranch", "hill", "pond"];
-function shuffled(username, round2) {
-  const rank = (background) => hashOf(`${username}/${round2}/${background}`);
-  return [...BACKGROUNDS].sort((a, b) => rank(a) - rank(b));
-}
-function backgroundOn(username, today) {
-  const day = Date.parse(`${today}T00:00:00Z`) / 864e5;
-  const round2 = Math.floor(day / BACKGROUNDS.length);
-  const order = shuffled(username, round2);
-  if (order[0] === shuffled(username, round2 - 1).at(-1)) order.splice(0, 2, order[1], order[0]);
-  return order[day % BACKGROUNDS.length];
 }
 
 // src/styles/classic/render.ts
@@ -37037,6 +37052,7 @@ function readConfig(input, workspace) {
   const picture = oneOf("picture", input("picture") || "sheep", PICTURES);
   const style = oneOf("style", input("style") || "classic", STYLES);
   const background = input("background");
+  const favorite = input("favorite");
   const color = input("color") || "navy";
   if (!isColor(color)) {
     const why = color === "rainbow" ? "has to be earned with 26 balls of wool" : "is not a color";
@@ -37052,6 +37068,7 @@ function readConfig(input, workspace) {
     picture,
     style,
     background: background ? oneOf("background", background, BACKGROUND_CHOICES) : null,
+    favorite: favorite ? favoriteOf(favorite) : null,
     color,
     dayFile,
     nightFile: beforeExtension(dayFile, "-dark"),
@@ -37064,6 +37081,13 @@ var beforeExtension = (file, words) => file.replace(/\.svg$/i, (extension) => wo
 function oneOf(setting, value, choices) {
   const found = choices.find((choice) => choice === value);
   if (!found) throw new Error(`${setting}: "${value}" is not a ${setting}. Choose one of ${choices.join(", ")}.`);
+  return found;
+}
+function favoriteOf(name) {
+  const wanted = name.trim().split(/\s+/).join(" ").toLowerCase();
+  if (wanted === "random") return "random";
+  const found = FLOCK.find((breed) => breedName(breed).toLowerCase() === wanted);
+  if (!found) throw new Error(`favorite: "${name}" is not a sheep. Choose random or one of ${FLOCK.map(breedName).join(", ")}.`);
   return found;
 }
 function isColor(color) {
@@ -37140,25 +37164,24 @@ function bitesOf(count) {
   if (count < 4) return 1;
   return count < 10 ? 2 : 3;
 }
-function thisYear(days, today) {
-  const start = `${today.slice(0, 4)}-01-01`;
-  return days.filter((d) => d.date >= start && d.date <= today);
+function counted(days, today, since) {
+  return days.filter((d) => d.date >= since && d.date <= today);
 }
-function eatenThisYear(days, today) {
-  return thisYear(days, today).reduce((sum, d) => sum + bitesOf(d.count), 0);
+function eatenBy(days, today, since) {
+  return counted(days, today, since).reduce((sum, d) => sum + bitesOf(d.count), 0);
 }
 var woolFrom = (eaten) => Math.floor(eaten / BITES_PER_WOOL);
-function justShorn(days, today) {
-  const last = thisYear(days, today).filter((d) => d.count > 0).reduce((max, d) => max === null || d.date > max.date ? d : max, null);
+function justShorn(days, today, since) {
+  const last = counted(days, today, since).filter((d) => d.count > 0).reduce((max, d) => max === null || d.date > max.date ? d : max, null);
   if (!last) return false;
-  const eaten = eatenThisYear(days, today);
+  const eaten = eatenBy(days, today, since);
   return woolFrom(eaten) > woolFrom(eaten - bitesOf(last.count));
 }
-function sheepOn(days, today) {
+function sheepOn(days, today, since) {
   const rest = restDays(days, today);
-  const wool = woolFrom(eatenThisYear(days, today));
+  const wool = woolFrom(eatenBy(days, today, since));
   return {
-    state: stateFor(rest, justShorn(days, today)),
+    state: stateFor(rest, justShorn(days, today, since)),
     wool,
     met: Math.floor(wool / WOOL_PER_SHEEP) + 1,
     clothes: CLOTHES.filter((c) => wool >= WOOL_FOR[c]),
@@ -37341,12 +37364,12 @@ function routeOf(cells) {
   }
   return route;
 }
-function play(days, today, flock, sulky, layout) {
+function play(days, today, since, flock, sulky, layout) {
   const cells = cellsOf(days, today, layout.weeks);
-  const eaten = eatenThisYear(days, today);
+  const eaten = eatenBy(days, today, since);
   let room = sulky ? 0 : MAX_BITES;
   const fresh = [];
-  for (const cell of cells.filter((c) => c.date.slice(0, 4) === today.slice(0, 4)).reverse()) {
+  for (const cell of cells.filter((c) => c.date >= since).reverse()) {
     if (cell.bites > room) break;
     room -= cell.bites;
     fresh.unshift(cell);
@@ -37496,14 +37519,14 @@ var HERE = "translate(0,0)";
 var BEAM_STEPS = 5;
 var n = (value) => String(Number(value.toFixed(3)));
 function render2(scene, assets) {
-  const { days, today, flock, state, color, night } = scene;
+  const { days, today, since, flock, state, color, night } = scene;
   const { layout, colors } = assets;
   const { width, height, pitch, left, top, gap } = layout;
   const [cellWidth, cellHeight] = layout.cell;
   const sulky = state === "sulky";
   const poses = sulky ? assets.sulkyPoses : assets.poses;
   const time = night ? "night" : "day";
-  const show = play(days, today, flock, sulky, layout);
+  const show = play(days, today, since, flock, sulky, layout);
   const ink = layout.ink[time];
   const png = (path4) => `data:image/png;base64,${assets.image(`${path4}.png`)}`;
   const css = [];
@@ -38036,16 +38059,19 @@ function loadAssets4(dir) {
 }
 
 // src/draw.ts
-function draw(config, { state, clothes, rainbow, met }, today, dir) {
+function draw(config, { state, clothes, rainbow }, flock, today, dir) {
   const look = { state, clothes, color: rainbow ? "rainbow" : config.color };
   if (config.style === "classic") {
     const assets = loadAssets2(dir);
     checkName(config.name, assets.font);
     const picture2 = (night) => render({ ...look, name: config.name, night }, assets);
-    const ignored = config.background ? ' The classic style has only one background, so "background" was ignored.' : "";
-    return { day: picture2(false), night: picture2(true), note: `Style: classic.${ignored}` };
+    const notes = ["Style: classic."];
+    if (config.background) notes.push('The classic style has only one background, so "background" was ignored.');
+    if (config.favorite) notes.push('The classic style has only one kind of sheep, so "favorite" was ignored.');
+    return { day: picture2(false), night: picture2(true), note: notes.join(" ") };
   }
-  const breed = flockOf(config.username, today.slice(0, 4), met).at(-1);
+  const { favorite } = config;
+  const breed = shownOn(flock, favorite, config.username, today);
   const wanted = config.background ?? "random";
   const background = wanted === "random" ? backgroundOn(config.username, today) : wanted;
   const scene = { ...look, breed, background };
@@ -38057,28 +38083,32 @@ function draw(config, { state, clothes, rainbow, met }, today, dir) {
     const assets = loadAssets4(dir);
     picture = (night) => render4({ ...scene, common: commonOn(today), night }, assets);
   }
-  return { day: picture(false), night: picture(true), note: `Style: ${config.style}. ${breedName(breed)}, background: ${background}.` };
+  const waiting = favorite && favorite !== "random" && breed !== favorite ? ` You have not met ${breedName(favorite)} yet, so the newest sheep is here.` : "";
+  return {
+    day: picture(false),
+    night: picture(true),
+    note: `Style: ${config.style}. ${breedName(breed)}, background: ${background}.${waiting}`
+  };
 }
-function drawGrass(config, { state, rainbow, met }, days, today, dir) {
-  const flock = flockOf(config.username, today.slice(0, 4), met);
-  const scene = { days, today, flock, state, color: rainbow ? "rainbow" : config.color };
+function drawGrass(config, { state, rainbow }, flock, days, today, since, dir) {
+  const scene = { days, today, since, flock, state, color: rainbow ? "rainbow" : config.color };
   const assets = loadAssets(dir);
   return {
     day: render2({ ...scene, night: false }, assets),
-    night: render2({ ...scene, night: true }, assets),
-    note: `Grass: ${flock.map(breedName).join(", ")}.`
+    night: render2({ ...scene, night: true }, assets)
   };
 }
 
 // src/github.ts
-var QUERY = `query($login: String!) {
-  user(login: $login) {
-    contributionsCollection {
-      contributionCalendar { weeks { contributionDays { date contributionCount } } }
-    }
+var CALENDAR = "{ contributionCalendar { weeks { contributionDays { date contributionCount } } } }";
+function queryFor(since, today) {
+  const parts = [`recent: contributionsCollection ${CALENDAR}`];
+  for (let year = Number(since.slice(0, 4)); year < Number(today.slice(0, 4)); year++) {
+    parts.push(`y${year}: contributionsCollection(from: "${year}-01-01T00:00:00Z", to: "${year}-12-31T23:59:59Z") ${CALENDAR}`);
   }
-}`;
-async function fetchContributions(username, token) {
+  return `query($login: String!) { user(login: $login) { ${parts.join(" ")} } }`;
+}
+async function fetchContributions(username, token, since, today) {
   const url = process.env.GITHUB_GRAPHQL_URL || "https://api.github.com/graphql";
   const response = await fetch(url, {
     method: "POST",
@@ -38087,16 +38117,50 @@ async function fetchContributions(username, token) {
       "content-type": "application/json",
       "user-agent": "git-baack"
     },
-    body: JSON.stringify({ query: QUERY, variables: { login: username } }),
+    body: JSON.stringify({ query: queryFor(since, today), variables: { login: username } }),
     signal: AbortSignal.timeout(3e4)
   });
   if (!response.ok) throw new Error(`GitHub API answered ${response.status}. The sheep was left as it is.`);
   const { data, errors } = await response.json();
   if (errors?.length) throw new Error(`GitHub API: ${errors.map((e) => e.message).join(" ")}`);
-  const weeks = data?.user?.contributionsCollection.contributionCalendar.weeks;
-  const days = weeks?.flatMap((week) => week.contributionDays) ?? [];
-  if (days.length === 0) throw new Error(`GitHub API gave no contribution calendar for ${username}.`);
-  return days.map((day) => ({ date: day.date, count: day.contributionCount }));
+  const calendars = Object.values(data?.user ?? {}).map(({ contributionCalendar: { weeks } }) => weeks.flatMap((week) => week.contributionDays));
+  if (calendars.length === 0 || calendars.some((days) => days.length === 0)) {
+    throw new Error(`GitHub API gave no contribution calendar for ${username}.`);
+  }
+  const counts = /* @__PURE__ */ new Map();
+  for (const { date, contributionCount } of calendars.flat()) counts.set(date, Math.max(counts.get(date) ?? 0, contributionCount));
+  return [...counts].map(([date, count]) => ({ date, count })).sort((a, b) => a.date < b.date ? -1 : 1);
+}
+
+// src/since.ts
+var DAY_MS2 = 864e5;
+var HEAD_START3 = 28;
+var BEFORE_MARKS = "2026-01-01";
+var isDate = (text) => new Date(Date.parse(`${text}T00:00:00Z`) || 0).toISOString().startsWith(text);
+function sinceFrom(pictures, today) {
+  const ours = pictures.filter((svg) => svg.includes(">git-baack: "));
+  if (ours.length === 0) return new Date(Date.parse(`${today}T00:00:00Z`) - HEAD_START3 * DAY_MS2).toISOString().slice(0, 10);
+  const marks = ours.map((svg) => /^<svg data-since="(\d{4}-\d\d-\d\d)"/.exec(svg)?.[1]).filter((date) => date !== void 0 && isDate(date) && date <= today);
+  return marks.sort()[0] ?? BEFORE_MARKS;
+}
+function markSince(svg, since) {
+  return svg.replace("<svg ", `<svg data-since="${since}" `);
+}
+
+// src/summary.ts
+function metList({ style, picture, favorite, username }, flock, today) {
+  const canChoose = picture !== "grass" && style !== "classic";
+  if (!canChoose && picture === "sheep") return null;
+  const met = [...new Set(flock)];
+  const title = `### Sheep you have met (${met.length} of ${FLOCK.length})`;
+  if (!canChoose) return [title, "", ...met.map((breed) => `- ${breedName(breed)}`), ""].join("\n");
+  const shown = shownOn(flock, favorite, username, today);
+  const rows = met.map((breed) => {
+    const name = breedName(breed);
+    return `| ${name}${breed === shown ? " (in the picture now)" : ""} | \`favorite: ${name.toLowerCase()}\` |`;
+  });
+  rows.push("| A different one every day | `favorite: random` |");
+  return [title, "", "| Sheep | Copy this line |", "|---|---|", ...rows, "", "Paste one under `with:` in your workflow file.", ""].join("\n");
 }
 
 // src/main.ts
@@ -38104,29 +38168,33 @@ async function run() {
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
   const config = readConfig((name) => getInput(name), workspace);
   setSecret(config.token);
-  const days = await fetchContributions(config.username, config.token);
   const today = todayIn(config.timezone, /* @__PURE__ */ new Date());
-  const sheep = sheepOn(days, today);
+  const before = [config.dayFile, config.nightFile, config.grassDayFile, config.grassNightFile].map((file) => join7(workspace, file)).filter((path4) => existsSync(path4)).map((path4) => readFileSync5(path4, "utf8"));
+  const since = sinceFrom(before, today);
+  const days = await fetchContributions(config.username, config.token, since, today);
+  const sheep = sheepOn(days, today, since);
+  const flock = flockOf(config.username, sheep.met);
   const assets = join7(import.meta.dirname, "..", "assets");
   const pictures = [];
   const notes = [];
   if (config.picture !== "grass") {
-    const { day, night, note } = draw(config, sheep, today, assets);
+    const { day, night, note } = draw(config, sheep, flock, today, assets);
     pictures.push({ file: config.dayFile, svg: day }, { file: config.nightFile, svg: night });
     notes.push(note);
   }
   if (config.picture !== "sheep") {
-    const { day, night, note } = drawGrass(config, sheep, days, today, assets);
+    const { day, night } = drawGrass(config, sheep, flock, days, today, since, assets);
     pictures.push({ file: config.grassDayFile, svg: day }, { file: config.grassNightFile, svg: night });
-    notes.push(note);
   }
   notice(
-    `${today}: ${sheep.state}, wearing ${sheep.clothes.join(", ") || "nothing"}. Grass eaten this year: ${eatenThisYear(days, today)}, wool: ${sheep.wool}, sheep met: ${sheep.met}. Days since the last commit: ${restDays(days, today) ?? "over a year"}. ${notes.join(" ")}`
+    `${today}: ${sheep.state}, wearing ${sheep.clothes.join(", ") || "nothing"}. Grass eaten since ${since}: ${eatenBy(days, today, since)}, wool: ${sheep.wool}. Sheep met: ${[...new Set(flock.map(breedName))].join(", ")}. Days since the last commit: ${restDays(days, today) ?? "over a year"}. ${notes.join(" ")}`
   );
+  const list = metList(config, flock, today);
+  if (list && process.env.GITHUB_STEP_SUMMARY) await summary.addRaw(list).write();
   for (const { file, svg } of pictures) {
     const path4 = join7(workspace, file);
     mkdirSync(dirname3(path4), { recursive: true });
-    writeFileSync(path4, svg);
+    writeFileSync(path4, markSince(svg, since));
   }
   const committed = await commitAndPush(pictures.map((p) => p.file), workspace);
   info(committed ? "Pushed the new sheep." : "The sheep has not changed.");

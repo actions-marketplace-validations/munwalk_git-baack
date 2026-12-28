@@ -37,7 +37,7 @@ Contribute and your sheep eats grass. The more it eats, the more wool it grows. 
 
 ### 2. Every 7 mouthfuls make a ball of wool
 
-| Wool this year | Grass this year | What you get |
+| Wool | Grass | What you get |
 |---|---|---|
 | 1 ball | 7 mouthfuls | A hat |
 | 3 balls | 21 mouthfuls | Socks |
@@ -55,14 +55,17 @@ Wool is never used up, and each new sheep wears the clothes you already have. Th
 | **Noodle** (long-necked) | 6% | 4% | 2% 📦 | 2% 📦 | 1% 🛸 |
 
 - 📦 and 🛸 mark the rare ones. On the [grass](#grass) they arrive in a crate or by UFO.
-- You won't meet the same sheep twice in a year. The odds of the others go up as you meet more, and after all 15 the draw starts over.
-- Your username and the year decide the order, so it is the same in `pixel`, `felt` and the grass picture.
+- Every sheep you meet is yours to keep. In `pixel` and `felt` you can choose [which one to show](#favorite-sheep).
+- A sheep you have met won't be drawn again, so the odds of the others go up. Once you have met all 15, old friends come back to visit.
+- Your username decides the order, so it is the same in `pixel`, `felt` and the grass picture.
 - Your sheep never leaves, however long you rest.
 - `classic` has only one kind of sheep, so a new one looks the same.
 
-### 4. Everything starts over on January 1
+### 4. Counting starts 4 weeks before you install
 
-Grass, wool, clothes and the sheep you have met go back to the beginning, and the first sheep of the new year arrives.
+Your sheep starts with the last 4 weeks of contributions already eaten. From then on, grass, wool, clothes and the sheep you have met all carry over from year to year.
+
+The start date is kept inside the sheep picture files. If you delete them, counting starts over, and restoring them brings everything back. When you change `output`, move the picture files too.
 
 ## Styles
 
@@ -108,6 +111,29 @@ Choose a sheep with `style`. The rules are the same in all of them.
     style: felt
     background: ranch
 ```
+
+### Favorite sheep
+
+The newest sheep you met is the one in the picture. To show another one, put its name in `favorite`. This works in `pixel` and `felt`.
+
+```yaml
+- uses: munwalk/git-baack@v1
+  with:
+    style: pixel
+    favorite: toasty loaf
+```
+
+These are the 15 names.
+
+| Lump (round) | Loaf (square) | Noodle (long-necked) |
+|---|---|---|
+| `milky lump` | `milky loaf` | `milky noodle` |
+| `smudgy lump` | `smudgy loaf` | `smudgy noodle` |
+| `toasty lump` | `toasty loaf` | `toasty noodle` |
+| `dusty lump` | `dusty loaf` | `dusty noodle` |
+| `inky lump` | `inky loaf` | `inky noodle` |
+
+To see which ones you have met, open the latest run in the Actions tab. Each sheep there has a line you can copy. With `favorite: random`, the sheep you have met take turns, a different one every day. If you name one you haven't met yet, the newest sheep stays until it arrives.
 
 ## Grass
 
@@ -184,6 +210,7 @@ All of them are optional. Put them under `with:`.
 | `picture` | `sheep` | What to draw: `sheep`, `grass` or `both` |
 | `style` | `classic` | Which sheep to draw: `classic`, `pixel` or `felt` |
 | `background` | `random` | Background for `pixel` and `felt`: `random` (a new one every day), `field`, `ranch`, `hill` or `pond` |
+| `favorite` | The newest sheep | Which sheep you have met to show in `pixel` and `felt`, such as `toasty loaf`, or `random` for a different one every day |
 | `name` | `username` | Name on the tag, only in `classic`. Long names wrap to two lines, and from 25 characters they are cut short |
 | `timezone` | `UTC` | Time zone that decides what "today" is |
 | `color` | `navy` | Color of the clothes: `green`, `mustard`, `navy`, `pink`, `purple` or `sky` |
@@ -194,7 +221,8 @@ All of them are optional. Put them under `with:`.
 
 - **I committed but nothing changed.** The sheep updates once a day, and GitHub can start scheduled runs late. To update it now, run the workflow from the Actions tab.
 - **My private commits don't count.** Turn on [private contributions](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements) on your profile.
-- **My sheep ate less than it should have.** The default token doesn't always get every contribution your graph shows, so the count can be slightly lower. The Actions run page shows how much grass and wool the sheep has this year.
+- **My sheep ate less than it should have.** The default token doesn't always get every contribution your graph shows, so the count can be slightly lower. The Actions run page shows how much grass and wool the sheep has.
+- **My sheep started over.** Counting starts over when the picture files are deleted or `output` changes. Restore the old picture files.
 - **The sheep stopped updating after a long break.** GitHub turns off scheduled workflows in public repositories after 60 days without activity. Turn it back on in the Actions tab.
 - **The push fails.** Check that the workflow has `contents: write`.
 

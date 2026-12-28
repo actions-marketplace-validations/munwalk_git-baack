@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
-import { type ContributionDay, bitesOf, restDays, sheepOn, todayIn } from '../src/sheep.ts';
+import { type ContributionDay, bitesOf, restDays, sheepOn as sheepSince, todayIn } from '../src/sheep.ts';
 
+const sheepOn = (days: ContributionDay[], today: string, since = '2026-01-01') => sheepSince(days, today, since);
 const addDays = (date: string, n: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
 
@@ -39,7 +40,7 @@ describe('상태', () => {
     expect(restDays(days, today)).toBe(0);
   });
 
-  test('오늘보다 뒤 날짜면 쉰 날은 0이고, 올해 커밋한 날에는 안 센다', () => {
+  test('오늘보다 뒤 날짜면 쉰 날은 0이고, 아직 풀을 안 먹는다', () => {
     const days = streak(addDays(today, 1), 7);
     expect(restDays(days, today)).toBe(0);
     expect(sheepOn(days, today)).toMatchObject({ state: 'fluffy', wool: 0 });
@@ -95,10 +96,14 @@ describe('해가 바뀔 때', () => {
     expect(sheepOn(days, '2026-12-31').clothes).toEqual(['hat', 'socks']);
   });
 
-  test('1월 1일에는 털과 옷이 0부터, 쉰 날은 이어진다', () => {
+  test('1월 1일에도 털, 옷, 만난 양이 그대로이고 쉰 날도 이어진다', () => {
     expect(restDays(days, '2027-01-01')).toBe(1);
-    expect(sheepOn(days, '2027-01-01')).toEqual({ state: 'fluffy', wool: 0, met: 1, clothes: [], rainbow: false });
+    expect(sheepOn(days, '2027-01-01')).toEqual({ ...sheepOn(days, '2026-12-31'), state: 'shorn' });
     expect(sheepOn(days, '2027-01-02').state).toBe('dusty');
+  });
+
+  test('세기 시작한 날보다 앞의 기여는 상태에만 쓴다', () => {
+    expect(sheepOn(days, '2027-01-01', '2026-12-31')).toEqual({ state: 'fluffy', wool: 0, met: 1, clothes: [], rainbow: false });
   });
 });
 

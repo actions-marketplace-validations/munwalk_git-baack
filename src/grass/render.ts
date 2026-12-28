@@ -9,7 +9,9 @@ import { type Actor, play } from './play.ts';
 export interface Scene {
   days: ContributionDay[];
   today: string;
-  /** 올해 만난 양을 만난 순서대로 */
+  /** 이날부터 뜯는다. 그전의 풀은 이미 뜯겨 있다 */
+  since: string;
+  /** 만난 양을 만난 순서대로 */
   flock: readonly Breed[];
   state: State;
   color: Color;
@@ -32,14 +34,14 @@ const n = (value: number) => String(Number(value.toFixed(3)));
 type Mark = [at: number, transform: string];
 
 export function render(scene: Scene, assets: Assets): string {
-  const { days, today, flock, state, color, night } = scene;
+  const { days, today, since, flock, state, color, night } = scene;
   const { layout, colors } = assets;
   const { width, height, pitch, left, top, gap } = layout;
   const [cellWidth, cellHeight] = layout.cell;
   const sulky = state === 'sulky';
   const poses = sulky ? assets.sulkyPoses : assets.poses;
   const time = night ? 'night' : 'day';
-  const show = play(days, today, flock, sulky, layout);
+  const show = play(days, today, since, flock, sulky, layout);
   const ink = layout.ink[time];
   const png = (path: string) => `data:image/png;base64,${assets.image(`${path}.png`)}`;
 

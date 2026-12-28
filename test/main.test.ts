@@ -21,6 +21,7 @@ const cleanEnv: NodeJS.ProcessEnv = {
   GIT_CONFIG_GLOBAL: join(root, 'no-config'),
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_TERMINAL_PROMPT: '0',
+  GITHUB_STEP_SUMMARY: '', // 테스트가 진짜 실행 화면에 쓰지 않게 한다
 };
 
 async function git(cwd: string, ...args: string[]): Promise<string> {
@@ -60,7 +61,7 @@ const committedToday = {
   body: {
     data: {
       user: {
-        contributionsCollection: {
+        recent: {
           contributionCalendar: {
             weeks: [
               { contributionDays: [{ date: new Date().toISOString().slice(0, 10), contributionCount: 1 }] },
@@ -118,7 +119,7 @@ describe.concurrent('액션 전체', () => {
 
   test.for(['pixel', 'felt'])('고른 버전과 배경으로 그린다: %s', { timeout: SLOW }, async (style, { expect }) => {
     const { work } = copyRepo(style);
-    const breed = breedName(flockOf('munwalk', new Date().toISOString().slice(0, 4), 1)[0]!);
+    const breed = breedName(flockOf('munwalk', 1)[0]!);
     const { code, output } = await runAction(work, committedToday, { INPUT_STYLE: style, INPUT_BACKGROUND: 'pond' });
     expect(code).toBe(0);
     expect(output).toContain(`Style: ${style}. ${breed}, background: pond.`);
@@ -134,6 +135,30 @@ describe.concurrent('액션 전체', () => {
     expect(await runAction(work, committedToday, { INPUT_PICTURE: picture })).toMatchObject({ code: 0 });
     expect((await git(work, 'show', '--name-only', '--format=')).split('\n')).toEqual(files);
   });
+
+  test('내 양 목록을 실행 화면에 남긴다', async ({ expect }) => {
+    const { dir, work } = copyRepo('summary');
+    const page = join(dir, 'summary.md');
+    writeFileSync(page, '');
+    expect(await runAction(work, committedToday, { INPUT_STYLE: 'pixel', GITHUB_STEP_SUMMARY: page })).toMatchObject({ code: 0 });
+    expect(readFileSync(page, 'utf8')).toContain('| Dusty Noodle (in the picture now) | `favorite: dusty noodle` |');
+  }, SLOW);
+
+  test('설치한 날을 그림에 적고, 그림 종류를 바꿔도 이어서 센다', async ({ expect }) => {
+    const { work } = copyRepo('since');
+    const since = (file: string) => /^<svg data-since="([\d-]+)"/.exec(readFileSync(join(work, file), 'utf8'))?.[1];
+    expect(await runAction(work, committedToday)).toMatchObject({ code: 0 });
+    const days = (Date.now() - Date.parse(since('sheep.svg')!)) / 86_400_000;
+    expect(Math.floor(days)).toBe(28);
+
+    for (const file of ['sheep.svg', 'sheep-dark.svg']) {
+      writeFileSync(join(work, file), readFileSync(join(work, file), 'utf8').replace(/data-since="[\d-]+"/, 'data-since="2026-11-11"'));
+    }
+    const { output } = await runAction(work, committedToday, { INPUT_PICTURE: 'grass' });
+    expect(output).toContain('Grass eaten since 2026-11-11: 1');
+    expect(output).toContain('Sheep met: Dusty Noodle.');
+    expect(since('sheep-grass.svg')).toBe('2026-11-11');
+  }, SLOW);
 
   test('그 사이 누가 푸시했으면 rebase하고 다시 푸시한다', async ({ expect }) => {
     const { dir, work } = copyRepo('race');

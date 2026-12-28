@@ -1,6 +1,6 @@
 // 기여 기록을 잔디밭의 움직임으로 바꾼다. 양이 최근 26주의 풀을 뜯고, 양털 네 뭉치마다 새 양이 온다
 import type { Breed } from '../flock.ts';
-import { BITES_PER_WOOL, type ContributionDay, WOOL_FOR, WOOL_PER_SHEEP, bitesOf, eatenThisYear } from '../sheep.ts';
+import { BITES_PER_WOOL, type ContributionDay, WOOL_FOR, WOOL_PER_SHEEP, bitesOf, eatenBy } from '../sheep.ts';
 import { type Prop, type PropName, type SheepFrame, arrive, kindOf } from './arrive.ts';
 
 export interface Layout {
@@ -105,14 +105,14 @@ function routeOf(cells: Cell[]): Cell[] {
   return route;
 }
 
-/** flock은 올해 만난 양을 만난 순서대로. 마지막이 지금 양이다 */
-export function play(days: ContributionDay[], today: string, flock: readonly Breed[], sulky: boolean, layout: Layout): Play {
+/** 풀은 since부터 뜯는다. flock은 만난 양을 만난 순서대로. 마지막이 지금 양이다 */
+export function play(days: ContributionDay[], today: string, since: string, flock: readonly Breed[], sulky: boolean, layout: Layout): Play {
   const cells = cellsOf(days, today, layout.weeks);
-  const eaten = eatenThisYear(days, today);
+  const eaten = eatenBy(days, today, since);
 
   let room = sulky ? 0 : MAX_BITES;
   const fresh: Cell[] = [];
-  for (const cell of cells.filter((c) => c.date.slice(0, 4) === today.slice(0, 4)).reverse()) {
+  for (const cell of cells.filter((c) => c.date >= since).reverse()) {
     if (cell.bites > room) break;
     room -= cell.bites;
     fresh.unshift(cell);
