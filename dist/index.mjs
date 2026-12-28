@@ -36799,13 +36799,31 @@ function hashOf(text) {
   for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
   return hash >>> 0;
 }
-function sheepOf(username) {
-  let left = hashOf(username) % 100;
-  for (const breed of FLOCK) {
+function scatter(hash) {
+  let h = hash;
+  h = Math.imul(h ^ h >>> 16, 2246822507);
+  h = Math.imul(h ^ h >>> 13, 3266489909);
+  return (h ^ h >>> 16) >>> 0;
+}
+function pick(from, hash) {
+  let left = hash % from.reduce((sum, { shape, wool }) => sum + ODDS[shape][wool], 0);
+  for (const breed of from) {
     left -= ODDS[breed.shape][breed.wool];
     if (left < 0) return breed;
   }
-  throw new Error("ODDS has to add up to 100.");
+  throw new Error("There is no sheep to pick from.");
+}
+function flockOf(username, year, count) {
+  const met = [];
+  let left = [];
+  while (met.length < count) {
+    if (left.length === 0) left = [...FLOCK];
+    const fresh = left.filter((breed2) => breed2 !== met.at(-1));
+    const breed = pick(fresh, scatter(hashOf(`${username}/${year}/${met.length}`)));
+    met.push(breed);
+    left = left.filter((other) => other !== breed);
+  }
+  return met;
 }
 function breedName({ shape, wool }) {
   return [wool, shape].map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
@@ -37019,7 +37037,7 @@ function readConfig(input, workspace) {
   const background = input("background");
   const color = input("color") || "navy";
   if (!isColor(color)) {
-    const why = color === "rainbow" ? "has to be earned with 182 commit days" : "is not a color";
+    const why = color === "rainbow" ? "has to be earned with 26 balls of wool" : "is not a color";
     throw new Error(`color: "${color}" ${why}. Choose one of ${CHOICES.join(", ")}.`);
   }
   const token = input("token");
@@ -37324,7 +37342,7 @@ function loadAssets2(dir) {
 }
 
 // src/draw.ts
-function draw(config, { state, clothes, rainbow }, today, dir) {
+function draw(config, { state, clothes, rainbow, met }, today, dir) {
   const look = { state, clothes, color: rainbow ? "rainbow" : config.color };
   if (config.style === "classic") {
     const assets2 = loadAssets(dir);
@@ -37333,7 +37351,7 @@ function draw(config, { state, clothes, rainbow }, today, dir) {
     const ignored = config.background ? ' The classic style has only one background, so "background" was ignored.' : "";
     return { day: picture2(false), night: picture2(true), note: `Style: classic.${ignored}` };
   }
-  const breed = sheepOf(config.username);
+  const breed = flockOf(config.username, today.slice(0, 4), met).at(-1);
   const wanted = config.background ?? "random";
   const background = wanted === "random" ? backgroundOn(config.username, today) : wanted;
   const assets = loadAssets2(dir);
@@ -37372,7 +37390,8 @@ async function fetchContributions(username, token) {
 
 // src/sheep.ts
 var CLOTHES = ["hat", "socks"];
-var DAYS_PER_WOOL = 7;
+var BITES_PER_WOOL = 7;
+var WOOL_PER_SHEEP = 4;
 var WOOL_FOR = { hat: 1, socks: 3 };
 var WOOL_FOR_RAINBOW = 26;
 function todayIn(timezone, now) {
@@ -37394,26 +37413,41 @@ function restDays(days, today) {
   const last = days.filter((d) => d.count > 0).reduce((max, d) => max === null || d.date > max ? d.date : max, null);
   return last === null ? null : Math.max(0, dayNumber(today) - dayNumber(last));
 }
-function daysThisYear(days, today) {
+function bitesOf(count) {
+  if (count <= 0) return 0;
+  if (count < 4) return 1;
+  return count < 10 ? 2 : 3;
+}
+function thisYear(days, today) {
   const start = `${today.slice(0, 4)}-01-01`;
-  return days.filter((d) => d.count > 0 && d.date >= start && d.date <= today).length;
+  return days.filter((d) => d.date >= start && d.date <= today);
+}
+function eatenThisYear(days, today) {
+  return thisYear(days, today).reduce((sum, d) => sum + bitesOf(d.count), 0);
+}
+var woolFrom = (eaten) => Math.floor(eaten / BITES_PER_WOOL);
+function justShorn(days, today) {
+  const last = thisYear(days, today).filter((d) => d.count > 0).reduce((max, d) => max === null || d.date > max.date ? d : max, null);
+  if (!last) return false;
+  const eaten = eatenThisYear(days, today);
+  return woolFrom(eaten) > woolFrom(eaten - bitesOf(last.count));
 }
 function sheepOn(days, today) {
   const rest = restDays(days, today);
-  const committed = daysThisYear(days, today);
-  const wool = Math.floor(committed / DAYS_PER_WOOL);
+  const wool = woolFrom(eatenThisYear(days, today));
   return {
-    state: stateFor(rest, committed),
+    state: stateFor(rest, justShorn(days, today)),
     wool,
+    met: Math.floor(wool / WOOL_PER_SHEEP) + 1,
     clothes: CLOTHES.filter((c) => wool >= WOOL_FOR[c]),
     rainbow: wool >= WOOL_FOR_RAINBOW
   };
 }
-function stateFor(rest, committed) {
+function stateFor(rest, shorn) {
   if (rest === null || rest >= 7) return "sulky";
   if (rest >= 4) return "dirty";
   if (rest >= 2) return "dusty";
-  return committed > 0 && committed % DAYS_PER_WOOL === 0 ? "shorn" : "fluffy";
+  return shorn ? "shorn" : "fluffy";
 }
 
 // src/main.ts
@@ -37426,7 +37460,7 @@ async function run() {
   const sheep = sheepOn(days, today);
   const { day, night, note } = draw(config, sheep, today, join5(import.meta.dirname, "..", "assets"));
   notice(
-    `${today}: ${sheep.state}, wearing ${sheep.clothes.join(", ") || "nothing"}. Commit days this year: ${daysThisYear(days, today)}. Days since the last one: ${restDays(days, today) ?? "over a year"}. ${note}`
+    `${today}: ${sheep.state}, wearing ${sheep.clothes.join(", ") || "nothing"}. Grass eaten this year: ${eatenThisYear(days, today)}, wool: ${sheep.wool}, sheep met: ${sheep.met}. Days since the last commit: ${restDays(days, today) ?? "over a year"}. ${note}`
   );
   const pictures = [
     { file: config.dayFile, svg: day },

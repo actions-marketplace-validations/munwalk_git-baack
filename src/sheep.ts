@@ -13,15 +13,18 @@ export interface ContributionDay {
 
 export interface Sheep {
   state: State;
-  /** 올해 커밋한 날을 7로 나눈 몫 */
+  /** 올해 먹은 풀을 7로 나눈 몫 */
   wool: number;
+  /** 올해 만난 양의 수. 처음부터 한 마리가 있다 */
+  met: number;
   clothes: Clothing[];
   /** true면 고른 색 대신 전부 무지개색 */
   rainbow: boolean;
 }
 
-const DAYS_PER_WOOL = 7;
-const WOOL_FOR: Record<Clothing, number> = { hat: 1, socks: 3 };
+export const BITES_PER_WOOL = 7;
+export const WOOL_PER_SHEEP = 4;
+export const WOOL_FOR: Record<Clothing, number> = { hat: 1, socks: 3 };
 const WOOL_FOR_RAINBOW = 26;
 
 /** 그 시간대의 오늘 */
@@ -50,27 +53,51 @@ export function restDays(days: ContributionDay[], today: string): number | null 
   return last === null ? null : Math.max(0, dayNumber(today) - dayNumber(last));
 }
 
-/** 올해 1월 1일부터 오늘까지 커밋한 날의 수 */
-export function daysThisYear(days: ContributionDay[], today: string): number {
+/** 하루에 먹는 풀. GitHub 잔디 색은 사람마다 기준이 달라서 기여 수로 정한다 */
+export function bitesOf(count: number): number {
+  if (count <= 0) return 0;
+  if (count < 4) return 1;
+  return count < 10 ? 2 : 3;
+}
+
+/** 올해 1월 1일부터 오늘까지의 기록 */
+export function thisYear(days: ContributionDay[], today: string): ContributionDay[] {
   const start = `${today.slice(0, 4)}-01-01`;
-  return days.filter((d) => d.count > 0 && d.date >= start && d.date <= today).length;
+  return days.filter((d) => d.date >= start && d.date <= today);
+}
+
+/** 올해 먹은 풀 */
+export function eatenThisYear(days: ContributionDay[], today: string): number {
+  return thisYear(days, today).reduce((sum, d) => sum + bitesOf(d.count), 0);
+}
+
+const woolFrom = (eaten: number) => Math.floor(eaten / BITES_PER_WOOL);
+
+/** 마지막으로 커밋한 날에 양털이 생겼는지 */
+function justShorn(days: ContributionDay[], today: string): boolean {
+  const last = thisYear(days, today)
+    .filter((d) => d.count > 0)
+    .reduce<ContributionDay | null>((max, d) => (max === null || d.date > max.date ? d : max), null);
+  if (!last) return false;
+  const eaten = eatenThisYear(days, today);
+  return woolFrom(eaten) > woolFrom(eaten - bitesOf(last.count));
 }
 
 export function sheepOn(days: ContributionDay[], today: string): Sheep {
   const rest = restDays(days, today);
-  const committed = daysThisYear(days, today);
-  const wool = Math.floor(committed / DAYS_PER_WOOL);
+  const wool = woolFrom(eatenThisYear(days, today));
   return {
-    state: stateFor(rest, committed),
+    state: stateFor(rest, justShorn(days, today)),
     wool,
+    met: Math.floor(wool / WOOL_PER_SHEEP) + 1,
     clothes: CLOTHES.filter((c) => wool >= WOOL_FOR[c]),
     rainbow: wool >= WOOL_FOR_RAINBOW,
   };
 }
 
-function stateFor(rest: number | null, committed: number): State {
+function stateFor(rest: number | null, shorn: boolean): State {
   if (rest === null || rest >= 7) return 'sulky';
   if (rest >= 4) return 'dirty';
   if (rest >= 2) return 'dusty';
-  return committed > 0 && committed % DAYS_PER_WOOL === 0 ? 'shorn' : 'fluffy';
+  return shorn ? 'shorn' : 'fluffy';
 }

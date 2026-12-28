@@ -6,7 +6,7 @@ import { commitAndPush } from './commit.ts';
 import { readConfig } from './config.ts';
 import { draw } from './draw.ts';
 import { fetchContributions } from './github.ts';
-import { daysThisYear, restDays, sheepOn, todayIn } from './sheep.ts';
+import { eatenThisYear, restDays, sheepOn, todayIn } from './sheep.ts';
 
 async function run(): Promise<void> {
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
@@ -21,7 +21,7 @@ async function run(): Promise<void> {
   // 왜 이 모습인지 실행 화면에서 바로 볼 수 있게 남긴다
   core.notice(
     `${today}: ${sheep.state}, wearing ${sheep.clothes.join(', ') || 'nothing'}. ` +
-      `Commit days this year: ${daysThisYear(days, today)}. Days since the last one: ${restDays(days, today) ?? 'over a year'}. ${note}`,
+      `Grass eaten this year: ${eatenThisYear(days, today)}, wool: ${sheep.wool}, sheep met: ${sheep.met}. Days since the last commit: ${restDays(days, today) ?? 'over a year'}. ${note}`,
   );
 
   const pictures = [

@@ -42,7 +42,7 @@ export function readConfig(input: (name: string) => string, workspace: string): 
 
   const color = input('color') || 'navy';
   if (!isColor(color)) {
-    const why = color === 'rainbow' ? 'has to be earned with 182 commit days' : 'is not a color';
+    const why = color === 'rainbow' ? 'has to be earned with 26 balls of wool' : 'is not a color';
     throw new Error(`color: "${color}" ${why}. Choose one of ${CHOICES.join(', ')}.`);
   }
 

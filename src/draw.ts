@@ -1,7 +1,7 @@
 // 고른 스타일로 오늘의 낮과 밤 그림을 그린다
 import { type Background, backgroundOn } from './background.ts';
 import { type Config, checkName } from './config.ts';
-import { breedName, sheepOf } from './flock.ts';
+import { breedName, flockOf } from './flock.ts';
 import type { Sheep } from './sheep.ts';
 import * as classic from './styles/classic/render.ts';
 import { loadAssets as loadClassic } from './styles/classic/assets.ts';
@@ -17,7 +17,7 @@ export interface Drawing {
 
 type Wanted = Pick<Config, 'style' | 'background' | 'username' | 'name' | 'color'>;
 
-export function draw(config: Wanted, { state, clothes, rainbow }: Sheep, today: string, dir: string): Drawing {
+export function draw(config: Wanted, { state, clothes, rainbow, met }: Sheep, today: string, dir: string): Drawing {
   const look = { state, clothes, color: rainbow ? 'rainbow' : config.color } as const;
 
   if (config.style === 'classic') {
@@ -28,7 +28,7 @@ export function draw(config: Wanted, { state, clothes, rainbow }: Sheep, today: 
     return { day: picture(false), night: picture(true), note: `Style: classic.${ignored}` };
   }
 
-  const breed = sheepOf(config.username);
+  const breed = flockOf(config.username, today.slice(0, 4), met).at(-1)!;
   const wanted = config.background ?? 'random';
   const background: Background = wanted === 'random' ? backgroundOn(config.username, today) : wanted;
   const assets = loadFelt(dir);

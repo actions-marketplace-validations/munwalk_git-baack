@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { type ContributionDay, restDays, sheepOn, todayIn } from '../src/sheep.ts';
+import { type ContributionDay, bitesOf, restDays, sheepOn, todayIn } from '../src/sheep.ts';
 
 const addDays = (date: string, n: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
@@ -58,8 +58,22 @@ describe('털과 옷', () => {
     [21, 'shorn', 3, ['hat', 'socks'], false],
     [181, 'fluffy', 25, ['hat', 'socks'], false],
     [182, 'shorn', 26, ['hat', 'socks'], true],
-  ])('커밋한 날 %i일', (n, state, wool, clothes, rainbow) => {
-    expect(sheepOn(streak(today, n), today)).toEqual({ state, wool, clothes, rainbow });
+  ])('하루 1입씩 %i일', (n, state, wool, clothes, rainbow) => {
+    expect(sheepOn(streak(today, n), today)).toMatchObject({ state, wool, clothes, rainbow });
+  });
+
+  test.each([[0, 0], [1, 1], [3, 1], [4, 2], [9, 2], [10, 3], [500, 3]])('하루 %i번이면 %i입', (count, bites) => {
+    expect(bitesOf(count)).toBe(bites);
+  });
+
+  test('7의 배수를 지나쳐도 그날 양털이 생겼으면 털 깎은 모습이다', () => {
+    const days = [...streak(addDays(today, -1), 6), { date: today, count: 10 }]; // 6입 + 3입
+    expect(sheepOn(days, today)).toMatchObject({ state: 'shorn', wool: 1 });
+    expect(sheepOn([...days, { date: addDays(today, 1), count: 1 }], addDays(today, 1)).state).toBe('fluffy');
+  });
+
+  test.each([[27, 1], [28, 2], [55, 2], [56, 3]])('%i입이면 만난 양은 %i마리', (bites, met) => {
+    expect(sheepOn(streak(today, bites), today).met).toBe(met);
   });
 
   test('연속이 아니어도 센다', () => {
@@ -83,7 +97,7 @@ describe('해가 바뀔 때', () => {
 
   test('1월 1일에는 털과 옷이 0부터, 쉰 날은 이어진다', () => {
     expect(restDays(days, '2027-01-01')).toBe(1);
-    expect(sheepOn(days, '2027-01-01')).toEqual({ state: 'fluffy', wool: 0, clothes: [], rainbow: false });
+    expect(sheepOn(days, '2027-01-01')).toEqual({ state: 'fluffy', wool: 0, met: 1, clothes: [], rainbow: false });
     expect(sheepOn(days, '2027-01-02').state).toBe('dusty');
   });
 });

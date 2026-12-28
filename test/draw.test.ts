@@ -7,7 +7,7 @@ import type { Sheep } from '../src/sheep.ts';
 
 const dir = join(import.meta.dirname, '../assets');
 const config = { style: 'felt', background: null, username: 'munwalk', name: 'munwalk', color: 'navy' } as const;
-const sheep: Sheep = { state: 'fluffy', wool: 1, clothes: ['hat'], rainbow: false };
+const sheep: Sheep = { state: 'fluffy', wool: 1, met: 1, clothes: ['hat'], rainbow: false };
 const days = Array.from({ length: 800 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10));
 const file = (path: string) => readFileSync(join(dir, path)).toString('base64');
 
@@ -33,7 +33,7 @@ test('펠트: 배경을 안 적으면 random이고, 낮과 밤의 배경이 같�
   for (const today of days.slice(0, 4)) {
     const { day, night, note } = draw(config, sheep, today, dir);
     const background = backgroundOn('munwalk', today);
-    expect(note).toBe(`Style: felt. Smudgy Lump, background: ${background}.`);
+    expect(note).toBe(`Style: felt. Dusty Noodle, background: ${background}.`);
     expect(day).toContain(file(`felt/background/${background}_day.webp`));
     expect(night).toContain(file(`felt/background/${background}_night.webp`));
   }
