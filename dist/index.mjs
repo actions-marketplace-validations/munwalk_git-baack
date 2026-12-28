@@ -36760,13 +36760,14 @@ function info(message) {
   process.stdout.write(message + os4.EOL);
 }
 
-// src/assets.ts
+// src/styles/classic/assets.ts
 var import_opentype = __toESM(require_opentype(), 1);
 import { readFileSync } from "node:fs";
 import { join as join3 } from "node:path";
 function loadAssets(dir) {
   const font = readFileSync(join3(dir, "font/Gaegu-Bold.ttf"));
-  const tag = JSON.parse(readFileSync(join3(dir, "sheep/tag.json"), "utf8"));
+  const own = join3(dir, "classic");
+  const tag = JSON.parse(readFileSync(join3(own, "sheep/tag.json"), "utf8"));
   const cache = /* @__PURE__ */ new Map();
   return {
     font: import_opentype.default.parse(new Uint8Array(font).buffer),
@@ -36774,7 +36775,7 @@ function loadAssets(dir) {
     image(path4) {
       let base64 = cache.get(path4);
       if (base64 === void 0) {
-        base64 = readFileSync(join3(dir, path4)).toString("base64");
+        base64 = readFileSync(join3(own, path4)).toString("base64");
         cache.set(path4, base64);
       }
       return base64;
@@ -36807,7 +36808,7 @@ async function commitAndPush(files, cwd) {
 // src/config.ts
 import { isAbsolute, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
 
-// src/render.ts
+// src/styles/classic/render.ts
 var COLORS = ["green", "mustard", "navy", "pink", "purple", "sky", "rainbow"];
 var WIDTH = 840;
 var HEIGHT = 303;

@@ -74,7 +74,7 @@ GitHub 프로필 README에 사는 펠트 양. 커밋하면 뽀송하고, 쉬면 
 
 ### 4-1. 가져올 파일
 
-`ewe-did-it` 저장소의 `web/public`에서 아래만 복사한다. **원본 저장소는 고치지 않는다.**
+`ewe-did-it` 저장소의 `web/public`에서 아래만 `assets/classic`으로 복사한다. **원본 저장소는 고치지 않는다.**
 
 | 원본 | 개수 | 용도 |
 |---|---|---|
@@ -202,18 +202,24 @@ README에 아래를 추가한다. GitHub 테마가 밝으면 낮, 어두우면 �
 ```
 git-baack/
 ├ action.yml
-├ assets/        양, 옷, 들판, tag.json, 폰트
+├ assets/
+│ ├ classic/     양, 옷, 들판, tag.json
+│ ├ pixel/       도트 양과 배경. 아직 쓰지 않는다
+│ ├ felt/        자리만 있다
+│ └ font/        폰트
 ├ src/
 │ ├ main.ts      전체 순서
 │ ├ config.ts    설정 읽고 검사
 │ ├ github.ts    기여 기록 가져오기
 │ ├ sheep.ts     상태, 털, 옷 계산 (순수 함수)
-│ ├ render.ts    SVG 만들기 (순수 함수)
-│ ├ assets.ts    그림과 폰트 읽기
-│ └ commit.ts    바뀌었으면 커밋, 푸시
+│ ├ commit.ts    바뀌었으면 커밋, 푸시
+│ └ styles/classic/
+│   ├ render.ts  SVG 만들기 (순수 함수)
+│   └ assets.ts  그림과 폰트 읽기
 ├ dist/
 ├ test/
 ├ scripts/preview.ts   npm run preview. preview/index.html을 만들고 연다
+├ scripts/pixel.py     assets/pixel의 그림을 그린다
 └ .github/workflows/  test.yml, demo.yml
 ```
 

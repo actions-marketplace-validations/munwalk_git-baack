@@ -1,7 +1,7 @@
 // 설정 읽고 검사 (SPEC 5). 틀리면 어떤 설정이 왜 틀렸는지 알려준다
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Font } from 'opentype.js';
-import { COLORS, type Color } from './render.ts';
+import { COLORS, type Color } from './styles/classic/render.ts';
 
 export interface Config {
   username: string;

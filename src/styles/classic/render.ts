@@ -1,6 +1,6 @@
 // SVG 만들기 (SPEC 4). 같은 입력이면 글자 하나까지 같은 SVG가 나온다
 import type { Font, PathCommand } from 'opentype.js';
-import type { Clothing, State } from './sheep.ts';
+import type { Clothing, State } from '../../sheep.ts';
 
 export const COLORS = ['green', 'mustard', 'navy', 'pink', 'purple', 'sky', 'rainbow'] as const;
 export type Color = (typeof COLORS)[number];
@@ -16,7 +16,7 @@ export interface TagSpot {
 export interface Assets {
   font: Font;
   tagSpots: Record<State, TagSpot | null>;
-  /** assets 폴더 기준 경로의 webp를 base64로 */
+  /** assets/classic 폴더 기준 경로의 webp를 base64로 */
   image(path: string): string;
 }
 

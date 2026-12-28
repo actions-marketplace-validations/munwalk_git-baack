@@ -2,11 +2,11 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import * as core from '@actions/core';
-import { loadAssets } from './assets.ts';
+import { loadAssets } from './styles/classic/assets.ts';
 import { commitAndPush } from './commit.ts';
 import { checkName, readConfig } from './config.ts';
 import { fetchContributions } from './github.ts';
-import { render } from './render.ts';
+import { render } from './styles/classic/render.ts';
 import { daysThisYear, restDays, sheepOn, todayIn } from './sheep.ts';
 
 async function run(): Promise<void> {

@@ -2,8 +2,8 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadAssets } from '../src/assets.ts';
-import { COLORS, type Scene, render } from '../src/render.ts';
+import { loadAssets } from '../src/styles/classic/assets.ts';
+import { COLORS, type Scene, render } from '../src/styles/classic/render.ts';
 import { CLOTHES, STATES, type State } from '../src/sheep.ts';
 
 const root = join(import.meta.dirname, '..');

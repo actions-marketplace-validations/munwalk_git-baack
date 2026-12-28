@@ -1,6 +1,6 @@
 import { join, resolve } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { loadAssets } from '../src/assets.ts';
+import { loadAssets } from '../src/styles/classic/assets.ts';
 import { checkName, readConfig } from '../src/config.ts';
 
 const workspace = resolve('/work/repo');
