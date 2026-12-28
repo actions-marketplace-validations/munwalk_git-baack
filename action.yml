@@ -1,0 +1,28 @@
+name: git-baack
+description: A felt sheep that lives in your profile README. Commit to keep it fluffy, or it sulks.
+author: munwalk
+branding:
+  icon: cloud
+  color: green
+inputs:
+  username:
+    description: Whose contributions to look at
+    default: ${{ github.repository_owner }}
+  name:
+    description: Name on the tag. Defaults to username. Long names wrap to two lines
+    default: ''
+  timezone:
+    description: Time zone that decides what "today" is, such as Asia/Seoul
+    default: UTC
+  color:
+    description: 'Color of the clothes: green, mustard, navy, pink, purple or sky'
+    default: navy
+  output:
+    description: Where to save the day picture. The night picture gets "-dark" before the extension
+    default: sheep.svg
+  token:
+    description: Token used to read contributions
+    default: ${{ github.token }}
+runs:
+  using: node24
+  main: dist/index.mjs

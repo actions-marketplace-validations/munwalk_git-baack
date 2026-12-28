@@ -197,7 +197,7 @@ README에 아래를 추가한다. GitHub 테마가 밝으면 낮, 어두우면 �
 
 - TypeScript, `action.yml`의 `runs.using`은 **`node24`**. `node20`은 GitHub에서 더 이상 돌지 않는다
 - 라이브러리는 꼭 필요한 것만: `@actions/core`, `@actions/exec`, `opentype.js`
-- 한 파일로 묶은 `dist/`를 저장소에 같이 커밋한다. 쓰는 사람 쪽에서는 `npm install`이 돌지 않는다
+- `npm run build`가 esbuild로 한 파일에 묶은 `dist/index.mjs`를 저장소에 같이 커밋한다. `src/`를 고치면 다시 묶는다. 최신이 아니면 `test.yml`이 실패한다. 쓰는 사람 쪽에서는 `npm install`이 돌지 않는다
 - 그림과 폰트는 실행 위치가 아니라 **액션 폴더 기준**으로 찾는다
 - 테스트는 Vitest
 
@@ -240,6 +240,11 @@ GraphQL `user(login:).contributionsCollection.contributionCalendar.weeks.contrib
 - 모든 상태에 옷을 다 입혀도 낮과 밤 모두 200KB 이하
 - 이름에 `<`, `&`, 한글이 들어온 경우
 - 이름 7자, 12자, 13자, 24자, 25자, 39자, `-`가 없는 긴 아이디
+
+### 워크플로
+
+- `test.yml`: 푸시와 PR마다 타입 검사, 테스트, `dist/` 확인
+- `demo.yml`: 이 저장소에서 `uses: ./`로 돈다. 하루 한 번, 직접 실행, 액션이 바뀐 푸시 때
 
 ## 7. 만드는 순서
 
