@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadAssets } from '../src/assets.ts';
-import { COLORS, type Lang, type Scene, render } from '../src/render.ts';
+import { COLORS, type Scene, render } from '../src/render.ts';
 import { CLOTHES, STATES, type State } from '../src/sheep.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -29,7 +29,7 @@ const NAMES = [
 
 let count = 0;
 function img(over: Partial<Scene>): string {
-  const scene: Scene = { state: 'fluffy', clothes: [], color: 'navy', name: 'munwalk', lang: 'ko', night: false, ...over };
+  const scene: Scene = { state: 'fluffy', clothes: [], color: 'navy', name: 'munwalk', night: false, ...over };
   const file = `${String(++count).padStart(2, '0')}.svg`;
   writeFileSync(join(out, file), render(scene, assets));
   return `<img src="${file}" alt="">`;
@@ -56,16 +56,6 @@ const sections = [
     NAMES.flatMap((name) =>
       (['fluffy', 'dirty', 'shorn'] as const).map((state) =>
         card(`${name.length}자, ${LABEL[state]}: ${name}`, `<div class="zoom">${img({ name, state })}</div>`),
-      ),
-    ),
-  ),
-  section(
-    'bubbles',
-    '말풍선, 한국어와 영어',
-    'two',
-    STATES.flatMap((state) =>
-      (['ko', 'en'] satisfies Lang[]).map((lang) =>
-        card(`${LABEL[state]}, ${lang}`, img({ state, lang, clothes: CLOTHES })),
       ),
     ),
   ),

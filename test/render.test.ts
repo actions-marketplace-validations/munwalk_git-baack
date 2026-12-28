@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { loadAssets } from '../src/assets.ts';
-import { COLORS, type Scene, TAG_ROOM, inkHeight, nameFontSize, nameLetters, nameLines, render } from '../src/render.ts';
+import { COLORS, type Scene, TAG_ROOM, bubbleSpan, inkHeight, nameFontSize, nameLetters, nameLines, render } from '../src/render.ts';
 import { CLOTHES, STATES } from '../src/sheep.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -11,7 +11,6 @@ const scene = (over: Partial<Scene> = {}): Scene => ({
   clothes: [],
   color: 'navy',
   name: 'munwalk',
-  lang: 'ko',
   night: false,
   ...over,
 });
@@ -61,6 +60,12 @@ describe('이름표 안에 들어가기', () => {
   });
 });
 
+test.each(STATES)('%s: 말풍선이 그림 밖으로 나가지 않는다', (state) => {
+  const { left, right } = bubbleSpan(state, assets.font);
+  expect(left).toBeGreaterThanOrEqual(16);
+  expect(right).toBeLessThanOrEqual(840 - 16);
+});
+
 describe('SVG', () => {
   test('같은 입력이면 같은 SVG', () => {
     const input = scene({ state: 'dirty', clothes: CLOTHES, night: true });
@@ -70,7 +75,7 @@ describe('SVG', () => {
   test.each(STATES)('%s: 옷을 다 입혀도 모든 색이 낮과 밤 모두 200KB 이하', (state) => {
     for (const color of COLORS)
       for (const night of [false, true]) {
-        const svg = render(scene({ state, color, night, clothes: CLOTHES, name: 'W'.repeat(39), lang: 'en' }), assets);
+        const svg = render(scene({ state, color, night, clothes: CLOTHES, name: 'W'.repeat(39) }), assets);
         expect(Buffer.byteLength(svg), color).toBeLessThanOrEqual(200_000);
       }
   }, 20_000);

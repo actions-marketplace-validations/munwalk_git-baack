@@ -4,7 +4,6 @@ import type { Clothing, State } from './sheep.ts';
 
 export const COLORS = ['green', 'mustard', 'navy', 'pink', 'purple', 'sky', 'rainbow'] as const;
 export type Color = (typeof COLORS)[number];
-export type Lang = 'ko' | 'en';
 
 export interface TagSpot {
   x: number;
@@ -26,7 +25,6 @@ export interface Scene {
   clothes: readonly Clothing[];
   color: Color;
   name: string;
-  lang: Lang;
   night: boolean;
 }
 
@@ -35,42 +33,20 @@ const HEIGHT = 303;
 const SHEEP = { x: 250, y: 5, size: 360 };
 const INK = '#4A2A1C';
 
-const SAY: Record<Lang, Record<State, string>> = {
-  ko: {
-    fluffy: '오늘도 뽀송!',
-    shorn: '시원해!',
-    dusty: '어디 갔어?',
-    dirty: '나 좀 씻겨줘...',
-    sulky: '흥.',
-  },
-  en: {
-    fluffy: 'Freshly committed!',
-    shorn: 'Fresh cut!',
-    dusty: "Where'd ewe go?",
-    dirty: 'I need a commit...',
-    sulky: 'Git baa-ck to work!',
-  },
+const SAY: Record<State, string> = {
+  fluffy: 'Freshly committed!',
+  shorn: 'Fresh cut!',
+  dusty: "Where'd ewe go?",
+  dirty: 'I need a commit...',
+  sulky: 'Git baa-ck to work!',
 };
 
-const TITLE: Record<Lang, Record<State | 'day' | 'night', string>> = {
-  ko: {
-    fluffy: '뽀송한 양',
-    shorn: '털 깎은 양',
-    dusty: '먼지 묻은 양',
-    dirty: '꼬질꼬질한 양',
-    sulky: '삐진 양',
-    day: '낮',
-    night: '밤',
-  },
-  en: {
-    fluffy: 'a fluffy sheep',
-    shorn: 'a freshly shorn sheep',
-    dusty: 'a dusty sheep',
-    dirty: 'a dirty sheep',
-    sulky: 'a sulky sheep',
-    day: 'day',
-    night: 'night',
-  },
+const TITLE: Record<State, string> = {
+  fluffy: 'a fluffy sheep',
+  shorn: 'a freshly shorn sheep',
+  dusty: 'a dusty sheep',
+  dirty: 'a dirty sheep',
+  sulky: 'a sulky sheep',
 };
 
 const round = (n: number) => Number(n.toFixed(2));
@@ -203,31 +179,37 @@ function nameTag(name: string, state: State, spot: TagSpot | null, font: Font): 
   return `<path transform="translate(${x} ${y}) ${lean} scale(${spot.scaleX} 1)" fill="${INK}" d="${pathData(letters)}"/>\n`;
 }
 
-const BUBBLE = { top: 92, bottom: 138, radius: 23, padding: 20, fontSize: 22, tail: 15 };
+const BUBBLE = { top: 92, bottom: 138, radius: 23, padding: 18, fontSize: 26, tail: 15 };
 /** 얼굴 쪽 끝. 글이 길면 반대쪽으로 늘어난다 */
 const BUBBLE_LEFT_OF_FACE = 299.5;
 const BUBBLE_RIGHT_OF_FACE = 565.5;
 
-function bubble(text: string, state: State, font: Font): string {
+/** 말풍선 몸통의 왼쪽과 오른쪽 끝. 삐졌을 때만 얼굴 오른쪽에 둔다 */
+export function bubbleSpan(state: State, font: Font): { left: number; right: number } {
+  const width = font.getAdvanceWidth(SAY[state], BUBBLE.fontSize) + BUBBLE.padding * 2;
+  return state === 'sulky'
+    ? { left: BUBBLE_RIGHT_OF_FACE, right: round(BUBBLE_RIGHT_OF_FACE + width) }
+    : { left: round(BUBBLE_LEFT_OF_FACE - width), right: BUBBLE_LEFT_OF_FACE };
+}
+
+function bubble(state: State, font: Font): string {
   const { top, bottom, radius: r, padding, fontSize, tail } = BUBBLE;
-  const width = font.getAdvanceWidth(text, fontSize) + padding * 2;
+  const { left, right } = bubbleSpan(state, font);
   const onRight = state === 'sulky';
-  const left = onRight ? BUBBLE_RIGHT_OF_FACE : round(BUBBLE_LEFT_OF_FACE - width);
-  const right = onRight ? round(left + width) : BUBBLE_LEFT_OF_FACE;
   const [a, b] = [round(left + r), round(right - r)];
   const arc = `A${r} ${r} 0 0 1`;
   const shape = onRight
     ? `M${a} ${top}H${b}${arc} ${b} ${bottom}H${a}${arc} ${left + 1} 126L${left - tail} 117.5L${left + 1} 108${arc} ${a} ${top}Z`
     : `M${a} ${top}H${b}${arc} ${right - 1} 108L${right + tail} 117.5L${right - 1} 126${arc} ${b} ${bottom}H${a}${arc} ${a} ${top}Z`;
   const y = (top + bottom) / 2 + baseline(font, fontSize);
-  const words = pathData(font.getPath(text, left + padding, y, fontSize).commands);
+  const words = pathData(font.getPath(SAY[state], left + padding, y, fontSize).commands);
   return `<path fill="#fff" d="${shape}"/>\n<path fill="${INK}" d="${words}"/>`;
 }
 
 const DIM = ['R', 'G', 'B'].map((c) => `<feFunc${c} type="linear" slope=".82"/>`).join('');
 
 export function render(scene: Scene, assets: Assets): string {
-  const { state, clothes, color, name, lang, night } = scene;
+  const { state, clothes, color, name, night } = scene;
   const { x, y, size } = SHEEP;
   const box = `x="${x}" y="${y}" width="${size}" height="${size}"`;
   const time = night ? 'night' : 'day';
@@ -243,7 +225,7 @@ export function render(scene: Scene, assets: Assets): string {
     : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="t">
-<title id="t">git-baack: ${TITLE[lang][state]} (${TITLE[lang][time]})</title>
+<title id="t">git-baack: ${TITLE[state]} (${time})</title>
 <style>
 .sheep{animation:look 6s step-end infinite}
 @keyframes look{0%,43%,49%,79%,85%{transform:translateX(0)}40%,46%{transform:translateX(-512px)}76%,82%{transform:translateX(-1024px)}}
@@ -255,7 +237,7 @@ export function render(scene: Scene, assets: Assets): string {
 <g${night ? ' filter="url(#n)"' : ''}>
 <svg ${box} viewBox="0 0 512 512"><image class="sheep" width="1536" height="512" href="${webp(`sheep/idle_${state}.webp`)}"/></svg>
 ${nameTag(name, state, assets.tagSpots[state], assets.font)}${worn}</g>
-${bubble(SAY[lang][state], state, assets.font)}
+${bubble(state, assets.font)}
 </g>
 </svg>
 `;
