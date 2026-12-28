@@ -183,8 +183,8 @@ README에 아래를 추가한다. GitHub 테마가 밝으면 낮, 어두우면 �
 | 이름 | 기본값 | 설명 |
 |---|---|---|
 | `username` | 저장소 주인 | 누구의 기여를 볼지 |
-| `style` | `classic` | 양 버전. `classic`, `felt` |
-| `background` | `random` | 펠트 배경. `random`, `field`, `ranch`, `hill`, `pond`. classic이면 쓰지 않고, 안 쓴다고 알려준다 |
+| `style` | `classic` | 양 버전. `classic`, `pixel`, `felt` |
+| `background` | `random` | 도트와 펠트의 배경. `random`, `field`, `ranch`, `hill`, `pond`. classic이면 쓰지 않고, 안 쓴다고 알려준다 |
 | `name` | `username` | 이름표에 적을 이름. classic에서만 쓴다. 길면 두 줄로 나누고, 25자부터는 줄인다 |
 | `timezone` | `UTC` | 오늘을 정하는 시간대 |
 | `color` | `navy` | 옷 색. `rainbow`는 고를 수 없다 |
@@ -206,7 +206,7 @@ git-baack/
 ├ action.yml
 ├ assets/
 │ ├ classic/     양, 옷, 들판, tag.json
-│ ├ pixel/       도트 양과 배경. 아직 쓰지 않는다
+│ ├ pixel/       도트 양 15마리의 상태와 옷, 말풍선, 배경, 움직임(moves.json)
 │ ├ felt/        펠트 양 15마리의 다섯 상태, 옷, 말풍선, 배경, 움직임(moves.json)
 │ └ font/        폰트
 ├ src/
@@ -218,14 +218,15 @@ git-baack/
 │ ├ background.ts  배경 이름과 날마다 바뀌는 랜덤 (순수 함수)
 │ ├ draw.ts      고른 스타일로 낮과 밤 그리기
 │ ├ commit.ts    바뀌었으면 커밋, 푸시
-│ └ styles/      classic, felt
+│ └ styles/      classic, pixel, felt
 │   ├ render.ts  SVG 만들기 (순수 함수)
 │   └ assets.ts  그림과 폰트 읽기
 ├ dist/
 ├ test/
 ├ scripts/preview.ts   npm run preview. preview/index.html을 만들고 연다
+├ scripts/preview-pixel.ts  npm run preview:pixel. preview/pixel.html을 만든다
 ├ scripts/preview-felt.ts   npm run preview:felt. preview/felt.html을 만든다
-├ scripts/pixel.py     assets/pixel의 그림을 그린다
+├ scripts/pixel.py     assets/pixel의 그림과 움직임을 만든다
 ├ scripts/felt.py      assets/felt의 그림과 움직임을 만든다
 └ .github/workflows/  test.yml, demo.yml
 ```
@@ -241,6 +242,23 @@ git-baack/
 - 말풍선은 classic과 같은 말을 한다. 걸을 때 한두 번, 삐지면 쳐다볼 때 3초쯤만 나온다. 움직임을 줄이면 계속 보인다. **이름은 넣지 않는다**
 - 랜덤 배경은 아이디와 날짜로 정한다. 나흘마다 네 배경이 한 번씩 나오고, 이틀 연속 같은 배경은 없다
 - 배경은 들판, 목장, 언덕, 연못가. 움직임을 줄이는 설정이면 가만히 서 있는다
+
+### 도트 양
+
+- 양은 3모양(Lump, Loaf, Noodle) × 5색(Milky, Smudgy, Toasty, Dusty, Inky). 확률은 `flock.ts`의 `ODDS`에 있다. **같은 아이디는 언제나 같은 양이다**
+- 행동은 양이 아니라 **배경이 정한다**. 배경마다 네 가지씩이고 한 바퀴는 45초쯤이다
+  - 들판: 풀 뜯기, 점프, 뛰어다니기, 엎드리기
+  - 목장: 건초 먹기, 점프, 건초에 올라가기, 엎드리기
+  - 언덕: 풀 뜯기, 먼 양 쳐다보기, 구르기, 버둥거리기
+  - 연못가: 물에 비친 얼굴 보기, 물 마시기, 물고기에 놀라기, 엎드리기. 물 위로는 걷지 않는다
+- 상태와 옷이 바뀌는 때, 말풍선의 글은 classic과 같다. **이름은 적지 않는다**
+  - 먼지: 먼지 뭉치가 붙었고 하나는 뒤에 끌려다닌다
+  - 꼬질: 아래쪽부터 진흙투성이이고, 머리에 나뭇잎이 있고, 파리 두 마리가 따라다닌다
+  - 털 깎음: 맨살이 보이고 엉덩이에 덜 깎인 털이 남는다
+  - 삐짐: 어느 배경에서든 한자리에 등을 돌리고 앉는다. 가끔 꼬리를 씰룩이고 고개만 돌려 돌아본다
+- 뒤집히면 모자가 벗겨져 배 위에 얹힌다
+- 말풍선은 걸을 때와 쉴 때 가끔 나오고, 삐지면 늘 떠 있다
+- 움직임을 줄이는 설정이면 가만히 있는다
 
 ### 기여 기록
 

@@ -115,14 +115,14 @@ describe.concurrent('액션 전체', () => {
     expect(await remoteLog(dir)).toHaveLength(2);
   }, SLOW);
 
-  test('고른 버전과 배경으로 그린다', async ({ expect }) => {
-    const { work } = copyRepo('felt');
-    const { code, output } = await runAction(work, committedToday, { INPUT_STYLE: 'felt', INPUT_BACKGROUND: 'pond' });
+  test.for(['pixel', 'felt'])('고른 버전과 배경으로 그린다: %s', { timeout: SLOW }, async (style, { expect }) => {
+    const { work } = copyRepo(style);
+    const { code, output } = await runAction(work, committedToday, { INPUT_STYLE: style, INPUT_BACKGROUND: 'pond' });
     expect(code).toBe(0);
-    expect(output).toContain('Smudgy Lump, background: pond.');
+    expect(output).toContain(`Style: ${style}. Smudgy Lump, background: pond.`);
     expect(readFileSync(join(work, 'sheep.svg'), 'utf8')).toContain('git-baack: Smudgy Lump, fluffy (day)');
     expect(readFileSync(join(work, 'sheep-dark.svg'), 'utf8')).toContain('git-baack: Smudgy Lump, fluffy (night)');
-  }, SLOW);
+  });
 
   test('그 사이 누가 푸시했으면 rebase하고 다시 푸시한다', async ({ expect }) => {
     const { dir, work } = copyRepo('race');

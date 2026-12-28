@@ -15,10 +15,10 @@ inputs:
     description: Time zone that decides what "today" is, such as Asia/Seoul
     default: UTC
   style:
-    description: 'Which sheep to draw: classic or felt'
+    description: 'Which sheep to draw: classic, pixel or felt'
     default: classic
   background:
-    description: 'Background for the felt style: random (a new one every day), field, ranch, hill or pond. Defaults to random'
+    description: 'Background for the pixel and felt styles: random (a new one every day), field, ranch, hill or pond. Defaults to random'
     default: ''
   color:
     description: 'Color of the clothes: green, mustard, navy, pink, purple or sky'

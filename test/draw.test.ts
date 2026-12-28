@@ -29,22 +29,29 @@ describe('랜덤 배경', () => {
   });
 });
 
-test('펠트: 배경을 안 적으면 random이고, 낮과 밤의 배경이 같다', () => {
+const STYLED = [
+  ['pixel', 'png'],
+  ['felt', 'webp'],
+] as const;
+
+test.each(STYLED)('%s: 배경을 안 적으면 random이고, 낮과 밤의 배경이 같다', (style, type) => {
   for (const today of days.slice(0, 4)) {
-    const { day, night, note } = draw(config, sheep, today, dir);
+    const { day, night, note } = draw({ ...config, style }, sheep, today, dir);
     const background = backgroundOn('munwalk', today);
-    expect(note).toBe(`Style: felt. Smudgy Lump, background: ${background}.`);
-    expect(day).toContain(file(`felt/background/${background}_day.webp`));
-    expect(night).toContain(file(`felt/background/${background}_night.webp`));
+    expect(note).toBe(`Style: ${style}. Smudgy Lump, background: ${background}.`);
+    expect(day).toContain(file(`${style}/background/${background}_day.${type}`));
+    expect(night).toContain(file(`${style}/background/${background}_night.${type}`));
   }
 });
 
-test('펠트: 고른 배경은 날이 바뀌어도 그대로다', () => {
-  for (const today of days.slice(0, 4)) expect(draw({ ...config, background: 'hill' }, sheep, today, dir).note).toContain('hill');
+test.each(STYLED)('%s: 고른 배경은 날이 바뀌어도 그대로다', (style) => {
+  for (const today of days.slice(0, 4)) {
+    expect(draw({ ...config, style, background: 'hill' }, sheep, today, dir).note).toContain('hill');
+  }
 });
 
-test('펠트: 이름은 안 쓰므로 폰트에 없는 글자여도 된다', () => {
-  expect(() => draw({ ...config, name: '🐑' }, sheep, days[0]!, dir)).not.toThrow();
+test.each(STYLED)('%s: 이름은 안 쓰므로 폰트에 없는 글자여도 된다', (style) => {
+  expect(() => draw({ ...config, style, name: '🐑' }, sheep, days[0]!, dir)).not.toThrow();
   expect(() => draw({ ...config, style: 'classic', name: '🐑' }, sheep, days[0]!, dir)).toThrow(/^name: /);
 });
 
@@ -59,4 +66,9 @@ test('classic: 배경을 적어도 그림은 같고, 안 쓴다고 알려준다'
 test('무지개색을 얻었으면 고른 색 대신 쓴다', () => {
   const { day } = draw(config, { ...sheep, rainbow: true }, days[0]!, dir);
   expect(day).toContain(file('felt/clothes/hat_rainbow.webp'));
+
+  const dots = (color: 'navy' | 'pink', rainbow: boolean) =>
+    draw({ ...config, style: 'pixel', color }, { ...sheep, rainbow }, days[0]!, dir).day;
+  expect(dots('pink', true)).toBe(dots('navy', true));
+  expect(dots('navy', true)).not.toBe(dots('navy', false));
 });

@@ -5,6 +5,8 @@ import { breedName, sheepOf } from './flock.ts';
 import type { Sheep } from './sheep.ts';
 import * as classic from './styles/classic/render.ts';
 import { loadAssets as loadClassic } from './styles/classic/assets.ts';
+import * as pixel from './styles/pixel/render.ts';
+import { loadAssets as loadPixel } from './styles/pixel/assets.ts';
 import * as felt from './styles/felt/render.ts';
 import { loadAssets as loadFelt } from './styles/felt/assets.ts';
 
@@ -31,8 +33,14 @@ export function draw(config: Wanted, { state, clothes, rainbow }: Sheep, today: 
   const breed = sheepOf(config.username);
   const wanted = config.background ?? 'random';
   const background: Background = wanted === 'random' ? backgroundOn(config.username, today) : wanted;
-  const assets = loadFelt(dir);
-  const picture = (night: boolean) =>
-    felt.render({ ...look, breed, background, common: felt.commonOn(today), night }, assets);
-  return { day: picture(false), night: picture(true), note: `Style: felt. ${breedName(breed)}, background: ${background}.` };
+  const scene = { ...look, breed, background };
+  let picture: (night: boolean) => string;
+  if (config.style === 'pixel') {
+    const assets = loadPixel(dir);
+    picture = (night) => pixel.render({ ...scene, night }, assets);
+  } else {
+    const assets = loadFelt(dir);
+    picture = (night) => felt.render({ ...scene, common: felt.commonOn(today), night }, assets);
+  }
+  return { day: picture(false), night: picture(true), note: `Style: ${config.style}. ${breedName(breed)}, background: ${background}.` };
 }
