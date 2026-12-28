@@ -19897,10 +19897,10 @@ var require_opentype = __commonJS({
         return box;
       };
       Path.prototype.draw = function(ctx) {
-        const layers = this._layers;
-        if (layers && layers.length) {
-          for (let l = 0; l < layers.length; l++) {
-            this.draw.call(layers[l], ctx);
+        const layers2 = this._layers;
+        if (layers2 && layers2.length) {
+          for (let l = 0; l < layers2.length; l++) {
+            this.draw.call(layers2[l], ctx);
           }
           return;
         }
@@ -20067,7 +20067,7 @@ var require_opentype = __commonJS({
       var MAX_16_16 = (1 << 15) - 1 + 1 / (1 << 16);
       var decode = {};
       var encode = {};
-      var sizeOf = {};
+      var sizeOf2 = {};
       function constant(v) {
         return function() {
           return v;
@@ -20077,11 +20077,11 @@ var require_opentype = __commonJS({
         check_default.argument(v >= 0 && v <= 255, "Byte value should be between 0 and 255.");
         return [v];
       };
-      sizeOf.BYTE = constant(1);
+      sizeOf2.BYTE = constant(1);
       encode.CHAR = function(v) {
         return [v.charCodeAt(0)];
       };
-      sizeOf.CHAR = constant(1);
+      sizeOf2.CHAR = constant(1);
       encode.CHARARRAY = function(v) {
         if (v === null || typeof v === "undefined") {
           v = "";
@@ -20093,7 +20093,7 @@ var require_opentype = __commonJS({
         }
         return b;
       };
-      sizeOf.CHARARRAY = function(v) {
+      sizeOf2.CHARARRAY = function(v) {
         if (typeof v === "undefined") {
           return 0;
         }
@@ -20102,29 +20102,29 @@ var require_opentype = __commonJS({
       encode.USHORT = function(v) {
         return [v >> 8 & 255, v & 255];
       };
-      sizeOf.USHORT = constant(2);
+      sizeOf2.USHORT = constant(2);
       encode.SHORT = function(v) {
         if (v >= LIMIT16) {
           v = -(2 * LIMIT16 - v);
         }
         return [v >> 8 & 255, v & 255];
       };
-      sizeOf.SHORT = constant(2);
+      sizeOf2.SHORT = constant(2);
       encode.UINT24 = function(v) {
         return [v >> 16 & 255, v >> 8 & 255, v & 255];
       };
-      sizeOf.UINT24 = constant(3);
+      sizeOf2.UINT24 = constant(3);
       encode.ULONG = function(v) {
         return [v >> 24 & 255, v >> 16 & 255, v >> 8 & 255, v & 255];
       };
-      sizeOf.ULONG = constant(4);
+      sizeOf2.ULONG = constant(4);
       encode.LONG = function(v) {
         if (v >= LIMIT32) {
           v = -(2 * LIMIT32 - v);
         }
         return [v >> 24 & 255, v >> 16 & 255, v >> 8 & 255, v & 255];
       };
-      sizeOf.LONG = constant(4);
+      sizeOf2.LONG = constant(4);
       encode.FLOAT = function(v) {
         if (v > MAX_16_16 || v < MIN_16_16) {
           throw new Error(`Value ${v} is outside the range of representable values in 16.16 format`);
@@ -20132,21 +20132,21 @@ var require_opentype = __commonJS({
         const fixedValue = Math.round(v * (1 << 16)) << 0;
         return encode.ULONG(fixedValue);
       };
-      sizeOf.FLOAT = sizeOf.ULONG;
+      sizeOf2.FLOAT = sizeOf2.ULONG;
       encode.FIXED = encode.ULONG;
-      sizeOf.FIXED = sizeOf.ULONG;
+      sizeOf2.FIXED = sizeOf2.ULONG;
       encode.FWORD = encode.SHORT;
-      sizeOf.FWORD = sizeOf.SHORT;
+      sizeOf2.FWORD = sizeOf2.SHORT;
       encode.UFWORD = encode.USHORT;
-      sizeOf.UFWORD = sizeOf.USHORT;
+      sizeOf2.UFWORD = sizeOf2.USHORT;
       encode.F2DOT14 = function(v) {
         return encode.USHORT(v * 16384);
       };
-      sizeOf.F2DOT14 = sizeOf.USHORT;
+      sizeOf2.F2DOT14 = sizeOf2.USHORT;
       encode.LONGDATETIME = function(v) {
         return [0, 0, 0, 0, v >> 24 & 255, v >> 16 & 255, v >> 8 & 255, v & 255];
       };
-      sizeOf.LONGDATETIME = constant(8);
+      sizeOf2.LONGDATETIME = constant(8);
       encode.TAG = function(v) {
         check_default.argument(v.length === 4, "Tag should be exactly 4 ASCII characters.");
         return [
@@ -20156,15 +20156,15 @@ var require_opentype = __commonJS({
           v.charCodeAt(3)
         ];
       };
-      sizeOf.TAG = constant(4);
+      sizeOf2.TAG = constant(4);
       encode.Card8 = encode.BYTE;
-      sizeOf.Card8 = sizeOf.BYTE;
+      sizeOf2.Card8 = sizeOf2.BYTE;
       encode.Card16 = encode.USHORT;
-      sizeOf.Card16 = sizeOf.USHORT;
+      sizeOf2.Card16 = sizeOf2.USHORT;
       encode.OffSize = encode.BYTE;
-      sizeOf.OffSize = sizeOf.BYTE;
+      sizeOf2.OffSize = sizeOf2.BYTE;
       encode.SID = encode.USHORT;
-      sizeOf.SID = sizeOf.USHORT;
+      sizeOf2.SID = sizeOf2.USHORT;
       encode.NUMBER = function(v) {
         if (v >= -107 && v <= 107) {
           return [v + 139];
@@ -20180,17 +20180,17 @@ var require_opentype = __commonJS({
           return encode.NUMBER32(v);
         }
       };
-      sizeOf.NUMBER = function(v) {
+      sizeOf2.NUMBER = function(v) {
         return encode.NUMBER(v).length;
       };
       encode.NUMBER16 = function(v) {
         return [28, v >> 8 & 255, v & 255];
       };
-      sizeOf.NUMBER16 = constant(3);
+      sizeOf2.NUMBER16 = constant(3);
       encode.NUMBER32 = function(v) {
         return [29, v >> 24 & 255, v >> 16 & 255, v >> 8 & 255, v & 255];
       };
-      sizeOf.NUMBER32 = constant(5);
+      sizeOf2.NUMBER32 = constant(5);
       encode.REAL = function(v) {
         let value = v.toString();
         const m = /\.(\d*?)(?:9{5,20}|0{5,20})\d{0,2}(?:e(.+)|$)/.exec(value);
@@ -20218,13 +20218,13 @@ var require_opentype = __commonJS({
         }
         return out;
       };
-      sizeOf.REAL = function(v) {
+      sizeOf2.REAL = function(v) {
         return encode.REAL(v).length;
       };
       encode.NAME = encode.CHARARRAY;
-      sizeOf.NAME = sizeOf.CHARARRAY;
+      sizeOf2.NAME = sizeOf2.CHARARRAY;
       encode.STRING = encode.CHARARRAY;
-      sizeOf.STRING = sizeOf.CHARARRAY;
+      sizeOf2.STRING = sizeOf2.CHARARRAY;
       decode.UTF8 = function(data, offset, numBytes) {
         const codePoints = [];
         const numChars = numBytes;
@@ -20250,7 +20250,7 @@ var require_opentype = __commonJS({
         }
         return b;
       };
-      sizeOf.UTF16 = function(v) {
+      sizeOf2.UTF16 = function(v) {
         return v.length * 2;
       };
       var eightBitMacEncodings = {
@@ -20361,7 +20361,7 @@ var require_opentype = __commonJS({
         }
         return result;
       };
-      sizeOf.MACSTRING = function(str, encoding) {
+      sizeOf2.MACSTRING = function(str, encoding) {
         const b = encode.MACSTRING(str, encoding);
         if (b !== void 0) {
           return b.length;
@@ -20467,7 +20467,7 @@ var require_opentype = __commonJS({
           data
         );
       };
-      sizeOf.INDEX = function(v) {
+      sizeOf2.INDEX = function(v) {
         return encode.INDEX(v).length;
       };
       encode.DICT = function(m) {
@@ -20488,7 +20488,7 @@ var require_opentype = __commonJS({
         }
         return d;
       };
-      sizeOf.DICT = function(m) {
+      sizeOf2.DICT = function(m) {
         return encode.DICT(m).length;
       };
       encode.OPERATOR = function(v) {
@@ -20536,7 +20536,7 @@ var require_opentype = __commonJS({
         return d;
       };
       encode.OP = encode.BYTE;
-      sizeOf.OP = sizeOf.BYTE;
+      sizeOf2.OP = sizeOf2.BYTE;
       var wmm = typeof WeakMap === "function" && /* @__PURE__ */ new WeakMap();
       encode.CHARSTRING = function(ops) {
         if (wmm) {
@@ -20559,7 +20559,7 @@ var require_opentype = __commonJS({
         }
         return d;
       };
-      sizeOf.CHARSTRING = function(ops) {
+      sizeOf2.CHARSTRING = function(ops) {
         return encode.CHARSTRING(ops).length;
       };
       encode.OBJECT = function(v) {
@@ -20567,8 +20567,8 @@ var require_opentype = __commonJS({
         check_default.argument(encodingFunction !== void 0, "No encoding function for type " + v.type);
         return encodingFunction(v.value);
       };
-      sizeOf.OBJECT = function(v) {
-        const sizeOfFunction = sizeOf[v.type];
+      sizeOf2.OBJECT = function(v) {
+        const sizeOfFunction = sizeOf2[v.type];
         check_default.argument(sizeOfFunction !== void 0, "No sizeOf function for type " + v.type);
         return sizeOfFunction(v.value);
       };
@@ -20610,12 +20610,12 @@ var require_opentype = __commonJS({
         }
         return d;
       };
-      sizeOf.TABLE = function(table) {
+      sizeOf2.TABLE = function(table) {
         let numBytes = 0;
         const length = (table.fields || []).length;
         for (let i = 0; i < length; i += 1) {
           const field = table.fields[i];
-          const sizeOfFunction = sizeOf[field.type];
+          const sizeOfFunction = sizeOf2[field.type];
           check_default.argument(sizeOfFunction !== void 0, "No sizeOf function for field type " + field.type + " (" + field.name + ")");
           let value = table[field.name];
           if (value === void 0) {
@@ -20629,11 +20629,11 @@ var require_opentype = __commonJS({
         return numBytes;
       };
       encode.RECORD = encode.TABLE;
-      sizeOf.RECORD = sizeOf.TABLE;
+      sizeOf2.RECORD = sizeOf2.TABLE;
       encode.LITERAL = function(v) {
         return v;
       };
-      sizeOf.LITERAL = function(v) {
+      sizeOf2.LITERAL = function(v) {
         return v.length;
       };
       function Table(tableName, fields, options) {
@@ -20660,7 +20660,7 @@ var require_opentype = __commonJS({
         return encode.TABLE(this);
       };
       Table.prototype.sizeOf = function() {
-        return sizeOf.TABLE(this);
+        return sizeOf2.TABLE(this);
       };
       function ushortList(itemName, list, count) {
         if (count === void 0) {
@@ -25084,11 +25084,11 @@ var require_opentype = __commonJS({
           }
         }
         if (options.drawLayers) {
-          const layers = this.getLayers(font);
-          if (layers && layers.length) {
+          const layers2 = this.getLayers(font);
+          if (layers2 && layers2.length) {
             p._layers = [];
-            for (let i = 0; i < layers.length; i += 1) {
-              const layer = layers[i];
+            for (let i = 0; i < layers2.length; i += 1) {
+              const layer = layers2[i];
               let color = getPaletteColor(font, layer.paletteIndex, options.usePalette);
               if (color === "currentColor") {
                 color = options.fill || "black";
@@ -25211,11 +25211,11 @@ var require_opentype = __commonJS({
       Glyph.prototype.drawPoints = function(ctx, x, y, fontSize, options, font) {
         options = Object.assign({}, font && font.defaultRenderOptions, options);
         if (options.drawLayers) {
-          const layers = this.getLayers(font);
-          if (layers && layers.length) {
-            for (let l = 0; l < layers.length; l += 1) {
-              if (layers[l].glyph.index !== this.index) {
-                this.drawPoints.call(layers[l].glyph, ctx, x, y, fontSize);
+          const layers2 = this.getLayers(font);
+          if (layers2 && layers2.length) {
+            for (let l = 0; l < layers2.length; l += 1) {
+              if (layers2[l].glyph.index !== this.index) {
+                this.drawPoints.call(layers2[l].glyph, ctx, x, y, fontSize);
               }
             }
             return;
@@ -29690,26 +29690,26 @@ var require_opentype = __commonJS({
          */
         get(glyphIndex) {
           const font = this.font;
-          const layers = [];
+          const layers2 = [];
           const colr = font.tables.colr;
           const cpal = font.tables.cpal;
           if (!colr || !cpal) {
-            return layers;
+            return layers2;
           }
           const baseGlyph = binarySearch(colr.baseGlyphRecords, "glyphID", glyphIndex);
           if (!baseGlyph) {
-            return layers;
+            return layers2;
           }
           const firstIndex = baseGlyph.firstLayerIndex;
           const numLayers = baseGlyph.numLayers;
           for (let l = 0; l < numLayers; l++) {
             const layer = colr.layerRecords[firstIndex + l];
-            layers.push({
+            layers2.push({
               glyph: font.glyphs.get(layer.glyphID),
               paletteIndex: layer.paletteIndex
             });
           }
-          return layers;
+          return layers2;
         }
         /**
          * Adds one or more layers to a glyph, at the end or at a specific position.
@@ -29717,9 +29717,9 @@ var require_opentype = __commonJS({
          * @param {Array|Object} layers layer object {glyph, paletteIndex}/{glyphID, paletteIndex} or array of layer objects.
          * @param {integer?} position position to insert the layers at (will default to adding at the end).
          */
-        add(glyphIndex, layers, position) {
+        add(glyphIndex, layers2, position) {
           const currentLayers = this.get(glyphIndex);
-          layers = Array.isArray(layers) ? layers : [layers];
+          layers2 = Array.isArray(layers2) ? layers2 : [layers2];
           if (position === void 0 || position === Infinity || position > currentLayers.length) {
             position = currentLayers.length;
           } else if (position < 0) {
@@ -29736,7 +29736,7 @@ var require_opentype = __commonJS({
               paletteIndex: currentLayers[i].paletteIndex
             });
           }
-          for (const layer of layers) {
+          for (const layer of layers2) {
             const glyphID = Number.isInteger(layer.glyph) ? layer.glyph : layer.glyph.index;
             newLayers.push({
               glyphID,
@@ -29759,13 +29759,13 @@ var require_opentype = __commonJS({
          * @param {integer} paletteIndex new color to set for the layer by zero-based index in any palette
          */
         setPaletteIndex(glyphIndex, layerIndex, paletteIndex) {
-          let layers = this.get(glyphIndex);
-          if (layers[layerIndex]) {
-            layers = layers.map((layer, index) => ({
+          let layers2 = this.get(glyphIndex);
+          if (layers2[layerIndex]) {
+            layers2 = layers2.map((layer, index) => ({
               glyphID: layer.glyph.index,
               paletteIndex: index === layerIndex ? paletteIndex : layer.paletteIndex
             }));
-            this.updateColrTable(glyphIndex, layers);
+            this.updateColrTable(glyphIndex, layers2);
           } else {
             console.error("Invalid layer index");
           }
@@ -29792,7 +29792,7 @@ var require_opentype = __commonJS({
          * @param {integer} glyphIndex 
          * @param {Array<Object>} layers array of layer objects {glyphID, paletteIndex}
          */
-        updateColrTable(glyphIndex, layers) {
+        updateColrTable(glyphIndex, layers2) {
           this.ensureCOLR();
           const font = this.font;
           const colr = font.tables.colr;
@@ -29804,10 +29804,10 @@ var require_opentype = __commonJS({
           }
           const baseGlyphRecord = colr.baseGlyphRecords[index];
           const originalNumLayers = baseGlyphRecord.numLayers;
-          const newNumLayers = layers.length;
+          const newNumLayers = layers2.length;
           const layerDiff = newNumLayers - originalNumLayers;
           if (layerDiff > 0) {
-            const newLayers = layers.slice(originalNumLayers).map((layer) => ({
+            const newLayers = layers2.slice(originalNumLayers).map((layer) => ({
               glyphID: layer.glyphID,
               paletteIndex: layer.paletteIndex
             }));
@@ -29817,8 +29817,8 @@ var require_opentype = __commonJS({
           }
           for (let i = 0; i < Math.min(originalNumLayers, newNumLayers); i++) {
             colr.layerRecords[baseGlyphRecord.firstLayerIndex + i] = {
-              glyphID: layers[i].glyphID,
-              paletteIndex: layers[i].paletteIndex
+              glyphID: layers2[i].glyphID,
+              paletteIndex: layers2[i].paletteIndex
             };
           }
           baseGlyphRecord.numLayers = newNumLayers;
@@ -34765,10 +34765,10 @@ var require_opentype = __commonJS({
         this.forEachGlyph(text, x, y, fontSize, options, (glyph, gX, gY, gFontSize) => {
           const glyphPath = glyph.getPath(gX, gY, gFontSize, options, this);
           if (options.drawSVG || options.drawLayers) {
-            const layers = glyphPath._layers;
-            if (layers && layers.length) {
-              for (let l = 0; l < layers.length; l++) {
-                const layer = layers[l];
+            const layers2 = glyphPath._layers;
+            if (layers2 && layers2.length) {
+              for (let l = 0; l < layers2.length; l++) {
+                const layer = layers2[l];
                 fullPath._layers.push(layer);
               }
               return;
@@ -36858,10 +36858,373 @@ function breedName({ shape, wool }) {
   return [wool, shape].map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
 }
 
-// src/styles/classic/render.ts
-var COLORS = ["green", "mustard", "navy", "pink", "purple", "sky", "rainbow"];
+// src/season.ts
+var SEASONS = ["spring", "summer", "autumn", "winter"];
+var SOUTH = {
+  africa: "Blantyre Brazzaville Bujumbura Dar_es_Salaam Gaborone Harare Johannesburg Kigali Kinshasa Luanda Lubumbashi Lusaka Maputo Maseru Mbabane Nairobi Windhoek",
+  america: "Araguaina Asuncion Bahia Belem Buenos_Aires Campo_Grande Catamarca Cordoba Coyhaique Cuiaba Eirunepe Fortaleza Guayaquil Jujuy La_Paz Lima Maceio Manaus Mendoza Montevideo Noronha Porto_Acre Porto_Velho Punta_Arenas Recife Rio_Branco Rosario Santarem Santiago Sao_Paulo",
+  asia: "Dili Jakarta Jayapura Makassar Pontianak Ujung_Pandang",
+  atlantic: "South_Georgia St_Helena Stanley",
+  indian: "Antananarivo Chagos Christmas Cocos Comoro Kerguelen Mahe Mauritius Mayotte Reunion",
+  pacific: "Apia Auckland Bougainville Chatham Easter Efate Enderbury Fakaofo Fiji Funafuti Galapagos Gambier Guadalcanal Kanton Marquesas Nauru Niue Norfolk Noumea Pago_Pago Pitcairn Port_Moresby Rarotonga Samoa Tahiti Tongatapu Wallis",
+  us: "Samoa"
+};
+var SOUTH_AREAS = /^(antarctica|australia|america\/argentina|brazil|chile)\/|^nz(-chat)?$/;
+var SOUTH_ZONES = new Set(
+  Object.entries(SOUTH).flatMap(([area, cities]) => cities.split(" ").map((city) => `${area}/${city.toLowerCase()}`))
+);
+function isSouth(timezone) {
+  const zone = timezone.toLowerCase();
+  return SOUTH_AREAS.test(zone) || SOUTH_ZONES.has(zone);
+}
+function seasonOn(today, timezone) {
+  const month = Number(today.slice(5, 7));
+  const north = Math.floor((month + 9) / 3) % 4;
+  return SEASONS[(north + (isSouth(timezone) ? 2 : 0)) % 4];
+}
+
+// src/meadow.ts
+var MEADOWS = [
+  "cherry",
+  "wildflower",
+  "sprout",
+  "canola",
+  "green",
+  "forest",
+  "cloud",
+  "daisy",
+  "colorful",
+  "maple",
+  "ginkgo",
+  "brown",
+  "snow",
+  "frost",
+  "christmas",
+  "sunset"
+];
+var MEADOWS_OF = {
+  spring: MEADOWS.slice(0, 4),
+  summer: MEADOWS.slice(4, 8),
+  autumn: MEADOWS.slice(8, 12),
+  winter: MEADOWS.slice(12)
+};
+var BASIC = {
+  spring: "wildflower",
+  summer: "cloud",
+  autumn: "colorful",
+  winter: "frost"
+};
+function seasonOf(meadow) {
+  return ["spring", "summer", "autumn", "winter"][Math.floor(MEADOWS.indexOf(meadow) / 4)];
+}
+function meadowOn(wanted, username, today, timezone) {
+  if (wanted !== "random" && wanted !== "season") return wanted;
+  const season = seasonOn(today, timezone);
+  if (wanted === "season") return BASIC[season];
+  const december = today.slice(5, 7) === "12";
+  const choices = MEADOWS_OF[season].filter((meadow) => meadow !== "christmas" || december);
+  return dailyOf(choices, username, today, (meadow) => meadow);
+}
+
+// src/styles/classic/random.ts
+function randomFrom(seed) {
+  let state = seed;
+  return (low, high) => {
+    state = state + 1831565813 | 0;
+    let t = Math.imul(state ^ state >>> 15, 1 | state);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return low + ((t ^ t >>> 14) >>> 0) / 2 ** 32 * (high - low);
+  };
+}
+var short = (n4, digits = 1) => String(Number(n4.toFixed(digits)));
+
+// src/styles/classic/butterfly.ts
+var PERCH = {
+  fluffy: [{ x: 411, y: 39 }, { x: 408, y: 89 }],
+  dusty: [{ x: 410, y: 41 }, { x: 410, y: 89 }],
+  dirty: [{ x: 394, y: 45 }, { x: 392, y: 95 }],
+  shorn: [{ x: 395, y: 61 }, { x: 397, y: 96 }],
+  sulky: [{ x: 521, y: 89 }, { x: 516, y: 125 }]
+};
+var CELL = 64;
+var SIZE = 40;
+var SIT = 6;
+var WING_ANGLES = [-18, 2, 22, 42, 60, 76, 88];
+var FRAME = 1 / 60;
+var EVERY = 18;
+var cellOf = (wing) => WING_ANGLES.reduce((best, angle, i) => Math.abs(angle - wing) < Math.abs(WING_ANGLES[best] - wing) ? i : best, 0);
+function flight(seed, from, spots, perch) {
+  const between = randomFrom(seed);
+  const moments = [];
+  let { x, y } = from;
+  let [vx, vy] = [0, 0];
+  let [beat, drift, wing] = [0, 2, 40];
+  let face = from.x < 0 ? 1 : -1;
+  let [glide, flapping, sit] = [0, 1.2, 0];
+  let next = 0;
+  let time = 0;
+  while (next < spots.length && time < 90) {
+    const to = spots[next];
+    const landing = to === perch;
+    const [dx, dy] = [to.x - x, to.y - y];
+    const far = Math.hypot(dx, dy) || 1;
+    if (sit === 0 && landing && far < 4) sit = SIT;
+    if (sit === 0 && !landing && far < 28) {
+      next++;
+      continue;
+    }
+    time += FRAME;
+    drift += FRAME;
+    const sitting = sit > 0;
+    if (sitting) {
+      sit = Math.max(0, sit - FRAME);
+      x += dx * FRAME * 12;
+      y += dy * FRAME * 12;
+      [vx, vy] = [0, 0];
+      const breath = Math.sin(drift * 1.5);
+      const rest = breath > 0.2 ? 84 - 52 * ((breath - 0.2) / 0.8) : 84;
+      wing += (rest - wing) * FRAME * 7;
+      if (sit === 0) {
+        next++;
+        vy = -70;
+        glide = 0;
+      }
+    } else {
+      const near = landing ? Math.min(1, far / 90) : 1;
+      const speed = 14 + 34 * near;
+      const sway = near * 46;
+      const wantX = dx / far * speed + Math.sin(drift * 1.9) * sway * 0.6 + Math.sin(drift * 4.3 + 1) * sway * 0.5;
+      const wantY = dy / far * speed + Math.sin(drift * 2.7 + 2) * sway * 0.6 + Math.sin(drift * 5.9) * sway * 0.45;
+      vx += (wantX - vx) * FRAME * 4;
+      vy += (wantY - vy) * FRAME * 5;
+      glide -= FRAME;
+      if (glide < -flapping && near === 1) {
+        glide = between(0.18, 0.42);
+        flapping = between(0.7, 2.2);
+      }
+      if (glide > 0) {
+        wing += (24 - wing) * FRAME * 14;
+        vy += 34 * FRAME;
+      } else {
+        beat += FRAME * (40 + 7 * Math.sin(drift * 3.1));
+        wing = 33 + 51 * Math.sin(beat);
+      }
+      x += vx * FRAME;
+      y += vy * FRAME;
+      if (Math.abs(vx) > 7) face += (Math.sign(vx) - face) * FRAME * 9;
+    }
+    const lean = sitting ? 0 : Math.max(-26, Math.min(23, vy / 130 * 57));
+    moments.push({ time, x, y, lean, face, cell: cellOf(wing), sitting });
+  }
+  return moments;
+}
+function flapCss() {
+  const steps = [];
+  for (const [beats, glide] of [[7, 0.34], [4, 0.24]]) {
+    for (let i = 0; i < beats; i++) for (const cell of [3, 5, 6, 6, 5, 3, 1, 0, 0, 1]) steps.push([0.0157, cell]);
+    steps.push([glide, 2]);
+  }
+  const length = steps.reduce((all, [seconds]) => all + seconds, 0);
+  let at = 0;
+  const frames = steps.map(([seconds, cell]) => {
+    const frame = `${short(at / length * 100, 2)}%{transform:translateX(${-CELL * cell}px)}`;
+    at += seconds;
+    return frame;
+  });
+  return `.wing{animation:flap ${short(length, 2)}s step-end infinite}@keyframes flap{${frames.join("")}}`;
+}
+function drawFlight(id, moments, away, wings) {
+  const last = moments.at(-1);
+  const total = last.time + away;
+  const percent = (time) => `${short(time / total * 100, 2)}%`;
+  const some = moments.filter((moment, i) => i % EVERY === 0 || moment === last);
+  const moveTo = ({ x, y }) => `{transform:translate(${short(x)}px,${short(y)}px)}`;
+  const path4 = some.map((m) => percent(m.time) + moveTo(m)).join("");
+  const wide = (face) => Math.abs(face) < 0.3 ? 0.3 * (Math.sign(face) || 1) : face;
+  const lean = some.map((m) => `${percent(m.time)}{transform:scaleX(${short(wide(m.face), 2)}) rotate(${short(m.lean, 0)}deg)}`).join("");
+  const every = `${short(total)}s linear infinite`;
+  let css = `.fly${id}{animation:fly${id} ${every}}.face${id}{animation:face${id} ${every}}@keyframes fly${id}{0%${moveTo(moments[0])}${path4}to${moveTo(last)}}@keyframes face${id}{${lean}}`;
+  const sitting = moments.filter((m) => m.sitting);
+  const sits = sitting.length > 0;
+  if (sits) {
+    const [down, up] = [percent(sitting[0].time), percent(sitting.at(-1).time)];
+    const rest = sitting.filter((m, i) => m.cell !== sitting[i - 1]?.cell).map((m) => `${percent(m.time)}{transform:translateX(${-CELL * m.cell}px)}`).join("");
+    const step = `${short(total)}s step-end infinite`;
+    css += `.rest{animation:rest ${step}}.sit{animation:sit ${step}}.up{animation:up ${step}}@keyframes rest{${rest}}@keyframes sit{0%{opacity:0}${down}{opacity:1}${up}{opacity:0}}@keyframes up{0%{opacity:1}${down}{opacity:0}${up}{opacity:1}}`;
+  }
+  const box = `x="${short(-SIZE * 0.47)}" y="${short(-SIZE * 0.54)}" width="${SIZE}" height="${SIZE}" viewBox="0 0 ${CELL} ${CELL}"`;
+  const cut = (when, how) => `<svg${when} ${box}><use class="${how}" href="#w${id}"/></svg>`;
+  const body = sits ? cut(' class="up"', "wing") + cut(' class="sit"', "rest") : cut("", "wing");
+  return {
+    css,
+    defs: `<image id="w${id}" width="${CELL * WING_ANGLES.length}" height="${CELL}" href="${wings}"/>`,
+    shadow: `<g class="fly${id}"><ellipse${sits ? ' class="up"' : ""} cx="7" cy="40" rx="8" ry="2.6" fill="#283c14" fill-opacity=".13"/></g>`,
+    body: `<g class="fly${id}"><g class="face${id}">${body}</g></g>`
+  };
+}
+function butterflies(state, hat, wings) {
+  const perch = PERCH[state][hat ? 0 : 1];
+  const yellow = flight(
+    21,
+    { x: -30, y: 150 },
+    [{ x: 130, y: 190 }, { x: 230, y: 70 }, perch, { x: 560, y: 120 }, { x: 690, y: 210 }, { x: 640, y: 110 }, { x: 890, y: 150 }],
+    perch
+  );
+  const sky = flight(5, { x: 870, y: 120 }, [
+    { x: 740, y: 200 },
+    { x: 610, y: 90 },
+    { x: 660, y: 230 },
+    { x: 790, y: 130 },
+    { x: 560, y: 240 },
+    { x: 300, y: 255 },
+    { x: 140, y: 170 },
+    { x: 60, y: 230 },
+    { x: -50, y: 150 }
+  ]);
+  return [drawFlight("y", yellow, 6, wings.yellow), drawFlight("s", sky, 5, wings.sky)];
+}
+
+// src/styles/classic/air.ts
 var WIDTH = 840;
 var HEIGHT = 303;
+var NEAR = 0.95;
+var PETALS = ["#f9c4d2", "#fbdde5", "#f4a9bf"];
+var LEAVES = {
+  colorful: ["#d9553a", "#e8923a", "#efc04a"],
+  maple: ["#c8433a", "#de6a45", "#b5383a"],
+  ginkgo: ["#f3cf4f", "#e9b93a", "#f8df80"],
+  brown: ["#b9683c", "#d39550", "#9a5238"]
+};
+var NONE = { css: "", defs: "", back: "", front: "" };
+var move = (name, seconds, at, how = "linear infinite") => `style="animation:${name} ${short(seconds)}s ${how} ${short(-at)}s"`;
+var BACK_AND_FORTH = "ease-in-out infinite alternate";
+var spread = (i, first) => (i * 0.618 + first) % 1;
+function layers() {
+  const all = { back: "", front: "" };
+  const put = (size, shape) => {
+    all[size > NEAR ? "front" : "back"] += shape;
+  };
+  return { all, put };
+}
+var sizeOf = (i, between, smallest, biggest = 1.25) => i % 2 ? between(NEAR + 0.01, biggest) : between(smallest, NEAR);
+function falling(kind, colors) {
+  const between = randomFrom(7);
+  const { all, put } = layers();
+  const snow = kind === "snow";
+  const { count, seconds, wind, sway, spin } = {
+    petal: { count: 15, seconds: 13, wind: 10, sway: 13, spin: 0.7 },
+    leaf: { count: 13, seconds: 11, wind: 10, sway: 13, spin: 0.9 },
+    snow: { count: 30, seconds: 15, wind: 3, sway: 4.7, spin: 0 }
+  }[kind];
+  for (let i = 0; i < count; i++) {
+    const size = sizeOf(i, between, 0.6);
+    const pace = between(0.5, 1.4);
+    const time = seconds / size;
+    const x = spread(i, 0.05) * (WIDTH + 60) - 60;
+    const at = between(0, time);
+    let shape = '<use href="#b"/>';
+    if (!snow) {
+      shape = `<use href="#b" ${move("flip", 1.2 / pace, between(0, 3), BACK_AND_FORTH)}/>`;
+      shape = `<g ${move("turn", Math.PI * 2 / (spin * pace), between(0, 9))}>${shape}</g>`;
+    }
+    const half = Math.PI / pace;
+    const swaying = move("sway", half, between(0, half * 2), BACK_AND_FORTH).replace('"', `"--s:${short(sway / pace)}px;`);
+    const down = move("fall", time, at).replace('"', `"--d:${short(wind * size * time)}px;`);
+    const fill = snow ? "" : ` fill="${colors[i % colors.length]}"`;
+    put(size, `<g transform="translate(${short(x)})"${fill}><g ${down}><g ${swaying}><g transform="scale(${short(size, 2)})">${shape}</g></g></g></g>`);
+  }
+  const css = "@keyframes fall{0%{transform:translate(0,-15px);opacity:0}8%,90%{opacity:1}to{transform:translate(var(--d),312px);opacity:0}}@keyframes sway{from{transform:translateX(calc(var(--s)*-1))}to{transform:translateX(var(--s))}}" + (snow ? "" : "@keyframes turn{to{transform:rotate(360deg)}}@keyframes flip{from{transform:scaleY(1)}to{transform:scaleY(.45)}}");
+  const defs = {
+    petal: '<path id="b" d="M0 5C-6 1-4.5-5-1.2-5L0-3.6L1.2-5C4.5-5 6 1 0 5"/>',
+    leaf: '<g id="b"><path d="M0-7.5C5.5-3 4.5 4 0 6.5C-4.5 4-5.5-3 0-7.5"/><path d="M0-5V9" fill="none" stroke="#5a2a18" stroke-opacity=".4" stroke-width=".8"/></g>',
+    snow: '<g id="b"><circle r="2.9" fill="#6f8fb0" opacity=".22"/><circle r="2.3" fill="#fff"/></g>'
+  }[kind];
+  return { css, defs, ...all };
+}
+function fireflies() {
+  const between = randomFrom(7);
+  const { all, put } = layers();
+  for (let i = 0; i < 18; i++) {
+    const size = sizeOf(i, between, 0.7);
+    const [x, y] = [spread(i, 0.03) * WIDTH - 22, between(0.36, 0.86) * HEIGHT];
+    const across = move("across", between(7, 11), between(0, 20), BACK_AND_FORTH);
+    const down = move("down", between(9, 13), between(0, 20), BACK_AND_FORTH);
+    const glow = move("glow", between(2.6, 4.6), between(0, 5), "ease-in-out infinite");
+    put(size, `<g transform="translate(${short(x)} ${short(y)})"><g ${across}><g ${down}><g ${glow}><use href="#b" transform="scale(${short(size, 2)})"/></g></g></g></g>`);
+  }
+  return {
+    css: "@keyframes across{to{transform:translateX(44px)}}@keyframes down{to{transform:translateY(34px)}}@keyframes glow{0%,50%,to{opacity:.12}25%{opacity:1}}",
+    defs: '<radialGradient id="h"><stop stop-color="#fffabe"/><stop offset=".22" stop-color="#f0f078" stop-opacity=".75"/><stop offset="1" stop-color="#d7eb5a" stop-opacity="0"/></radialGradient><circle id="b" r="11" fill="url(#h)"/>',
+    ...all
+  };
+}
+function summerDay(state, hat, webp) {
+  const between = randomFrom(7);
+  const { all, put } = layers();
+  const count = 9;
+  for (let i = 0; i < count; i++) {
+    const size = sizeOf(i, between, 0.7, 1.2);
+    const time = 72 / size;
+    const y = between(0.4, 0.95) * HEIGHT;
+    const go = move("go", time, (i + 0.5) / count * time).replace('"', `"--d:${short(-between(30, 90))}px;`);
+    const bob = move("bob", between(3.5, 6), between(0, 8), BACK_AND_FORTH);
+    put(size, `<g transform="translate(0 ${short(y)})"><g ${go}><g ${bob}><use href="#b" transform="scale(${short(size * 1.15, 2)})"/></g></g></g>`);
+  }
+  const tuft = [-3, -2, -1, 0, 1, 2, 3].map((i) => `M0 0L${short(Math.sin(i * 0.38) * 5.6)} ${short(-Math.cos(i * 0.38) * 5.6)}`).join("");
+  const flying = butterflies(state, hat, { yellow: webp("fx/butterfly_yellow.webp"), sky: webp("fx/butterfly_sky.webp") });
+  const join8 = (part) => flying.map(part).join("");
+  return {
+    css: "@keyframes go{0%{transform:translate(-20px,0);opacity:0}6%,94%{opacity:.9}to{transform:translate(860px,var(--d));opacity:0}}@keyframes bob{from{transform:translate(-5px,-7px) rotate(3deg)}to{transform:translate(5px,7px) rotate(37deg)}}" + flapCss() + join8((one) => one.css),
+    defs: `<g id="b" fill="none" stroke-width=".75"><path d="${tuft}" stroke="#fff"/><path d="M0 0V6.5" stroke="#a98f62"/></g>${join8((one) => one.defs)}`,
+    back: all.back + join8((one) => one.shadow),
+    front: all.front + join8((one) => one.body)
+  };
+}
+var PAST = 80;
+var CLOUDS = [
+  { image: 1, width: 70, x: 50, y: -1, seconds: 260 },
+  { image: 2, width: 54, x: 205, y: 1, seconds: 320 },
+  { image: 1, width: 38, x: 330, y: 3, seconds: 380 },
+  { image: 1, width: 66, x: 480, y: -2, seconds: 260 },
+  { image: 2, width: 50, x: 610, y: 0, seconds: 320 },
+  { image: 1, width: 40, x: 745, y: 2, seconds: 380 }
+];
+function clouds(night, webp) {
+  const drifting = CLOUDS.map(({ image, width, x, y, seconds }) => {
+    const at = short(-seconds * (x + PAST) / (WIDTH + PAST));
+    return `<g class="cloud" style="--x:${x}px;animation-duration:${seconds}s;animation-delay:${at}s"><use href="#c${image}" transform="translate(0 ${y}) scale(${width / 100})"/></g>`;
+  });
+  return {
+    css: `.cloud{animation:drift linear infinite}@keyframes drift{from{transform:translateX(-${PAST}px)}to{transform:translateX(${WIDTH}px)}}@media (prefers-reduced-motion:reduce){.cloud{animation:none;transform:translateX(var(--x))}}`,
+    defs: [1, 2].map((n4) => `<image id="c${n4}" width="100" height="53" href="${webp(`fx/cloud${n4}.webp`)}"/>`).join(""),
+    back: `<g${night ? ' opacity=".16"' : ""}>${drifting.join("")}</g>`
+  };
+}
+function airOf(meadow, night, state, hat, webp) {
+  const season = seasonOf(meadow);
+  const air = {
+    spring: () => falling("petal", PETALS),
+    summer: () => night ? fireflies() : summerDay(state, hat, webp),
+    autumn: () => falling("leaf", LEAVES[meadow] ?? PETALS),
+    winter: () => falling("snow", [])
+  }[season]();
+  const dim = night && season !== "summer" ? ' opacity=".72"' : "";
+  const group = (shapes) => `<g class="air"${dim}>${shapes}</g>
+`;
+  const sky = meadow === "cloud" ? clouds(night, webp) : NONE;
+  return {
+    css: `${sky.css}${air.css}@media (prefers-reduced-motion:reduce){.air{display:none}}`,
+    defs: sky.defs + air.defs,
+    back: (sky.back && `${sky.back}
+`) + group(air.back),
+    front: group(air.front)
+  };
+}
+
+// src/styles/classic/render.ts
+var COLORS = ["green", "mustard", "navy", "pink", "purple", "sky", "rainbow"];
+var WIDTH2 = 840;
+var HEIGHT2 = 303;
 var SHEEP = { x: 250, y: 5, size: 360 };
 var INK = "#4A2A1C";
 var SAY = {
@@ -37006,28 +37369,30 @@ function bubble(state, font) {
 }
 var DIM = ["R", "G", "B"].map((c) => `<feFunc${c} type="linear" slope=".82"/>`).join("");
 function render(scene, assets) {
-  const { state, clothes, color, name, night } = scene;
+  const { meadow, state, clothes, color, name, night } = scene;
   const { x, y, size } = SHEEP;
   const box = `x="${x}" y="${y}" width="${size}" height="${size}"`;
   const time = night ? "night" : "day";
   const webp = (path4) => `data:image/webp;base64,${assets.image(path4)}`;
+  const air = airOf(meadow, night, state, clothes.includes("hat"), webp);
   const worn = ["socks", "hat"].filter((c) => clothes.includes(c)).map((c) => `<image ${box} href="${webp(`items/${state}/${c}_${color}.webp`)}"/>
 `).join("");
   const dim = night ? `<filter id="n" filterUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB"><feComponentTransfer>${DIM}</feComponentTransfer></filter>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="t">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH2}" height="${HEIGHT2}" viewBox="0 0 ${WIDTH2} ${HEIGHT2}" role="img" aria-labelledby="t">
 <title id="t">git-baack: ${TITLE[state]} (${time})</title>
 <style>
 .sheep{animation:look 6s step-end infinite}
 @keyframes look{0%,43%,49%,79%,85%{transform:translateX(0)}40%,46%{transform:translateX(-512px)}76%,82%{transform:translateX(-1024px)}}
 @media (prefers-reduced-motion:reduce){.sheep{animation:none}}
+${air.css}
 </style>
-<defs><clipPath id="r"><rect width="${WIDTH}" height="${HEIGHT}" rx="16"/></clipPath>${dim}</defs>
+<defs><clipPath id="r"><rect width="${WIDTH2}" height="${HEIGHT2}" rx="16"/></clipPath>${dim}${air.defs}</defs>
 <g clip-path="url(#r)">
-<image width="${WIDTH}" height="${HEIGHT}" preserveAspectRatio="none" href="${webp(`meadow/summer_a_${time}_wide.webp`)}"/>
-<g${night ? ' filter="url(#n)"' : ""}>
+<image width="${WIDTH2}" height="${HEIGHT2}" preserveAspectRatio="none" href="${webp(`meadow/${meadow === "cloud" ? "green" : meadow}_${time}.webp`)}"/>
+${air.back}<g${night ? ' filter="url(#n)"' : ""}>
 <svg ${box} viewBox="0 0 512 512"><image class="sheep" width="1536" height="512" href="${webp(`sheep/idle_${state}.webp`)}"/></svg>
 ${nameTag(name, state, assets.tagSpots[state], assets.font)}${worn}</g>
-${bubble(state, assets.font)}
+${air.front}${bubble(state, assets.font)}
 </g>
 </svg>
 `;
@@ -37038,6 +37403,7 @@ var PICTURES = ["sheep", "grass", "both"];
 var STYLES = ["classic", "pixel", "felt"];
 var CHOICES = COLORS.filter((c) => c !== "rainbow");
 var BACKGROUND_CHOICES = ["random", ...BACKGROUNDS];
+var MEADOW_CHOICES = ["random", "season", ...MEADOWS];
 function readConfig(input, workspace) {
   const username = input("username");
   if (!/^[a-z\d][\w-]*$/i.test(username)) {
@@ -37067,7 +37433,7 @@ function readConfig(input, workspace) {
     timezone,
     picture,
     style,
-    background: background ? oneOf("background", background, BACKGROUND_CHOICES) : null,
+    background: background ? backgroundOf(background, style) : null,
     favorite: favorite ? favoriteOf(favorite) : null,
     color,
     dayFile,
@@ -37082,6 +37448,10 @@ function oneOf(setting, value, choices) {
   const found = choices.find((choice) => choice === value);
   if (!found) throw new Error(`${setting}: "${value}" is not a ${setting}. Choose one of ${choices.join(", ")}.`);
   return found;
+}
+function backgroundOf(value, style) {
+  const known = [...BACKGROUND_CHOICES, ...MEADOW_CHOICES].find((choice) => choice === value);
+  return known ?? oneOf("background", value, style === "classic" ? MEADOW_CHOICES : BACKGROUND_CHOICES);
 }
 function favoriteOf(name) {
   const wanted = name.trim().split(/\s+/).join(" ").toLowerCase();
@@ -37682,8 +38052,8 @@ function loadAssets2(dir) {
 }
 
 // src/styles/pixel/render.ts
-var WIDTH2 = 120;
-var HEIGHT2 = 44;
+var WIDTH3 = 120;
+var HEIGHT3 = 44;
 var SCALE2 = 7;
 var CELL_ABOVE = 7;
 var FEET = 9;
@@ -37743,7 +38113,7 @@ function render3({ breed, background, night, state, clothes, color }, assets) {
   const sayY = Math.max(1, Math.round(head / SAY3) - SAY_HEIGHT2 - 2);
   const say = ([, x, , , left]) => {
     const tail = Math.round((x + (sulky ? 8 : left ? 3 : 13)) / SAY3);
-    const last = Math.floor(WIDTH2 / SAY3) - SAY_MARGIN - wide;
+    const last = Math.floor(WIDTH3 / SAY3) - SAY_MARGIN - wide;
     const box = Math.max(SAY_MARGIN, Math.min(last, tail - (wide >> 1)));
     return { box, tail: Math.max(box + 3, Math.min(box + wide - 5, tail)) };
   };
@@ -37779,7 +38149,7 @@ function render3({ breed, background, night, state, clothes, color }, assets) {
     return `.f${i}{transform:${flyAt(i, 0)};animation:f${i} ${n2(FLY_CUTS2 * tick / 1e3)}s step-end infinite}@keyframes f${i}{${steps.join("")}}
 `;
   }).join("") : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH2 * SCALE2}" height="${HEIGHT2 * SCALE2}" viewBox="0 0 ${WIDTH2} ${HEIGHT2}" role="img" aria-labelledby="t">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH3 * SCALE2}" height="${HEIGHT3 * SCALE2}" viewBox="0 0 ${WIDTH3} ${HEIGHT3}" role="img" aria-labelledby="t">
 <title id="t">git-baack: ${breedName(breed)}, ${TITLE2[state]} (${time})</title>
 <style>
 image{image-rendering:pixelated}
@@ -37788,9 +38158,9 @@ ${all}{animation-duration:${seconds}s;animation-delay:${-HEAD_START}s;animation-
 ${names.map((name) => keyframes(name, cuts, total, parts[name])).join("\n")}
 ${swarmCss}@media (prefers-reduced-motion:reduce){${all}${flies ? ",.f0,.f1" : ""}{animation:none}}
 </style>
-<defs><clipPath id="r"><rect width="${WIDTH2}" height="${HEIGHT2}" rx="2.3"/></clipPath>${wardrobe}</defs>
+<defs><clipPath id="r"><rect width="${WIDTH3}" height="${HEIGHT3}" rx="2.3"/></clipPath>${wardrobe}</defs>
 <g clip-path="url(#r)">
-<image width="${WIDTH2}" height="${HEIGHT2}" href="${png(`background/${background}_${time}`)}"/>
+<image width="${WIDTH3}" height="${HEIGHT3}" href="${png(`background/${background}_${time}`)}"/>
 <g class="s">${sheet(`sheep/${breed.shape}_shadow/${state}_${time}`, colors.length + (night ? 1 : 0))}</g>
 <rect class="o" width="12" height="2" fill="${GRASS_DARK[time]}" shape-rendering="crispEdges"/>
 <g class="x">${sheet(`sheep/${breed.shape}_${breed.wool}/${state}`, colors.indexOf(color))}</g>
@@ -37822,15 +38192,15 @@ function loadAssets3(dir) {
 
 // src/styles/felt/render.ts
 var COMMON = ["graze", "run", "jump"];
-var WIDTH3 = 830;
-var HEIGHT3 = 300;
+var WIDTH4 = 830;
+var HEIGHT4 = 300;
 var GROUND = 268;
 var STAND = GROUND - 48.41;
 var ENTER = -87;
 var COMMON_AT = 213;
 var OWN_AT = { lump: 623, loaf: 553, noodle: 503 };
 var LEAVE = 963;
-var REST_AT2 = WIDTH3 / 2;
+var REST_AT2 = WIDTH4 / 2;
 var STEP_MS = 90;
 var DIRTY_STEP_MS = 130;
 var WALK_CUTS = 8;
@@ -38020,7 +38390,7 @@ function render4(scene, assets) {
 ` : "";
   const box = `x="${-cellWidth / 2}" y="${-cellHeight / 2}" width="${cellWidth}" height="${cellHeight}"`;
   const dim = night ? `<filter id="n" filterUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB"><feComponentTransfer>${DIM2}</feComponentTransfer></filter>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH3}" height="${HEIGHT3}" viewBox="0 0 ${WIDTH3} ${HEIGHT3}" role="img" aria-labelledby="t">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH4}" height="${HEIGHT4}" viewBox="0 0 ${WIDTH4} ${HEIGHT4}" role="img" aria-labelledby="t">
 <title id="t">git-baack: ${breedName(breed)}, ${TITLE3[state]} (${time})</title>
 <style>
 .x{transform:translate(${REST_AT2}px,${n3(STAND)}px)}.c{transform:${cut(rest)}}.s{transform:${shadow(REST_AT2, 0)}}.b{transform:translate(-100px,-100px)}.t{transform:translate(${n3(REST_AT2 + sayX)}px,${n3(sayY)}px)}
@@ -38028,9 +38398,9 @@ function render4(scene, assets) {
 ${css.join("\n")}
 @media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q,.t{animation:none}}
 </style>
-<defs><clipPath id="o"><rect width="${WIDTH3}" height="${HEIGHT3}" rx="16"/></clipPath>${dim}${wardrobe}</defs>
+<defs><clipPath id="o"><rect width="${WIDTH4}" height="${HEIGHT4}" rx="16"/></clipPath>${dim}${wardrobe}</defs>
 <g clip-path="url(#o)">
-<image width="${WIDTH3}" height="${HEIGHT3}" href="${webp(`background/${background}_${time}.webp`)}"/>
+<image width="${WIDTH4}" height="${HEIGHT4}" href="${webp(`background/${background}_${time}.webp`)}"/>
 <g class="s"><ellipse rx="56" ry="5" fill="${night ? "#0c1a14" : "#2d4a1e"}" opacity=".28"/></g>
 <g class="x"><g class="r"${night ? ' filter="url(#n)"' : ""}><g class="q"><svg ${box}><g class="c">${strip}${worn}</g></svg></g></g></g>
 ${visitor}<image class="t" x="${n3(-tailX)}" y="${-tailY}" width="${sayWidth}" height="${sayHeight}" href="${webp(`bubble/${state}.webp`)}"/>
@@ -38059,21 +38429,28 @@ function loadAssets4(dir) {
 }
 
 // src/draw.ts
+function isOneOf(choices, value) {
+  return choices.some((choice) => choice === value);
+}
 function draw(config, { state, clothes, rainbow }, flock, today, dir) {
   const look = { state, clothes, color: rainbow ? "rainbow" : config.color };
   if (config.style === "classic") {
     const assets = loadAssets2(dir);
     checkName(config.name, assets.font);
-    const picture2 = (night) => render({ ...look, name: config.name, night }, assets);
-    const notes = ["Style: classic."];
-    if (config.background) notes.push('The classic style has only one background, so "background" was ignored.');
+    const wanted2 = config.background ?? "random";
+    const usable2 = wanted2 === "random" || wanted2 === "season" || isOneOf(MEADOWS, wanted2);
+    const meadow = meadowOn(usable2 ? wanted2 : "random", config.username, today, config.timezone);
+    const picture2 = (night) => render({ ...look, meadow, name: config.name, night }, assets);
+    const notes = [`Style: classic. Background: ${meadow}.`];
+    if (!usable2) notes.push(`The background "${wanted2}" is only for the pixel and felt styles, so a random one is here.`);
     if (config.favorite) notes.push('The classic style has only one kind of sheep, so "favorite" was ignored.');
     return { day: picture2(false), night: picture2(true), note: notes.join(" ") };
   }
   const { favorite } = config;
   const breed = shownOn(flock, favorite, config.username, today);
   const wanted = config.background ?? "random";
-  const background = wanted === "random" ? backgroundOn(config.username, today) : wanted;
+  const usable = isOneOf(BACKGROUNDS, wanted);
+  const background = usable ? wanted : backgroundOn(config.username, today);
   const scene = { ...look, breed, background };
   let picture;
   if (config.style === "pixel") {
@@ -38084,10 +38461,11 @@ function draw(config, { state, clothes, rainbow }, flock, today, dir) {
     picture = (night) => render4({ ...scene, common: commonOn(today), night }, assets);
   }
   const waiting = favorite && favorite !== "random" && breed !== favorite ? ` You have not met ${breedName(favorite)} yet, so the newest sheep is here.` : "";
+  const other = usable || wanted === "random" ? "" : ` The background "${wanted}" is only for the classic style, so a random one is here.`;
   return {
     day: picture(false),
     night: picture(true),
-    note: `Style: ${config.style}. ${breedName(breed)}, background: ${background}.${waiting}`
+    note: `Style: ${config.style}. ${breedName(breed)}, background: ${background}.${waiting}${other}`
   };
 }
 function drawGrass(config, { state, rainbow }, flock, days, today, since, dir) {
