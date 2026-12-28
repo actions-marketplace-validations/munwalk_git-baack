@@ -1,6 +1,8 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { FLOCK, SHAPES } from '../src/flock.ts';
+import { CLOTHES, STATES } from '../src/sheep.ts';
+import { COLORS } from '../src/styles/classic/render.ts';
 import { loadAssets } from '../src/styles/felt/assets.ts';
 import { BACKGROUNDS, COMMON, type Scene, commonOn, render, timeline } from '../src/styles/felt/render.ts';
 
@@ -11,12 +13,21 @@ const scene = (over: Partial<Scene> = {}): Scene => ({
   background: 'field',
   common: 'graze',
   night: false,
+  state: 'fluffy',
+  clothes: [],
+  color: 'navy',
   ...over,
 });
+// 용량은 옷을 다 입었을 때 가장 크고, 배경은 hill이 가장 크다
 const everyScene = FLOCK.flatMap((breed) =>
-  BACKGROUNDS.flatMap((background) =>
-    COMMON.flatMap((common) => [false, true].map((night) => scene({ breed, background, common, night }))),
+  STATES.flatMap((state) =>
+    COMMON.flatMap((common) =>
+      [false, true].map((night) => scene({ breed, common, night, state, background: 'hill', clothes: CLOTHES, color: 'rainbow' })),
+    ),
   ),
+);
+const everyBackground = BACKGROUNDS.flatMap((background) =>
+  COLORS.map((color) => scene({ breed: { shape: 'loaf', wool: 'milky' }, background, color, common: 'run', clothes: CLOTHES })),
 );
 
 test('공통행동은 날마다 돌아가며 나온다', () => {
@@ -27,7 +38,9 @@ test('공통행동은 날마다 돌아가며 나온다', () => {
 
 describe.each(SHAPES)('%s의 움직임', (shape) => {
   const scenes = COMMON.flatMap((common) =>
-    [false, true].map((night) => scene({ breed: { shape, wool: 'milky' }, common, night })),
+    (['fluffy', 'dirty', 'shorn'] as const).flatMap((state) =>
+      [false, true].map((night) => scene({ breed: { shape, wool: 'milky' }, common, night, state })),
+    ),
   );
 
   test('밖에서 들어와 밖으로 나가고, 중간에 순간이동하지 않는다', () => {
@@ -52,26 +65,57 @@ describe.each(SHAPES)('%s의 움직임', (shape) => {
   });
 });
 
+describe('상태와 옷', () => {
+  test.each(SHAPES)('삐진 %s는 가운데에서 움직이지 않고, 가끔 쳐다본다', (shape) => {
+    const { sheep, bug } = timeline(scene({ breed: { shape, wool: 'milky' }, state: 'sulky' }), assets.moves);
+    expect(new Set(sheep.map(([, x, y]) => `${x} ${y}`)).size).toBe(1);
+    expect(sheep.some(([, , , , pose]) => pose === 'sulk_peek')).toBe(true);
+    expect(bug).toEqual([]);
+  });
+
+  test('꼬질하면 더 천천히 걷는다', () => {
+    const length = (state: Scene['state']) => timeline(scene({ state }), assets.moves).sheep.reduce((sum, [ms]) => sum + ms, 0);
+    expect(length('dirty')).toBeGreaterThan(length('fluffy'));
+  });
+
+  test('모자를 쓰면 나비가 더 높이 앉는다', () => {
+    const highest = (clothes: Scene['clothes']) =>
+      timeline(scene({ breed: { shape: 'noodle', wool: 'milky' }, clothes }), assets.moves).bug.map(([, , y]) => y);
+    const bare = highest([]);
+    highest(['hat']).slice(2, -1).forEach((y, i) => expect(y).toBeLessThan(bare[i + 2]!));
+  });
+
+  test('받은 옷만 입는다', () => {
+    const worn = (clothes: Scene['clothes']) => {
+      const svg = render(scene({ clothes }), assets);
+      return [svg.includes('href="#h"'), svg.includes('href="#k0"')];
+    };
+    expect(worn([])).toEqual([false, false]);
+    expect(worn(['hat'])).toEqual([true, false]);
+    expect(worn(CLOTHES)).toEqual([true, true]);
+  });
+});
+
 describe('SVG', () => {
-  test('모든 양, 배경, 행동이 낮과 밤 모두 200KB 이하이고 바깥 파일과 스크립트가 없다', () => {
-    for (const s of everyScene) {
+  test('모든 양, 상태, 행동, 배경이 옷을 다 입어도 낮과 밤 모두 200KB 이하이고 바깥 파일과 스크립트가 없다', () => {
+    for (const s of [...everyScene, ...everyBackground]) {
       const svg = render(s, assets);
       const label = JSON.stringify(s);
       expect(Buffer.byteLength(svg), label).toBeLessThanOrEqual(200_000);
-      expect(/NaN(?=[px,%])|undefined|<script|href="(?!data:image\/webp;base64,)/.test(svg), label).toBe(false);
+      expect(/NaN(?=[px,%])|undefined|<script|href="(?!data:image\/webp;base64,|#[hk])/.test(svg), label).toBe(false);
     }
   }, 30_000);
 
   test('같은 입력이면 같은 SVG', () => {
-    const input = scene({ breed: { shape: 'noodle', wool: 'inky' }, night: true });
+    const input = scene({ breed: { shape: 'noodle', wool: 'inky' }, night: true, state: 'dirty', clothes: CLOTHES });
     expect(render(input, loadAssets(join(root, 'assets')))).toBe(render(input, assets));
   });
 
   test('밤에 어둡게 하는 필터는 창(안쪽 svg)이 아니라 창을 감싼 g에 건다', () => {
-    expect(render(scene({ night: true }), assets)).toMatch(/<g class="r" filter="url\(#n\)"><svg [^>]*><g class="c">/);
+    expect(render(scene({ night: true }), assets)).toMatch(/<g class="r" filter="url\(#n\)"><g class="q"><svg [^>]*><g class="c">/);
   });
 
   test('움직임을 줄이는 설정이면 멈춰 서 있다', () => {
-    expect(render(scene(), assets)).toContain('@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w{animation:none}}');
+    expect(render(scene(), assets)).toContain('@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q{animation:none}}');
   });
 });

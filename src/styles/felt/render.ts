@@ -1,5 +1,7 @@
-// 펠트 양 SVG 만들기. 걷기 → 공통행동 → 걷기 → 고유행동 → 걷기를 되풀이한다. 그림과 움직임은 scripts/felt.py가 만든다
+// 펠트 양 SVG 만들기. 걷기 → 공통행동 → 걷기 → 고유행동 → 걷기를 되풀이하고, 삐지면 한자리에 있다. 그림과 움직임은 scripts/felt.py가 만든다
 import { type Breed, type Shape, breedName } from '../../flock.ts';
+import type { Clothing, State } from '../../sheep.ts';
+import type { Color } from '../classic/render.ts';
 
 export const BACKGROUNDS = ['field', 'ranch', 'hill', 'pond'] as const;
 export type Background = (typeof BACKGROUNDS)[number];
@@ -19,15 +21,34 @@ interface Move {
   fly?: FlyFrame[];
 }
 
-type Sheet = 'base' | Common | 'own';
+type Sheet = 'base' | Common | 'own' | 'sulk';
+
+/** 컷마다 모자와 양말이 놓이는 자리. 양말은 다리 순서대로이고, 안 보이는 발은 null이다 */
+interface Wear {
+  hat: [x: number, y: number, tilt: number];
+  socks: ([x: number, y: number, tilt: number, long: number] | null)[];
+}
+
+/** 그림 크기와, 머리나 발에 닿는 자리 */
+type Spot = [size: number, x: number, y: number];
 
 export interface Moves {
   cell: [width: number, height: number];
   /** 걸을 때 한 컷에 나아가는 거리 */
   walk: number;
+  /** 삐졌을 때: 걸리는 ms, 그림, 세로로 늘어난 정도 */
+  sulk: [ms: number, pose: string, tall: number][];
+  hat: Spot;
+  sock: Spot;
+  /** 나비가 머리 대신 모자에 앉을 때 옮겨 가는 거리 */
+  on_hat: [x: number, y: number];
   shapes: Record<
     Shape,
-    { sheets: Record<Sheet, string[]>; moves: Record<Common | 'own', Move> & { own_night?: Move } }
+    {
+      sheets: Record<Sheet, string[]>;
+      wear: Record<string, Wear>;
+      moves: Record<Common | 'own', Move> & { own_night?: Move; own_shorn?: Move };
+    }
   >;
 }
 
@@ -42,6 +63,9 @@ export interface Scene {
   background: Background;
   common: Common;
   night: boolean;
+  state: State;
+  clothes: readonly Clothing[];
+  color: Color;
 }
 
 const WIDTH = 830;
@@ -58,12 +82,23 @@ const LEAVE = 963;
 const REST_AT = WIDTH / 2;
 
 const STEP_MS = 90;
+/** 꼬질꼬질하면 터벅터벅 걷는다 */
+const DIRTY_STEP_MS = 130;
 const WALK_CUTS = 8;
 /** 빈 들판부터 보이지 않게 조금 걸어온 때부터 시작한다 */
 const HEAD_START = 2.5;
 const BUG = 44;
 const TRAIL = [4, 3, 2, 1];
+const SOCKS = ['far1', 'far2', 'slipped', 'near'];
 const DIM = ['R', 'G', 'B'].map((c) => `<feFunc${c} type="linear" slope=".86"/>`).join('');
+
+const TITLE: Record<State, string> = {
+  fluffy: 'fluffy',
+  dusty: 'a little dusty',
+  dirty: 'dirty',
+  shorn: 'freshly shorn',
+  sulky: 'sulking',
+};
 
 /** 날짜마다 공통행동이 돌아가며 나온다 */
 export function commonOn(today: string): Common {
@@ -72,8 +107,14 @@ export function commonOn(today: string): Common {
 }
 
 /** 걷기와 행동을 이어 붙인다. x와 y는 그림 안의 자리다 */
-export function timeline({ breed, common, night }: Scene, { walk, shapes }: Moves): { sheep: Frame[]; bug: FlyFrame[] } {
+export function timeline(
+  { breed, common, night, state, clothes }: Scene,
+  { walk, shapes, sulk, on_hat }: Moves,
+): { sheep: Frame[]; bug: FlyFrame[] } {
+  if (state === 'sulky') return { sheep: sulk.map(([ms, pose]) => [ms, REST_AT, STAND, 0, pose, 0]), bug: [] };
   const { moves } = shapes[breed.shape];
+  const step = state === 'dirty' ? DIRTY_STEP_MS : STEP_MS;
+  const [hatX, hatY] = clothes.includes('hat') ? on_hat : [0, 0];
   const sheep: Frame[] = [];
   const bug: FlyFrame[] = [];
   let x = ENTER;
@@ -83,12 +124,12 @@ export function timeline({ breed, common, night }: Scene, { walk, shapes }: Move
     now += ms;
   };
   const walkTo = (end: number) => {
-    for (let i = 0; x < end; i++, x += walk) add([STEP_MS, 0, 0, 0, `walk${i % WALK_CUTS}`, 0]);
+    for (let i = 0; x < end; i++, x += walk) add([step, 0, 0, 0, `walk${i % WALK_CUTS}`, 0]);
   };
   const act = ({ frames, fly, advance }: Move) => {
     if (fly) {
       bug.push([now, -100, -100, 0, 0, 1]);
-      for (const [ms, dx, dy, ...rest] of fly) bug.push([ms, x + dx, STAND + dy, ...rest]);
+      for (const [ms, dx, dy, ...rest] of fly) bug.push([ms, x + dx + hatX, STAND + dy + hatY, ...rest]);
       bug.push([0, -100, -100, 0, 0, 1]);
     }
     frames.forEach(add);
@@ -98,7 +139,7 @@ export function timeline({ breed, common, night }: Scene, { walk, shapes }: Move
   walkTo(COMMON_AT);
   act(moves[common]);
   walkTo(OWN_AT[breed.shape]);
-  act((night && moves.own_night) || moves.own);
+  act((night && moves.own_night) || (state === 'shorn' && moves.own_shorn) || moves.own);
   walkTo(LEAVE);
   return { sheep, bug };
 }
@@ -118,23 +159,46 @@ function keyframes(name: string, total: number, steps: { ms: number; transform: 
   return `@keyframes ${name}{${body}}`;
 }
 
+/** 한 컷에 양말과 모자를 얹는다. left는 그 컷이 시작하는 자리 */
+function dress({ hat, socks }: Wear, left: number, clothes: readonly Clothing[]): string {
+  let out = '';
+  if (clothes.includes('socks')) {
+    socks.forEach((sock, i) => {
+      if (!sock) return;
+      const [x, y, tilt, long] = sock;
+      out += `<use href="#k${i}" transform="translate(${n(left + x)} ${n(y)})${tilt ? `rotate(${n(tilt)})` : ''}${long < 1 ? `scale(1 ${n(long, 2)})` : ''}"/>`;
+    });
+  }
+  if (clothes.includes('hat')) {
+    const [x, y, tilt] = hat;
+    out += `<use href="#h" transform="translate(${n(left + x)} ${n(y)})rotate(${n(tilt)})"/>`;
+  }
+  return out;
+}
+
 export function render(scene: Scene, assets: Assets): string {
-  const { breed, background, common, night } = scene;
-  const { cell, shapes } = assets.moves;
+  const { breed, background, common, night, state, clothes, color } = scene;
+  const { cell, shapes, sulk, hat, sock } = assets.moves;
   const [cellWidth, cellHeight] = cell;
   const time = night ? 'night' : 'day';
   const webp = (path: string) => `data:image/webp;base64,${assets.image(path)}`;
 
   // 쓰는 그림만 옆으로 이어 붙이고, 보일 컷이 창에 오도록 민다
-  const folder = `sheep/${breed.shape}_${breed.wool}${night && breed.wool === 'inky' ? '-night' : ''}`;
-  const { sheets } = shapes[breed.shape];
+  const folder = `sheep/${breed.shape}_${breed.wool}${night && breed.wool === 'inky' ? '-night' : ''}/${state}`;
+  const { sheets, wear } = shapes[breed.shape];
+  const sulky = state === 'sulky';
+  const rest = sulky ? 'sulk' : 'stand';
   const cuts = new Map<string, number>();
   let strip = '';
+  let worn = '';
   let width = 0;
-  for (const sheet of ['base', common, 'own'] as const) {
+  for (const sheet of sulky ? (['sulk'] as const) : (['base', common, 'own'] as const)) {
     const poses = sheets[sheet];
     if (poses.length === 0) continue;
-    poses.forEach((pose, i) => cuts.has(pose) || cuts.set(pose, width + i));
+    poses.forEach((pose, i) => {
+      if (!cuts.has(pose)) cuts.set(pose, width + i);
+      worn += dress(wear[pose]!, (width + i) * cellWidth, clothes);
+    });
     strip += `<image x="${width * cellWidth}" width="${poses.length * cellWidth}" height="${cellHeight}" href="${webp(`${folder}/${sheet}.webp`)}"/>`;
     width += poses.length;
   }
@@ -143,6 +207,13 @@ export function render(scene: Scene, assets: Assets): string {
     if (at === undefined) throw new Error(`felt: no picture of ${breed.shape} for ${pose}.`);
     return `translateX(${-at * cellWidth}px)`;
   };
+
+  const picture = (id: string, [size, x, y]: Spot, file: string) =>
+    `<image id="${id}" x="${-x}" y="${-y}" width="${size}" height="${size}" href="${webp(`clothes/${file}_${color}.webp`)}"/>`;
+  const wardrobe = [
+    ...(clothes.includes('hat') ? [picture('h', hat, 'hat')] : []),
+    ...(clothes.includes('socks') ? SOCKS.map((kind, i) => picture(`k${i}`, sock, `sock_${kind}`)) : []),
+  ].join('');
 
   const { sheep, bug } = timeline(scene, assets.moves);
   const total = sheep.reduce((sum, [ms]) => sum + ms, 0);
@@ -154,6 +225,11 @@ export function render(scene: Scene, assets: Assets): string {
     keyframes('c', total, sheep.map(([ms, , , , pose]) => ({ ms, transform: cut(pose) }))),
     keyframes('s', total, sheep.map(([ms, x, , , , up]) => ({ ms, transform: shadow(x, up) }))),
   ];
+  if (sulky) {
+    const foot = GROUND - STAND;
+    const breath = (tall: number) => `translate(0px,${n(foot)}px) scale(${n(2 - tall, 3)},${n(tall, 3)}) translate(0px,${n(-foot)}px)`;
+    css.push(keyframes('q', total, sulk.map(([ms, , tall]) => ({ ms, transform: breath(tall) }))));
+  }
   if (bug.length > 0) {
     const fly = ([ms, x, y, , turn, side]: FlyFrame) => ({
       ms,
@@ -182,18 +258,18 @@ export function render(scene: Scene, assets: Assets): string {
     : '';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="t">
-<title id="t">git-baack: ${breedName(breed)} (${time})</title>
+<title id="t">git-baack: ${breedName(breed)}, ${TITLE[state]} (${time})</title>
 <style>
-.x{transform:translate(${REST_AT}px,${n(STAND)}px)}.c{transform:${cut('stand')}}.s{transform:${shadow(REST_AT, 0)}}.b{transform:translate(-100px,-100px)}
-.x,.r,.c,.s,.b,.w{animation:x ${n(seconds, 2)}s ${-HEAD_START}s step-end infinite}.r{animation-name:r}.c{animation-name:c}.s{animation-name:s}.b{animation-name:b}.w{animation-name:w}
+.x{transform:translate(${REST_AT}px,${n(STAND)}px)}.c{transform:${cut(rest)}}.s{transform:${shadow(REST_AT, 0)}}.b{transform:translate(-100px,-100px)}
+.x,.r,.c,.s,.b,.w,.q{animation:x ${n(seconds, 2)}s ${-HEAD_START}s step-end infinite}.r{animation-name:r}.c{animation-name:c}.s{animation-name:s}.b{animation-name:b}.w{animation-name:w}.q{animation-name:q}
 ${css.join('\n')}
-@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w{animation:none}}
+@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q{animation:none}}
 </style>
-<defs><clipPath id="o"><rect width="${WIDTH}" height="${HEIGHT}" rx="16"/></clipPath>${dim}</defs>
+<defs><clipPath id="o"><rect width="${WIDTH}" height="${HEIGHT}" rx="16"/></clipPath>${dim}${wardrobe}</defs>
 <g clip-path="url(#o)">
 <image width="${WIDTH}" height="${HEIGHT}" href="${webp(`background/${background}_${time}.webp`)}"/>
 <g class="s"><ellipse rx="56" ry="5" fill="${night ? '#0c1a14' : '#2d4a1e'}" opacity=".28"/></g>
-<g class="x"><g class="r"${night ? ' filter="url(#n)"' : ''}><svg ${box}><g class="c">${strip}</g></svg></g></g>
+<g class="x"><g class="r"${night ? ' filter="url(#n)"' : ''}><g class="q"><svg ${box}><g class="c">${strip}${worn}</g></svg></g></g></g>
 ${visitor}</g>
 </svg>
 `;

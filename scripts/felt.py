@@ -1,9 +1,11 @@
-"""펠트 양 15마리, 배경, 움직임을 만들어 assets/felt에 넣는다.
+"""펠트 양 15마리의 다섯 상태, 옷, 배경, 움직임을 만들어 assets/felt에 넣는다. 3분쯤 걸린다.
 
-py scripts/felt.py   (Pillow, numpy, opencv-python 필요)
+py scripts/felt.py                (Pillow, numpy, opencv-python 필요)
+py scripts/felt.py dirty clothes  이름을 적으면 그것만: 상태 이름, clothes, background, moves
 """
 import json
 import math
+import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
@@ -244,17 +246,22 @@ LUMP = dict(
           (12.6, 6.4), (10.8, 7.9), (7, 8.15), (3.4, 8), (1.5, 6.9)],
     head=[(11.6, 1.7), (13.6, 1.15), (15, 2), (15.75, 3.5), (15.4, 5.2), (14.1, 6.1), (12.5, 5.7), (11.4, 4.2)],
     ear=[(10.4, 2.3), (11.9, 1.9), (12.7, 2.6), (11.8, 3.4), (10.5, 3.5)], ear_stitch=((11.9, 2.35), (12.3, 2.95)),
-    eye=(14.1, 3.3), legs=(4.9, 10.9, 2.9, 8.9), tail=0, cut=smooth)
+    eye=(14.1, 3.3), legs=(4.9, 10.9, 2.9, 8.9), tail=0, cut=smooth, hat=(13.55, 1.55, 9), tuft=(5.6, 3.5),
+    shorn=[(2, 4.6), (3.8, 3.7), (7, 3.4), (10.4, 3), (12.4, 3.3), (12.8, 5), (11.8, 6.8), (8, 7.15), (4, 7.1), (2.2, 6.1)])
 LOAF = {**LUMP, 'body': [(.6, .7), (12.1, .3), (12.4, 7.7), (.9, 8.1)], 'legs': (4.6, 11, 2.4, 8.9),
-        'head': [(11.3, 1.3), (15.7, 1.6), (15.6, 5.6), (11.6, 5.5)], 'cut': pts}
+        'head': [(11.3, 1.3), (15.7, 1.6), (15.6, 5.6), (11.6, 5.5)], 'cut': pts, 'hat': (13.55, 1.65, -3), 'tuft': (4.2, 3.4),
+        'shorn': [(1.5, 3.5), (12.2, 3), (12.3, 7), (1.8, 7.2)]}
 NOODLE = dict(
     body=[(1, 5.6), (2, 4), (3.8, 3.1), (5.4, 2.6), (7.2, 2.7), (8.8, 3), (9.7, 2.6), (10.1, 1.5), (10.8, .2), (12, -.6),
           (13.4, -.1), (13.7, 1.6), (13.4, 3.6), (13.1, 5.5), (12.2, 7.1), (10.6, 7.9), (7, 8.15), (3.4, 8), (1.6, 7.1)],
     head=[(11.5, .3), (13.2, -.1), (14.9, .5), (16.3, 1.7), (15.8, 2.9), (14, 3.4), (12.3, 3.1), (11.3, 1.8)],
     ear=[(10.2, .9), (11.6, .4), (12.5, 1), (11.7, 1.8), (10.4, 2)], ear_stitch=((11.5, .8), (11.9, 1.4)),
-    eye=(13.9, 1.4), legs=(4.9, 10.6, 2.9, 8.6), tail=1, cut=smooth)
+    eye=(13.9, 1.4), legs=(4.9, 10.6, 2.9, 8.6), tail=1, cut=smooth, hat=(13, .2, 7), tuft=(5.2, 4.5),
+    shorn=[(1.6, 5.6), (3.2, 4.7), (6, 4.4), (9, 4.3), (10.5, 3.5), (11.1, 1.6), (11.7, .4), (12.9, .4), (13, 1.8), (12.6, 4.2),
+           (12.1, 6.2), (10.6, 7.1), (7, 7.3), (3.2, 7.2), (1.8, 6.6)])
 SHAPES = dict(lump=LUMP, loaf=LOAF, noodle=NOODLE)
 NECK = {6: .45, 7: .9, 8: 1, 9: 1, 10: 1, 11: 1, 12: .7, 13: .3}  # 목을 움직일 때 따라오는 NOODLE 몸의 점
+SHORN_NECK = {4: .45, 5: .9, 6: 1, 7: 1, 8: 1, 9: .7, 10: .3}
 
 DARK, LIGHT = '#1c1a1c', '#f2efe6'
 COLORS = dict(
@@ -318,7 +325,7 @@ SHEETS = dict(
                 own=['up1', 'up2', 'up2_shut']))
 
 
-def parts(shape, legs=(0,) * 4, lifts=(0,) * 4, neck=0, stretch=0, lean=0, sink=0, pitch=0, head=0, kick=False, **_):
+def parts(shape, shorn=False, legs=(0,) * 4, lifts=(0,) * 4, neck=0, stretch=0, lean=0, sink=0, pitch=0, head=0, kick=False, **_):
     """자세를 잡은 조각들. 돌리기 전, 칸 단위"""
     s, legs_out = SHAPES[shape], []
     for i, x in enumerate(s['legs']):
@@ -329,34 +336,264 @@ def parts(shape, legs=(0,) * 4, lifts=(0,) * 4, neck=0, stretch=0, lean=0, sink=
     trunk = lambda p: rot(rot(p, 8.9, 8, lean), 6.5, 6, pitch) + np.float32([0, sink])
     bend = lambda p, k=1: rot(p, 10.6, 4.9, neck * k) - np.float32([0, stretch * k])
     face = lambda p: trunk(bend(rot(p, 12, 4, head)))
-    body = pts(s['body'])
+    body = pts(s['shorn' if shorn else 'body'])
     if neck or stretch:
-        for i, k in NECK.items():
+        for i, k in (SHORN_NECK if shorn else NECK).items():
             body[i] = bend([body[i]], k)[0]
     t = s['tail']
-    return dict(legs=legs_out, tail=trunk(smooth([(-.1, 3.6 + t), (1, 3 + t), (1.6, 4.1 + t), (1, 5.2 + t), (.1, 4.8 + t)])),
+    tail = [(1, 4.8), (1.7, 4.4), (2.4, 5), (1.8, 5.6), (1.1, 5.4)] if shorn else \
+        [(-.1, 3.6 + t), (1, 3 + t), (1.6, 4.1 + t), (1, 5.2 + t), (.1, 4.8 + t)]
+    x, y, tilt = s['hat']
+    return dict(legs=legs_out, tail=trunk(smooth(tail)), trunk=trunk, face=face, hat=face([(x, y), rot([(x + 1, y)], x, y, tilt)[0]]),
                 body=trunk(s['cut'](body)), head=s['cut'](face(s['head'])), ear=smooth(face(s['ear'])),
                 ear_stitch=face(s['ear_stitch']), eye=face([s['eye']]), perch=face([(12.4, -.55)]))
 
 
-def draw_sheep(page, shape, color, pose):
-    c, p, angle = COLORS[color], parts(shape, **pose), pose.get('angle', 0)
+STATES = ('fluffy', 'dusty', 'dirty', 'shorn', 'sulky')
+
+
+def mix(a, b, k):
+    return rgb(a) * (1 - k) + rgb(b) * k
+
+
+def bright(color):
+    return float(rgb(color).mean())
+
+
+def tone(c, state):
+    """상태에 맞춘 털, 얼굴, 다리 색"""
+    wool, face, leg = c['wool'], c['face'], c['leg']
+    if state == 'dusty':
+        return mix(wool, '#a89f8d', .38), mix(face, '#a89f8d', .18), mix(leg, '#a89f8d', .22)
+    if state == 'dirty':
+        mud, k = ('#7d6348', .5 if bright(wool) > .6 else .38) if bright(wool) > .4 else ('#6e5a45', .38)
+        return mix(wool, mud, k), mix(face, '#7d6348', .25), mix(leg, '#5b4330', .5)
+    if state == 'sulky':
+        return mix(wool, '#8f8069', .28), mix(face, '#8f8069', .12), mix(leg, '#8f8069', .2)
+    if state == 'shorn':
+        return mix(wool, '#e6b9a2', .42), rgb(face), rgb(leg)
+    return rgb(wool), rgb(face), rgb(leg)
+
+
+def half_shut(page, x, y, face, tilt, turn=0):
+    """눈 위쪽을 얼굴 천으로 덮어 심드렁하게 만든다"""
+    t = math.radians(tilt + turn)
+    dx, dy = page.xx - x, page.yy - y
+    along, down = dx * math.cos(t) + dy * math.sin(t), dy * math.cos(t) - dx * math.sin(t) + .4
+    near = np.clip(5.2 - np.hypot(dx, dy), 0, 1)
+    up = (np.clip(.5 - down, 0, 1) * near)[..., None]
+    line = (np.clip(1.1 - np.abs(down), 0, 1) * np.clip(5.6 - np.abs(along), 0, 1) * near)[..., None] * .75
+    page.im = page.im * (1 - up) + np.clip(face * (1 + page.tex[..., None]), 0, 1) * up
+    page.im = page.im * (1 - line) + face * .45 * line
+
+
+def grime(page, at, shape, wool, state):
+    """먼지: 보풀과 실밥. 꼬질: 진흙과 풀"""
+    dark, low = bright(wool) < .4, 1.2 if shape == 'noodle' else 0
+    r = np.random.default_rng(dict(lump=3, loaf=8, noodle=5)[shape])
+
+    def blob(x, y, a, b, col):
+        ring = [(x + a * math.cos(t) * r.uniform(.72, 1.2), y + b * math.sin(t) * r.uniform(.72, 1.2))
+                for t in np.linspace(0, 2 * math.pi, 8, endpoint=False)]
+        page.lay(at(smooth(ring, 6)), col, .5, .22)
+
+    if state == 'dusty':
+        lint = '#c3b8a4' if dark else '#988d7a'
+        for x, y, a, b in ((3.5, 4.5 + low * .8, 1.15, .62), (8.6, 3.4 + low * .75, 1.25, .6), (6.3, 6.5, 1.5, .6), (10.9, 5.6, .8, .55)):
+            blob(x, y, a, b, mix(lint, wool, .42))
+        for x, y, turn in ((3, 6.3, -20), (6, 4.1 + low * .6, 25), (8.2, 5.2, -10), (10.4, 3.6 + low * .5, 40), (5, 5.4, 70)):
+            q = at(rot([(x - .42, y + .1), (x, y - .1), (x + .42, y + .08)], x, y, turn))
+            page.thread(q[0], q[1], rgb(lint) * .86, 1)
+            page.thread(q[1], q[2], rgb(lint) * .86, 1)
+        return
+    wet, dry = ('#8a6f54', '#75593f') if dark else ('#5a412d', '#72543a')
+    for x, y, a, b, col in ((3.3, 6.7, 1.6, .95, wet), (8.3, 6.9, 2.1, .8, wet), (5.6, 4.6 + low * .5, .85, .6, dry),
+                            (10.9, 4.7 + low * .3, .7, .85, dry), (2.7, 4.2 + low, .5, .42, dry)):
+        blob(x, y, a, b, rgb(col))
+    for x, y, turn in ((6.6, 2.5 + low * 1.1, -28), (9, 5.3, 35), (4.3, 5.6, 60)):
+        page.lay(at(rot([(x - .75, y), (x, y - .2), (x + .75, y), (x, y + .2)], x, y, turn)), '#7f9c4d', .3, .3)
+
+
+def stubble(page, at, shape, c):
+    """삐뚤빼뚤 깎은 자국과 못 깎고 남은 털 한 뭉치"""
+    r, y0 = np.random.default_rng(6), 5.9 if shape == 'noodle' else 5.2
+    col = mix(c['thread'], c['wool'], .25) if bright(c['wool']) < .6 else rgb('#b98f78')
+    for x in np.arange(2.9, 11.6, .95):
+        y = y0 + r.uniform(-.95, .9)
+        page.thread(*at([(x, y), (x + r.uniform(.3, .6), y + r.uniform(-.25, .25))]), col, 1)
+    x, y = SHAPES[shape]['tuft']
+    tuft = [(-1, .25), (-1.05, -.6), (-.4, -1.15), (.2, -.85), (.75, -1.1), (1.15, -.3), (.9, .4), (0, .6)]
+    page.lay(at(smooth([(x + a, y + b) for a, b in tuft])), c['wool'])
+
+
+def draw_sheep(page, shape, color, state, pose):
+    c, p, angle = COLORS[color], parts(shape, state == 'shorn', **pose), pose.get('angle', 0)
+    wool, face, leg_color = tone(c, state)
     place = lambda q: (rot(q, *MIDDLE, angle) - MIDDLE) * UNIT + CENTER
+    on_body, on_face = lambda q: place(p['trunk'](q)), lambda q: place(p['face'](q))
     for i, leg in enumerate(p['legs']):
-        page.lay(place(leg), rgb(c['leg']) * (.82 if i < 2 else 1))
-    page.lay(place(p['tail']), c['wool'])
-    body = page.lay(place(p['body']), c['wool'])
-    page.r = np.random.default_rng(11)  # 바느질이 컷마다 흔들리지 않게
-    page.sew(body, rgb(c['thread']), UNIT * .62, 2, 7, 5)
-    page.lay(place(p['head']), c['face'])
-    page.lay(place(p['ear']), rgb(c['face']) * c['ear'])
+        page.lay(place(leg), leg_color * (.82 if i < 2 else 1))
+        if state == 'dirty' and i > 1:
+            a, b, d, e = leg
+            page.lay(place([e + (a - e) * .42 - [.1, 0], d + (b - d) * .3 + [.1, 0], d + [.12, .06], e + [-.12, .06]]), '#4f3927', .5, .3)
+    page.lay(place(p['tail']), wool)
+    body = page.lay(place(p['body']), wool)
+    if state == 'shorn':
+        stubble(page, on_body, shape, c)
+    else:
+        page.r = np.random.default_rng(11)  # 바느질이 컷마다 흔들리지 않게
+        page.sew(body, rgb(c['thread']) * (.8 if state == 'dirty' and bright(c['wool']) > .5 else 1), UNIT * .62, 2, 7, 5)
+        if state != 'fluffy':
+            grime(page, on_body, shape, c['wool'], state)
+    if state == 'dirty':  # 배에서 풀린 실
+        q = on_body([(6.2, 7.9), (6, 8.5), (6.35, 9), (6.1, 9.45)])
+        for a, b in zip(q, q[1:]):
+            page.thread(a, b, rgb(c['thread']), 1)
+    page.lay(place(p['head']), face)
+    page.lay(place(p['ear']), face * c['ear'])
     page.thread(*place(p['ear_stitch']), rgb('#f3e3d2'), 2)
+    if state == 'dirty':
+        x, y = SHAPES[shape]['eye']
+        for dx, dy, a in ((-1.25, 1.45, .5), (-.95, -1, .3)):
+            page.lay(on_face(ell(x + dx, y + dy, a, a * .8)), '#5a412d' if bright(c['face']) > .45 else '#8a6f54', .3, .2)
     x, y = place(p['eye'])[0]
+    turn = sum(pose.get(k, 0) for k in ('angle', 'neck', 'lean', 'head'))
     if pose.get('shut'):
-        dx, dy = rot([(4, 0)], 0, 0, sum(pose.get(k, 0) for k in ('angle', 'neck', 'lean', 'head')))[0]
+        dx, dy = rot([(4, 0)], 0, 0, turn)[0]
         page.thread((x - dx, y - dy), (x + dx, y + dy), rgb(c['eye']), 2)
     else:
         page.bead(x, y, 3.4, c['eye'])
+        if state == 'dirty':
+            half_shut(page, x, y, face, 8, turn)
+
+
+# ---- 삐진 양: 돌아다니지 않고 한자리에 있다 ----
+
+SULK = {'sulk': (0, False), 'sulk_flick1': (26, False), 'sulk_flick2': (-26, False), 'sulk_peek': (0, True)}  # 꼬리 기울기, 쳐다보는지
+BACK_HEAD = dict(lump=1.5, loaf=1.4)  # 등 돌린 머리의 높이
+TURNED = .75  # 쳐다볼 때 머리가 옮겨 가는 거리
+
+
+def draw_sulk(page, shape, color, tail, peek):
+    c = COLORS[color]
+    wool, face, leg = tone(c, 'sulky')
+    at = lambda p: (pts(p) - MIDDLE) * UNIT + CENTER
+
+    def body(p):
+        m = page.lay(at(p), wool)
+        page.r = np.random.default_rng(11)
+        page.sew(m, rgb(c['thread']), UNIT * .62, 2, 7, 5)
+
+    def tail_at(x, y, p):
+        page.lay(at(rot(smooth([(x + a, y + b) for a, b in p]), x, y, tail)), np.clip(wool * 1.07, 0, 1))
+
+    if shape == 'noodle':  # 엉덩이를 보이고 엎드려 목을 바닥에 늘어뜨린다
+        x, y = 13.2, 8.55
+        page.lay(at(smooth([(x + a, y + b) for a, b in ((-1.3, -.9), (.3, -1.35), (1.8, -.7), (2.6, .3), (2.4, 1.2), (.8, 1.6), (-1.2, 1.3))])), face)
+        for x0 in (2.1, 6.6):
+            page.lay(at(smooth([(x0, 9.25), (x0 + 1.7, 9.25), (x0 + 1.8, 10.35), (x0 - .1, 10.35)])), leg)
+        body(smooth([(1.7, 9.7), (1, 8), (1.5, 6.1), (2.8, 4.9), (4.2, 4.9), (5.3, 4.3), (6.9, 4.7), (8, 5.8), (9, 7), (10.4, 7.4), (12, 7.1),
+                     (13.3, 7.2), (13.6, 8.1), (13, 9.2), (11.6, 9.9), (9.4, 10), (6, 10.1), (3.4, 10.1)]))
+        page.lay(at(smooth([(12, 7.6), (12.9, 7.4), (13.4, 8.3), (13.3, 9.6), (12.6, 9.9), (12, 8.9)])), face * c['ear'])
+        tail_at(4.1, 6.5, [(-.5, .1), (.4, -.1), (.9, .9), (.6, 2), (-.2, 2.1), (-.8, 1.2)])
+        ex, ey = at([(x + 1.15, y)])[0]
+        if peek:
+            page.bead(ex, ey, 3.4, c['eye'])
+            half_shut(page, ex, ey, face, 6)
+        else:
+            m = np.zeros((page.h, page.w), np.float32)
+            arc = [((ex - 4.5 + 9 * t) * 16, (ey - 1 + 3.2 * math.sin(math.pi * t)) * 16) for t in np.linspace(0, 1, 9)]
+            cv2.polylines(m, [np.int32(arc)], False, 1., 2, cv2.LINE_AA, 4)
+            page.im = page.im * (1 - m[..., None] * .9) + rgb(c['eye']) * m[..., None] * .9
+        return
+
+    # 등을 돌리고 앉아 있다
+    x, y, box = 6.5, BACK_HEAD[shape], shape == 'loaf'
+    for x0 in (3.9, 9.1):
+        page.lay(at([(x0 - .7, 8.8), (x0 + .7, 8.8), (x0 + .75, 10.3), (x0 - .75, 10.35)]), leg)
+    dx = TURNED if peek else 0
+    for side in (-1,) if peek else (-1, 1):
+        ex = x + side * 1.75 + dx
+        ear = [(-.3, -.5), (1.1, -.35), (1.5, .35), (.8, .75), (-.2, .35)]
+        page.lay(at(smooth([(ex + side * a, y + b) for a, b in ear])), face * c['ear'])
+    head = pts([(-2.1, -1.5), (2, -1.7), (2.1, 1.9), (-2, 1.9)]) if box else \
+        smooth([(-2, 1.2), (-1.9, -.6), (-.9, -1.7), (.9, -1.7), (1.9, -.6), (2, 1.2), (0, 2)])
+    page.lay(at(head + np.float32([x + dx, y])), face)
+    if peek:
+        nose = pts([(.6, -.7), (2.7, -.6), (2.65, 1.2), (.6, 1.3)]) if box else smooth([(.2, -.75), (2, -.35), (2.6, .35), (2.3, 1.15), (.3, 1.35)])
+        page.lay(at(nose + np.float32([x + dx, y])), face)
+        ex, ey = at([(x + dx + 1.15, y)])[0]
+        page.bead(ex, ey, 3.4, c['eye'])
+        half_shut(page, ex, ey, face, 20)
+    body(pts([(2.3, 2.7), (10.8, 2.5), (11, 9.8), (2.1, 9.9)]) if box else
+         smooth([(1.9, 7.2), (1.7, 5.1), (2.9, 3.4), (4.3, 3), (5.6, 2.1), (7.6, 2.2), (8.8, 3), (10.3, 3.5), (11.3, 5.2), (11.1, 7.3), (10.2, 9.3),
+                 (8, 9.95), (5, 9.95), (2.9, 9.3)]))
+    tail_at(x, 6.3, [(-.5, -.1), (.45, -.15), (.85, 1.1), (.6, 2.3), (-.1, 2.6), (-.75, 2.1), (-.85, 1)])
+
+
+# ---- 옷: 따로 그려서 render.ts가 컷마다 머리와 발에 얹는다 ----
+
+CLOTHES = dict(green='#5f8f5a', mustard='#d9a93f', navy='#41588a', pink='#d98a9c', purple='#8670a8', sky='#7fb2d0', rainbow=None)
+RAINBOW = ('#cf6158', '#dd9148', '#e2c257', '#6f9f62', '#5f8dba', '#8b70a9')
+CREAM = '#f1ead9'
+HAT_SIZE, HAT_AT = 52, (26, 36)  # 그림 크기와, 머리에 닿는 자리
+SOCK_SIZE, SOCK_AT, SOCK_LONG = 28, (14, 21), 1.4  # 발바닥 자리와 양말 길이(칸)
+SOCKS = ('far1', 'far2', 'slipped', 'near')  # 다리 순서대로. 한 짝은 흘러내렸다
+
+
+def draw_hat(page, color):
+    at = lambda p: pts(p) * UNIT + CENTER
+    dome = smooth([(-1.62, -.45), (-1.45, -1.55), (-.75, -2.25), (.1, -2.45), (.95, -2.1), (1.5, -1.4), (1.62, -.45)], 8)
+    if color == 'rainbow':
+        page.lay(at(dome), RAINBOW[0])
+        for y, col in zip((-1.95, -1.4, -.95), RAINBOW[1:]):
+            page.lay(at([(x, max(b, y)) for x, b in dome]), col, .4, .25)
+        band = RAINBOW[4]
+    else:
+        page.lay(at(dome), CLOTHES[color])
+        band = np.clip(rgb(CLOTHES[color]) * 1.22, 0, 1)
+    page.lay(at([(-1.85, -.75), (1.8, -.8), (1.85, .12), (-1.8, .2)]), band, .6, .4)
+    for x in (-1.35, -.65, .05, .75, 1.4):
+        page.thread(*at([(x, -.55), (x + .05, -.05)]), rgb(CREAM), 2)
+
+
+def draw_sock(page, color, i):
+    at = lambda p: pts(p) * UNIT + CENTER
+    slipped, far = i == 2, i < 2
+    top = -.9 if slipped else -SOCK_LONG
+    q = pts([(-.66, top), (.66, top), (.72, .1), (-.72, .12)])
+    if color == 'rainbow':
+        for k in range(3):
+            page.lay(at([q[0] + (q[3] - q[0]) * k / 3, q[1] + (q[2] - q[1]) * k / 3, q[2], q[3]]), RAINBOW[(k * 2 + i) % 6], .4, .3)
+        cuff = RAINBOW[(i + 4) % 6]
+    else:
+        page.lay(at(q), rgb(CLOTHES[color]) * (.86 if far else 1), .4, .4)
+        cuff = np.clip(rgb(CLOTHES[color]) * (1.05 if far else 1.22), 0, 1)
+    h = .55 if slipped else .34
+    page.lay(at([(-.8, top), (.8, top), (.8, top + h), (-.8, top + h)]), cuff, .4, .35)
+
+
+def wear(shape, name):
+    """그 컷에서 모자 자리 [x, y, 기울기]와 양말 네 짝의 자리 [x, y, 기울기, 길이]. 그림 안의 픽셀"""
+    n = lambda *v: [round(float(x), 2) for x in v]
+    px = lambda p: (pts(p) - MIDDLE) * UNIT + CENTER
+    if name in SULK:
+        feet = (3, 7.5) if shape == 'noodle' else (3.9, 9.1)
+        x, y, tilt = (13.3, 7.2, 16) if shape == 'noodle' else (6.5 + (TURNED if SULK[name][1] else 0), BACK_HEAD[shape] - .75, -5)
+        return dict(hat=n(*px([(x, y)])[0], tilt), socks=[None, None, *(n(*px([(f, 10.3)])[0], 0, .6) for f in feet)])
+    pose = POSES[name]
+    p, angle = parts(shape, **pose), pose.get('angle', 0)
+    place = lambda q: px(rot(q, *MIDDLE, angle))
+    a, b = place(p['hat'])
+    socks = []
+    for leg in p['legs']:
+        top, foot = (leg[0] + leg[1]) / 2, (leg[2] + leg[3]) / 2
+        near = p['body'][np.abs(p['body'][:, 0] - foot[0]) < 1.5]
+        belly = near[:, 1].max() if len(near) else p['body'][:, 1].max()  # 몸이 내려오면 양말도 그만큼만 보인다
+        long = min(1, max(.3, (foot[1] - belly + .1) / SOCK_LONG))
+        lean = math.degrees(math.atan2(top[0] - foot[0], foot[1] - top[1]))
+        socks.append(n(*place([foot])[0], lean + angle, long))
+    return dict(hat=n(*a, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0]))), socks=socks)
 
 
 def cutout(page, draw):
@@ -462,9 +699,9 @@ def stare(shape):
     return Move(shape).many(('stand', 20), ('blink', 2), ('stand', 18), ('blink', 2), ('stand', 3), ('blink', 2), ('stand', 26))
 
 
-def rolling(shape):
+def rolling(shape, shorn):
     """땅에 닿은 점을 축으로 굴릴 때 각도마다 몸 중심이 오는 자리. 미끄러지지 않는다"""
-    p = parts(shape)
+    p = parts(shape, shorn)
     q, at = np.concatenate([*p['legs'], p['tail'], p['body'], p['head']]) - MIDDLE, {}
     for sign in (1, -1):
         c = np.array([0., -q[:, 1].max()])
@@ -477,13 +714,16 @@ def rolling(shape):
     return at
 
 
-def tumble(shape):
+def tumble(shape, shorn=False):
     """휘청하다 엉덩방아를 찧고 발라당 누웠다가, 반동으로 일어난다"""
-    m, at = Move(shape), rolling(shape)
+    m, at = Move(shape), rolling(shape, shorn)
+    flat = .93 if shorn else 1  # 털을 깎으면 몸이 머리보다 얇아서, 덜 돌아야 머리와 엉덩이가 땅에 닿는다
     near = {0: 'stand', -45: 'tip45', -90: 'tip90', -135: 'tip135', -180: 'back'}
 
     def go(a, n=1, pose=None):
-        key, low, part = min(near, key=lambda q: abs(q - a)), math.floor(a), a % 1
+        key = min(near, key=lambda q: abs(q - a))
+        a *= flat
+        low, part = math.floor(a), a % 1
         dx, y = (at[low][i] * (1 - part) + at[low + 1][i] * part for i in (0, 1))
         m.add(pose or near[key], turn=a - key, ms=45 * n, dx=dx, y=y + STAND)
 
@@ -564,19 +804,47 @@ def host(shape, night):
     return m.many(('up2', 14), ('up2_shut', 2), ('up2', 5), ('up1', 2), ('stand', 6))
 
 
+def sulk():
+    """가만히 있다가 꼬리를 치고, 슬쩍 보고, 한숨을 쉰다. [걸리는 ms, 그림, 세로로 늘어난 정도]"""
+    out = []
+    add = lambda ms, pose='sulk', tall=1.: out.append([ms, pose, round(tall, 3)])
+
+    def flick(n):
+        for _ in range(n):
+            add(110, 'sulk_flick1'), add(110, 'sulk_flick2')
+        add(90, 'sulk_flick1')
+
+    def breathe(a, b, n, ms):
+        for i in range(n):
+            q = (i + 1) / n
+            add(ms, tall=a + (b - a) * q * q * (3 - 2 * q))
+
+    add(2600), flick(2), add(2200), add(1400, 'sulk_peek'), add(3000)
+    breathe(1, 1.025, 8, 110), add(400, tall=1.025), breathe(1.025, .95, 10, 100), add(1300, tall=.95), breathe(.95, 1, 10, 120)  # 한숨
+    add(1800), flick(1), add(1600), add(900, 'sulk_peek'), add(350), add(700, 'sulk_peek'), add(1500)
+    return out
+
+
 def moves():
-    out = dict(cell=[CELL_W, CELL_H], walk=round(WALK, 3), shapes={})
+    out = dict(cell=[CELL_W, CELL_H], walk=round(WALK, 3), sulk=sulk(), hat=[HAT_SIZE, *HAT_AT], sock=[SOCK_SIZE, *SOCK_AT], shapes={})
     for shape in SHAPES:
         m = dict(graze=graze(shape), run=run(shape), jump=jump(shape))
         if shape == 'noodle':
             m |= dict(own=host(shape, False), own_night=host(shape, True))
         else:
             m['own'] = tumble(shape) if shape == 'loaf' else stare(shape)
+            if shape == 'loaf':
+                m['own_shorn'] = tumble(shape, True)
         for sheet, move in m.items():
-            missing = {f[4] for f in move.frames} - {*SHEETS[shape]['base'], *SHEETS[shape][sheet.removesuffix('_night')]}
+            missing = {f[4] for f in move.frames} - {*SHEETS[shape]['base'], *SHEETS[shape][sheet.split('_')[0]]}
             assert not missing, (shape, sheet, missing)
+        if shape == 'noodle':  # 모자를 쓰면 나비가 모자 꼭대기에 앉는다
+            p = parts(shape, **POSES['up2'])
+            a, b = p['hat']
+            top = a + rot([(.1, -2.4)], 0, 0, math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])))[0]
+            out['on_hat'] = [round(float(v), 1) for v in (top - p['perch'][0]) * UNIT]
         out['shapes'][shape] = dict(
-            sheets=SHEETS[shape],
+            sheets={**SHEETS[shape], 'sulk': [*SULK]}, wear={k: wear(shape, k) for k in dict.fromkeys(sum(SHEETS[shape].values(), [*SULK]))},
             moves={k: dict(advance=round(v.x, 1), frames=v.frames, **({'fly': v.fly} if v.fly else {})) for k, v in m.items()})
     return out
 
@@ -598,24 +866,35 @@ def make(job):
         save(background(name, night), f'background/{name}_{"night" if night else "day"}.webp', 78)
     elif kind == 'visitor':
         save(visitor(rest[0]), f'{"firefly" if rest[0] else "butterfly"}.webp', 90)
+    elif kind == 'clothes':
+        color = rest[0]
+        for name, size, (x, y), draw in (('hat', HAT_SIZE, HAT_AT, draw_hat), *((f'sock_{s}', SOCK_SIZE, SOCK_AT, lambda p, c, i=i: draw_sock(p, c, i)) for i, s in enumerate(SOCKS))):
+            page = Page(CELL_W, CELL_H)  # 작은 종이에 그리면 천 결 때문에 한쪽으로 밀린다
+            left, top = int(CENTER[0]) - x, int(CENTER[1]) - y
+            save(cutout(page, lambda: draw(page, color)).crop((left, top, left + size, top + size)), f'clothes/{name}_{color}.webp', 80)
     else:
-        shape, color = rest
-        page = Page(CELL_W, CELL_H)
-        done = {}
-        for sheet, names in SHEETS[shape].items():
+        state, shape, color = rest
+        page, done = Page(CELL_W, CELL_H), {}
+        for sheet, names in ({'sulk': [*SULK]} if state == 'sulky' else SHEETS[shape]).items():
             if not names:
                 continue
             strip = Image.new('RGBA', (CELL_W * len(names), CELL_H))
             for j, name in enumerate(names):
                 if name not in done:
-                    done[name] = cutout(page, lambda: draw_sheep(page, shape, color, POSES[name]))
+                    done[name] = cutout(page, lambda: draw_sulk(page, shape, color, *SULK[name]) if state == 'sulky'
+                                        else draw_sheep(page, shape, color, state, POSES[name]))
                 strip.paste(done[name], (j * CELL_W, 0))
-            save(strip, f'sheep/{shape}_{color}/{sheet}.webp', 74)
+            save(strip, f'sheep/{shape}_{color}/{state}/{sheet}.webp', 74)
 
 
 if __name__ == '__main__':
-    jobs = [('sheep', s, c) for s in SHAPES for c in COLORS]
-    jobs += [('background', n, night) for n in SUN for night in (False, True)] + [('visitor', False), ('visitor', True)]
+    only = sys.argv[1:] or [*STATES, 'clothes', 'background', 'moves']
+    jobs = [('sheep', state, s, c) for state in STATES if state in only for s in SHAPES for c in COLORS]
+    if 'clothes' in only:
+        jobs += [('clothes', c) for c in CLOTHES]
+    if 'background' in only:
+        jobs += [('background', n, night) for n in SUN for night in (False, True)] + [('visitor', False), ('visitor', True)]
     with ProcessPoolExecutor(6) as pool:
         list(pool.map(make, jobs))
-    (OUT / 'moves.json').write_text(json.dumps(moves(), separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')
+    if 'moves' in only:
+        (OUT / 'moves.json').write_text(json.dumps(moves(), separators=(',', ':')) + '\n', encoding='utf-8', newline='\n')

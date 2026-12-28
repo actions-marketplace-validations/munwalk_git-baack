@@ -2,6 +2,8 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ODDS, SHAPES, WOOLS, breedName } from '../src/flock.ts';
+import { CLOTHES, STATES } from '../src/sheep.ts';
+import { COLORS } from '../src/styles/classic/render.ts';
 import { loadAssets } from '../src/styles/felt/assets.ts';
 import { BACKGROUNDS, COMMON, type Scene, render } from '../src/styles/felt/render.ts';
 
@@ -14,7 +16,8 @@ const BACKGROUND = { field: '들판', ranch: '목장', hill: '언덕', pond: '�
 const DOES = { graze: '풀 뜯기', run: '뛰어다니기', jump: '점프하기' };
 
 let count = 0;
-function card(label: string, scene: Scene): string {
+function card(label: string, over: Partial<Scene> & Pick<Scene, 'breed'>): string {
+  const scene: Scene = { background: 'field', common: 'graze', night: false, state: 'fluffy', clothes: [], color: 'navy', ...over };
   const file = `felt/${String(++count).padStart(2, '0')}.svg`;
   writeFileSync(join(out, file), render(scene, assets));
   return `<figure><img src="${file}" alt=""><figcaption>${label}</figcaption></figure>`;
@@ -30,6 +33,20 @@ const flock = [false, true].map((night) => {
     }),
   );
   return `<h2>15마리, ${night ? '밤' : '낮'}</h2><div>${cards.join('\n')}</div>`;
+});
+
+const STATE = { fluffy: '뽀송', dusty: '먼지', dirty: '꼬질', shorn: '털 깎음', sulky: '삐짐' };
+const states = STATES.map((state, i) => {
+  const cards = SHAPES.flatMap((shape, j) =>
+    [false, true].map((night) => {
+      const breed = { shape, wool: WOOLS[(i + j * 2) % 5]! };
+      const color = COLORS[(i * 3 + j) % 7]!;
+      return card(`${breedName(breed)}, ${DOES[COMMON[(i + j) % 3]!]}, 옷 ${color}`, {
+        breed, state, night, color, clothes: CLOTHES, background: BACKGROUNDS[(i + j) % 4]!, common: COMMON[(i + j) % 3]!,
+      });
+    }),
+  );
+  return `<h2>${STATE[state]}</h2><div>${cards.join('\n')}</div>`;
 });
 
 const page = join(out, 'felt.html');
@@ -49,6 +66,7 @@ figcaption{margin-top:6px}
 </style>
 <h1>펠트 양 미리보기</h1>
 ${flock.join('\n')}
+${states.join('\n')}
 </html>
 `,
 );
