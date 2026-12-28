@@ -18,7 +18,9 @@ def rgb(code):
 
 
 # ---- 양: 세 모양 x 다섯 색. 모두 오른쪽을 본다. 확률은 src/flock.ts에 있다 ----
-# W 털, w 털 그늘, F 얼굴, f 귀, E 눈
+# 글자로 그린 다음 색을 입힌다
+# W 털, w 털 그늘, F 얼굴, f 귀, E 눈, n 앞쪽 다리, k 뒤쪽 다리, g 물고 있는 풀
+# c 먼지 뭉치, z 먼지 뭉치 그늘, m 진흙, l 나뭇잎, S 맨살, s 맨살 그늘
 
 CELL_W, CELL_H = 17, 18
 FOOT = 16  # 칸 안에서 발이 닿는 줄
@@ -105,26 +107,27 @@ GRASS = '#4d773f'
 STEP = [(1, False), (0, False), (-1, False), (0, True)]
 
 
+BALL = {'lump': 5.4, 'loaf': 4.6, 'noodle': 5.0}  # 공처럼 만 몸의 반지름
+
+
 class Sheep:
-    def __init__(self, shape, wool):
+    def __init__(self, shape):
         self.shape, self.body = shape, BODY[shape]
-        *ink, self.near, self.far = WOOL[wool]
-        self.ink = dict(zip('WwFfE', ink))
         self.noodle = shape == 'noodle'
         self.top = FOOT - len(self.body) - 1  # 서 있을 때 몸이 시작하는 줄
         self.legs = (5, 10 if self.noodle else 11, 3, 8 if self.noodle else 9)  # 뒤쪽 둘, 앞쪽 둘
 
     def cell(self):
-        return Image.new('RGBA', (CELL_W, CELL_H))
+        return [['.'] * CELL_W for _ in range(CELL_H)]
 
-    def dot(self, im, x, y, color):
-        im.putpixel((x, y), (*rgb(color), 255))
+    def dot(self, im, x, y, part):
+        im[y][x] = part
 
     def paint(self, im, body, top, blink=False):
         for y, row in enumerate(body):
             for x, c in enumerate(row):
                 if c != '.':
-                    self.dot(im, x, top + y, self.ink['f' if blink and c == 'E' else c])
+                    self.dot(im, x, top + y, 'f' if blink and c == 'E' else c)
 
     def stand(self, blink=False, step=None, legs=None):
         im = self.cell()
@@ -135,20 +138,20 @@ class Sheep:
             a, b = STEP[step], STEP[(step + 2) % 4]
             far_a, far_b, near_a, near_b = self.legs
             far_a, far_b = far_a - 1, far_b - 1
-        for x, (dx, up), color in (
-            (far_a, b, self.far), (far_b, a, self.far), (near_a, a, self.near), (near_b, b, self.near),
+        for x, (dx, up), part in (
+            (far_a, b, 'k'), (far_b, a, 'k'), (near_a, a, 'n'), (near_b, b, 'n'),
         ):
             for y in (FOOT - 1,) if up else (FOOT - 1, FOOT):
-                self.dot(im, x + dx, y, color)
+                self.dot(im, x + dx, y, part)
         self.paint(im, self.body, self.top, blink)
         return im
 
     def bend(self, down, blink=False):
         """고개를 down칸 내린다"""
         im = self.cell()
-        for x, color in zip(self.legs, (self.far, self.far, self.near, self.near)):
+        for x, part in zip(self.legs, 'kknn'):
             for y in (FOOT - 1, FOOT):
-                self.dot(im, x, y, color)
+                self.dot(im, x, y, part)
         if self.noodle:
             self.paint(im, NOODLE_LOOK if down == 2 else NOODLE_EAT, self.top, blink)
             return im
@@ -163,14 +166,14 @@ class Sheep:
         im = self.stand()
         y = self.top + {'lump': 6, 'loaf': 5, 'noodle': 4}[self.shape]
         for x in (15, 16) if long else (15,):
-            self.dot(im, x, y, GRASS)
+            self.dot(im, x, y, 'g')
         return im
 
     def lie(self, blink=False):
         im = self.cell()
         self.paint(im, self.body, self.top + 2, blink)
         for x in (4, 5, 8, 9, 10) if self.noodle else (4, 5, 10, 11, 12):
-            self.dot(im, x, FOOT + 1, self.near)
+            self.dot(im, x, FOOT + 1, 'n')
         return im
 
     def back(self, kick=False, blink=False):
@@ -178,16 +181,16 @@ class Sheep:
         im = self.cell()
         body = NOODLE_BACK if self.noodle else self.body[::-1]
         top = FOOT + 1 - len(body)
-        for x, color in zip(self.legs, (self.far, self.far, self.near, self.near)):
-            self.dot(im, x + (kick and color == self.near), top - 2, color)
-            self.dot(im, x, top - 1, color)
+        for x, part in zip(self.legs, 'kknn'):
+            self.dot(im, x + (kick and part == 'n'), top - 2, part)
+            self.dot(im, x, top - 1, part)
         self.paint(im, body, top, blink)
         return im
 
     def ball(self, turn):
         """왼쪽으로 구르는 동그랗게 만 몸. turn마다 45도"""
-        c, s = (round(f(math.radians(45 * turn)), 4) for f in (math.cos, math.sin))
-        r = {'lump': 5.4, 'loaf': 4.6, 'noodle': 5.0}[self.shape]
+        c, s = around(turn)
+        r = BALL[self.shape]
         square = self.shape == 'loaf'
         dots = {}
         for y in range(-8, 9):
@@ -196,7 +199,7 @@ class Sheep:
                 if max(abs(u), abs(v)) <= r if square else u * u + v * v <= r * r + 1:
                     dots[x, y] = 'W'
                 if r < v <= r + 1.3 and (abs(u - 2.2) < .75 or abs(u + 1.8) < .75):
-                    dots[x, y] = 'leg'
+                    dots[x, y] = 'n'
                 fu, fv = u + r - (.6 if square else .8), v - 1
                 if abs(fu) <= 1.9 and abs(fv) <= 1.9 if square else fu * fu + fv * fv <= 4.6:
                     dots[x, y] = 'F'
@@ -208,7 +211,7 @@ class Sheep:
             if part == 'W' and y > 1 and (x, y + 1) not in dots:
                 part = 'w'
             if y + FOOT - low < CELL_H:
-                self.dot(im, x + 8, y + FOOT - low, self.near if part == 'leg' else self.ink[part])
+                self.dot(im, x + 8, y + FOOT - low, part)
         return im
 
     def poses(self):
@@ -225,6 +228,342 @@ class Sheep:
         }
 
 
+# ---- 상태: 뽀송, 먼지, 꼬질, 털 깎음, 삐짐. 때는 src/sheep.ts가 정한다 ----
+
+STATES = ('fluffy', 'dusty', 'dirty', 'shorn', 'sulky')
+
+
+def around(turn):
+    """45도씩 돈 몸의 cos, sin"""
+    return (round(f(math.radians(45 * turn)), 4) for f in (math.cos, math.sin))
+
+
+def spot(x, y, pose, shape):
+    """칸 안의 자리를 서 있을 때의 (x, 등에서부터의 줄)로 바꾼다. 얼룩이 어떤 자세에서도 털에 붙어 있다"""
+    noodle = shape == 'noodle'
+    if pose.startswith('ball'):
+        c, s = around(int(pose[4]))
+        x, y = x - 8, y - (FOOT - 5)
+        return round(x * c - y * s) + 6, round(x * s + y * c) + 4
+    if pose.startswith('back'):
+        return x, 7 - (y - (FOOT + 1 - (6 if noodle else 8)))
+    return x, y - (FOOT - len(BODY[shape]) - 1) - 2 * noodle - 2 * pose.startswith('lie')
+
+
+def cells(im, parts):
+    return [(x, y) for y in range(CELL_H) for x in range(CELL_W) if im[y][x] in parts]
+
+
+CLUMPS = {
+    **dict.fromkeys(((2, 3), (3, 3), (2, 4), (7, 5), (8, 4), (7, 1), (8, 1), (9, 1), (7, 2)), 'c'),
+    **dict.fromkeys(((3, 4), (8, 5), (8, 2)), 'z'),
+}
+
+
+def dusty(im, pose, shape):
+    """먼지 뭉치가 붙었고, 하나는 뒤에 끌려다닌다"""
+    out = [row[:] for row in im]
+    wool = cells(im, 'Ww')
+    for x, y in wool:
+        out[y][x] = CLUMPS.get(spot(x, y, pose, shape), im[y][x])
+    if not pose.startswith(('ball', 'back')):
+        top = min(y for x, y in wool if x == 7) - 1
+        out[top][7] = out[top][8] = 'c'
+        for x, y, part in ((0, FOOT - 1, 'c'), (1, FOOT - 1, 'c'), (0, FOOT, 'z'), (1, FOOT, 'c')):
+            if out[y][x] == '.':
+                out[y][x] = part
+    return out
+
+
+MUD = {
+    *((x, y) for x in range(CELL_W) for y in (6, 7)), *((x, 5) for x in (1, 2, 3, 5, 6, 7, 10, 11)),
+    (1, 4), (2, 4), (6, 4), (7, 4), (10, 4), (4, 1), (5, 1), (4, 2), (8, 2), (9, 2),
+}
+
+
+def dirty(im, pose, shape, eye):
+    """아래쪽부터 진흙투성이이고 머리에 나뭇잎이 얹혔다"""
+    out = [row[:] for row in im]
+    for x, y in cells(im, 'Ww'):
+        if spot(x, y, pose, shape) in MUD:
+            out[y][x] = 'm'
+    if not pose.startswith(('ball', 'back')):
+        x, y = eye
+        out[y - 3][x - 2] = out[y - 3][x - 1] = out[y - 4][x - 1] = 'l'
+    return out
+
+
+def shorn(im, pose):
+    """털을 한 겹 깎아 다리가 길어 보인다. 엉덩이에 덜 깎인 털이 남는다"""
+    out = [row[:] for row in im]
+    wool = set(cells(im, 'Ww'))
+    ball, back, lying = (pose.startswith(name) for name in ('ball', 'back', 'lie'))
+    for x, y in wool:
+        out[y][x] = 'S'
+    if ball:
+        for x, y in wool:
+            beside = ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
+            if not all(0 <= a < CELL_W and 0 <= b < CELL_H and im[b][a] != '.' for a, b in beside):
+                out[y][x] = '.'
+        for x, y in cells(out, 'nk'):  # 몸에서 떨어진 발은 지운다
+            near = (out[b][a] for a in range(max(0, x - 1), min(CELL_W, x + 2)) for b in range(y - 1, min(CELL_H, y + 2)))
+            if not any(part in 'SF' for part in near):
+                out[y][x] = '.'
+        return [['.'] * CELL_W, *out[:-1]] if set(out[FOOT]) == {'.'} else out
+    for x in {x for x, _ in wool}:
+        ys = [y for a, y in wool if a == x]
+        top, low = min(ys), max(ys)
+        above = im[top - 1][x] if top else '.'
+        if back:
+            out[top][x] = above if above in 'nk' else '.'
+        elif above == '.':
+            out[top][x] = '.'
+        if not lying and not back and low - top > 2:
+            below = im[low + 1][x] if low + 1 < CELL_H else '.'
+            if below in '.nk':
+                out[low][x] = below
+                low -= 1
+        if out[low][x] == 'S' and low - top > 2:
+            out[low][x] = 's'
+    if not back:
+        skin = cells(out, 'Ss')
+        for x in (3, 4):
+            ys = [y for a, y in skin if a == x]
+            if ys and min(ys) > 0:
+                out[min(ys) - 1][x] = 'W'
+    return out
+
+
+# 삐지면 등을 돌리고 앉는다. 엉덩이를 작게 그려서 돌아본 얼굴이 잘 보인다. (머리, 돌아본 머리, 몸)
+SULKY = {
+    'lump': (rows('''
+......WWWWW
+....ffWWWWWff
+......WWWWW'''), rows('''
+......WWWWWW
+......WffFFFF
+......WffFEFF
+.......WFFFF'''), rows('''
+.....WWWWWWW
+....WWWWWWWWW
+....WWWWWWWWW
+....WWWWWWWWW
+....WWWWWWWWW
+....wWWWWWWWw
+.....wwwwwww
+.....nn...nn''')),
+    'loaf': (rows('''
+.....WWWWWWW
+...ffWWWWWWWff
+.....WWWWWWW'''), rows('''
+.....WWWWWWW
+.....WWffFFFF
+.....WWffFEFF
+.....WWWFFFFF'''), rows('''
+...WWWWWWWWWWW
+...WWWWWWWWWWW
+...WWWWWWWWWWW
+...WWWWWWWWWWW
+...WWWWWWWWWWW
+...WWWWWWWWWWW
+...wwwwwwwwwww
+....nn.....nn''')),
+    'noodle': (rows('''
+......WWWWW
+....ffWWWWWff
+......WWWWW'''), rows('''
+......WWWWW
+......WffFFFF
+......WffFEFF
+.......WWFFF'''), rows('''
+.......WWW
+.......WWW
+.......WWW
+......WWWWW
+.....WWWWWWW
+....WWWWWWWWW
+....WWWWWWWWW
+....WWWWWWWWW
+....wWWWWWWWw
+.....nn...nn''')),
+}
+
+
+def muddy_back(x, y, shape):
+    if shape == 'noodle':
+        return y >= 15 or y == 14 and x % 5 != 2 or y == 13 and x % 7 in (1, 4, 5)
+    return y >= 14 or y == 13 and x not in (5, 10) or y == 12 and x in (4, 6, 9, 12) or y == 10 and x in (5, 6)
+
+
+def sulky(shape):
+    """등 돌리고 앉기, 꼬리 씰룩, 힐끔 돌아보기"""
+    head, look, body = SULKY[shape]
+    out = {}
+    for pose in ('rear', 'rear_tail', 'rear_look'):
+        im = [['.'] * CELL_W for _ in range(CELL_H)]
+        top = FOOT + 1 - len(body)
+        for start, part in ((top, body), (top - len(head), look if pose == 'rear_look' else head)):
+            for y, row in enumerate(part, start):
+                for x, c in enumerate(row):
+                    if c != '.':
+                        im[y][x] = c
+        for x, y in cells(im, 'Ww'):
+            if muddy_back(x, y, shape):
+                im[y][x] = 'm'
+        x, y = 9 if pose == 'rear_tail' else 8, 13 if shape == 'noodle' else 12
+        im[y][x] = im[y + 1][x] = 'W'
+        im[y + 1][x - 1] = im[y + 1][x + 1] = 'w'
+        if shape != 'noodle':
+            im[y + 2][x] = 'w'
+        out[pose] = im
+    return out
+
+
+def looks(shape):
+    """상태마다 모든 자세"""
+    poses = Sheep(shape).poses()
+    eyes = {pose: eye[0] for pose, im in poses.items() if (eye := cells(im, 'E'))}
+    for pose in poses:  # 눈을 감아도 머리 자리는 같다
+        eyes.setdefault(pose, eyes.get('stand' if pose == 'blink' else pose.removesuffix('_blink')))
+    return eyes, {
+        'fluffy': poses,
+        'dusty': {pose: dusty(im, pose, shape) for pose, im in poses.items()},
+        'dirty': {pose: dirty(im, pose, shape, eyes[pose]) for pose, im in poses.items()},
+        'shorn': {pose: shorn(im, pose) for pose, im in poses.items()},
+        'sulky': sulky(shape),
+    }
+
+
+def mix(a, b, t):
+    return '#' + ''.join(f'{round(x * (1 - t) + y * t):02x}' for x, y in zip(rgb(a), rgb(b)))
+
+
+SKIN = {'milky': '#edc6b4', 'smudgy': '#d8cbcb', 'toasty': '#dcb690', 'dusty': '#cfcbd0', 'inky': '#9b8b90'}
+MUD_INK = {'milky': '#8a6840', 'smudgy': '#8a6840', 'toasty': '#5a3f28', 'dusty': '#6b5236', 'inky': '#8f7046'}
+#           먼지 뭉치, 그늘. 털색에 묻히지 않는 색으로 골랐다
+CLUMP_INK = {
+    'milky': ('#aaa294', '#857c6e'), 'smudgy': ('#aaa294', '#857c6e'), 'toasty': ('#c6bfb1', '#9d9586'),
+    'dusty': ('#7d705c', '#5f5444'), 'inky': ('#c6bfb1', '#9d9586'),
+}
+
+
+def inks(wool, state):
+    ink = dict(zip('WwFfEnk', WOOL[wool]))
+    if state in ('dirty', 'sulky'):
+        ink['W'], ink['w'] = mix(ink['W'], '#a68a5c', .45), mix(ink['w'], '#8a6f48', .5)
+        ink['n'], ink['k'] = mix(ink['n'], '#4a3826', .5), mix(ink['k'], '#4a3826', .5)
+    skin, (clump, shade) = SKIN[wool], CLUMP_INK[wool]
+    return ink | dict(g=GRASS, c=clump, z=shade, m=MUD_INK[wool], l='#4d8a3a', S=skin, s=mix(skin, '#7a4a3a', .22))
+
+
+def color_in(im, ink):
+    out = Image.new('RGBA', (len(im[0]), len(im)))
+    for y, row in enumerate(im):
+        for x, part in enumerate(row):
+            if part != '.':
+                out.putpixel((x, y), (*rgb(ink[part]), 255))
+    return out
+
+
+# ---- 옷: 모자와 양말. 색마다 한 줄씩 있다 ----
+# 1 모자 테두리, 2 모자, 3 방울, 5-8 양말
+
+COLORS = dict(green='#2f7d4f', mustard='#d9a02c', navy='#33528f', pink='#e07f9f', purple='#8463b5', sky='#5fabdf')
+
+
+def hat(im, pose, shape, eye):
+    out = [['.'] * CELL_W for _ in range(CELL_H)]
+
+    def put(xs, y, part):
+        for x in xs:
+            if 0 <= x < CELL_W and 0 <= y < CELL_H:
+                out[y][x] = part
+
+    if pose.startswith('ball'):
+        c, s = around(int(pose[4]))
+        r = BALL[shape]
+        for x, y in cells(im, 'WwFfESs'):
+            a, b = x - 8, y - (FOOT - round(r))
+            u, v = a * c - b * s, a * s + b * c
+            if -r - 1 <= u <= -r + 4.2 and -4.9 <= v < -1.1:
+                out[y][x] = '1' if v >= -2.2 else '2'
+    elif pose.startswith('back'):  # 뒤집히면 모자가 벗겨져 배 위에 얹힌다
+        top = min(y for _, y in cells(im, 'WwSs'))
+        put((6, 7, 8), top - 1, '1')
+        put((6, 7, 8), top - 2, '2')
+        put((7,), top - 3, '3')
+    elif pose.startswith('rear'):
+        a, b = (5, 11) if shape == 'loaf' else (6, 10)
+        top = min(y for _, y in cells(im, 'W'))
+        put(range(a, b + 1), top, '1')
+        put(range(a + 1, b), top - 1, '2')
+        put(range(a + 1, b), top - 2, '2')
+        put((8,), top - 3, '3')
+    else:
+        x, y = eye
+        loaf = shape == 'loaf'
+        put(range(x - 2 - loaf, x + 2), y - 2, '1')
+        put(range(x - 2, x + 1), y - 3, '2')
+        put(range(x - 1 - loaf, x + 1), y - 4, '2')
+        put((x - 1,), y - 5, '3')
+    return out
+
+
+def socks(im, pose):
+    out = [['.'] * CELL_W for _ in range(CELL_H)]
+    legs = cells(im, 'nk')
+    xs = sorted({x for x, _ in legs})
+    for x, y in legs:
+        ys = [b for a, b in legs if a == x]
+        if pose.startswith('ball') or y == (min if pose.startswith('back') else max)(ys):
+            out[y][x] = str(5 + xs.index(x) % 4)
+    return out
+
+
+def dye(im, color):
+    """무지개색이면 모자는 비스듬한 줄무늬, 양말은 한 짝씩 다른 색"""
+    white, rainbow = '#f4f4f0', list(COLORS.values())
+    out = Image.new('RGBA', (CELL_W, CELL_H))
+    for x, y in cells(im, '1235678'):
+        part = im[y][x]
+        stripe = rainbow[(x + y if part == '2' else int(part)) % 6]
+        out.putpixel((x, y), (*rgb(white if part in '13' else COLORS.get(color, stripe)), 255))
+    return out
+
+
+# ---- 말풍선: 한 칸이 양의 도트보다 작다. 꼬리는 따로 그린다 ----
+
+SAY = {
+    'fluffy': 'Freshly committed!', 'dusty': "Where'd ewe go?", 'dirty': 'I need a commit...',
+    'shorn': 'Fresh cut!', 'sulky': 'Git baa-ck to work!',
+}
+FONT = {  # 5줄짜리 글자를 한 줄로 이어 적었다
+    'A': '010101111101101', 'B': '110101110101110', 'C': '011100100100011', 'D': '110101101101110',
+    'E': '111100110100111', 'F': '111100110100100', 'G': '011100101101011', 'H': '101101111101101',
+    'I': '111010010010111', 'K': '101101110101101', 'L': '100100100100111', 'M': '1000111011101011000110001',
+    'N': '10011101101110011001', 'O': '010101101101010', 'R': '110101110101101', 'S': '011100010001110',
+    'T': '111010010010010', 'U': '101101101101111', 'W': '1000110001101011010101010', 'Y': '101101010010010',
+    '-': '000000111000000', "'": '11000', '!': '11101', '.': '00001', '?': '110001010000010', ' ': '0000000000',
+}
+
+
+def bubble(text):
+    glyphs = [FONT[c] for c in text.upper()]
+    width = sum(len(glyph) // 5 + 1 for glyph in glyphs) + 5
+    im = Image.new('RGBA', (width, 9))
+    draw = ImageDraw.Draw(im)
+    draw.rectangle((1, 0, width - 2, 8), fill='#fff')
+    draw.rectangle((0, 1, width - 1, 7), fill='#fff')
+    x = 3
+    for glyph in glyphs:
+        w = len(glyph) // 5
+        for i, on in enumerate(glyph):
+            if on == '1':
+                im.putpixel((x + i % w, 2 + i // w), (*rgb('#3c2618'), 255))
+        x += w + 1
+    return im
+
+
 GAP = 2  # 칸 사이를 비워 둔다. 붙이면 그림을 줄였을 때 옆 칸이 실처럼 비친다
 
 
@@ -234,6 +573,15 @@ def strip(cells):
     im = Image.new('RGBA', ((w + GAP) * len(cells), h))
     for i, cell in enumerate(cells):
         im.paste(cell, (i * (w + GAP), 0))
+    return im
+
+
+def stack(strips):
+    """아래로 쌓은 한 장"""
+    w, h = strips[0].size
+    im = Image.new('RGBA', (w, (h + GAP) * len(strips)))
+    for i, row in enumerate(strips):
+        im.paste(row, (0, i * (h + GAP)))
     return im
 
 
@@ -524,14 +872,31 @@ def pond_moves():
     ]
 
 
+def sulk():
+    """한자리에 돌아앉아 있다. 가끔 꼬리를 씰룩이고 한참 돌아본다"""
+    return [
+        cut(52, 'rear_tail' if i in (20, 21, 24, 25, 86, 87) else 'rear_look' if 40 <= i < 68 else 'rear')
+        for i in range(100)
+    ]
+
+
+# 걸을 때 말하는 때. 쉬는 동안(엎드리기, 버둥거리기)에도 말하고, 삐지면 늘 말한다
+TALK = {'field': (21, 53), 'ranch': (0, 46), 'hill': (75, 115), 'pond': (0, 48)}
+
+
+def say(name, cuts):
+    a, b = TALK.get(name, (0, len(cuts)))
+    return [(*c, a <= i < b or c[2].startswith(('lie', 'back'))) for i, c in enumerate(cuts)]
+
+
 MOVES = {'field': field_moves, 'ranch': ranch_moves, 'hill': hill_moves, 'pond': pond_moves}
 
 
 def squeeze(cuts):
-    """같은 컷이 이어지면 [몇 컷, x, 뜬 높이, 그림, 왼쪽, 그림자, 물] 하나로 줄인다"""
+    """같은 컷이 이어지면 [몇 컷, x, 뜬 높이, 그림, 왼쪽, 그림자, 물, 말하는지] 하나로 줄인다"""
     out = []
     for c in cuts:
-        c = [c[0], c[1], c[2], int(c[3]), int(c[4]), c[5]]
+        c = [c[0], c[1], c[2], int(c[3]), int(c[4]), c[5], int(c[6])]
         if out and out[-1][1:] == c:
             out[-1][0] += 1
         else:
@@ -541,36 +906,60 @@ def squeeze(cuts):
 
 def dump(moves):
     """컷 하나를 한 줄에 쓴다"""
-    text = json.dumps({**moves, 'scenes': None})[:-len('null}')]
-    scenes = ',\n'.join(
-        f'"{name}": [\n' + ',\n'.join(json.dumps(c) for c in cuts) + '\n]' for name, cuts in moves['scenes'].items()
-    )
-    return f'{text}{{\n{scenes}\n}}}}\n'
+    text = json.dumps({**moves, 'sulk': None, 'scenes': None})
+    lines = lambda cuts: '[\n' + ',\n'.join(json.dumps(c) for c in cuts) + '\n]'
+    scenes = ',\n'.join(f'"{name}": {lines(cuts)}' for name, cuts in moves['scenes'].items())
+    text = text.replace('"sulk": null', f'"sulk": {lines(moves["sulk"])}')
+    return text.replace('"scenes": null', f'"scenes": {{\n{scenes}\n}}') + '\n'
 
 
 if __name__ == '__main__':
-    for folder in ('sheep', 'background', 'water'):
+    for folder in ('sheep', 'clothes', 'bubble', 'background', 'water'):
         shutil.rmtree(OUT / folder, ignore_errors=True)
-        (OUT / folder).mkdir(parents=True)
 
     def save(im, path):
-        im.save(OUT / f'{path}.png', optimize=True)
+        path = OUT / f'{path}.png'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        im.save(path, optimize=True)
 
+    TIMES = (('day', DAY), ('night', NIGHT))
+    tops = {}
     for shape in BODY:
-        for wool in WOOL:
-            poses = Sheep(shape, wool).poses()
-            sheet = strip(list(poses.values()))
-            save(sheet, f'sheep/{shape}_{wool}')
-        for time, colors in (('day', DAY), ('night', NIGHT)):
-            save(silhouette(sheet, colors['grass_dark']), f'sheep/{shape}_shadow_{time}')
-    for night, time in enumerate(('day', 'night')):
+        eyes, states = looks(shape)
+        tops[shape] = {}
+        for state, poses in states.items():
+            for wool in WOOL:
+                sheet = strip([color_in(im, inks(wool, state)) for im in poses.values()])
+                save(sheet, f'sheep/{shape}_{wool}/{state}')
+            for time, colors in TIMES:
+                save(silhouette(sheet, colors['grass_dark']), f'sheep/{shape}_shadow/{state}_{time}')
+
+            wear = {
+                'hat': {pose: hat(im, pose, shape, eyes.get(pose)) for pose, im in poses.items()},
+                'socks': {pose: socks(im, pose) for pose, im in poses.items()},
+            }
+            if state not in ('dusty', 'dirty'):  # 둘은 몸이 뽀송할 때와 같아서 옷도 같다
+                for item, drawn in wear.items():
+                    dyed = [strip([dye(im, color) for im in drawn.values()]) for color in (*COLORS, 'rainbow')]
+                    shadows = [silhouette(dyed[0], colors['grass_dark']) for _, colors in TIMES]
+                    save(stack([*dyed, *shadows]), f'clothes/{shape}_{state}_{item}')
+
+            # 말풍선이 머리를 가리지 않게, 맨머리와 모자의 맨 윗줄
+            still = ('rear', 'rear_look') if state == 'sulky' else ('stand',)
+            top = lambda ims: min(y for pose in still for _, y in cells(ims[pose], 'WwFfESsczml123'))
+            tops[shape][state] = [top(poses), min(top(poses), top(wear['hat']))]
+    for state, text in SAY.items():
+        save(bubble(text), f'bubble/{state}')
+    for night, (time, _) in enumerate(TIMES):
         for place in (field, ranch, hill, pond):
             save(background(place, bool(night)), f'background/{place.__name__}_{time}')
         for wool in WOOL:
             save(strip([water(name, wool, night) for name in WATER]), f'water/{wool}_{time}')
     moves = dict(
-        tick=TICK, cell=[CELL_W, CELL_H], gap=GAP, poses=list(poses),
+        tick=TICK, cell=[CELL_W, CELL_H], gap=GAP, poses=list(states['fluffy']), sulky_poses=list(states['sulky']),
+        colors=[*COLORS, 'rainbow'], tops=tops, bubble={state: bubble(text).width for state, text in SAY.items()},
         water=dict(box=[WATER_X, WATER_Y, WATER_W, WATER_H], cuts=WATER), ground=GROUND,
-        scenes={name: squeeze(cuts()) for name, cuts in MOVES.items()},
+        sulk=squeeze(say('sulk', sulk())),
+        scenes={name: squeeze(say(name, cuts())) for name, cuts in MOVES.items()},
     )
     (OUT / 'moves.json').write_text(dump(moves), encoding='utf-8', newline='\n')

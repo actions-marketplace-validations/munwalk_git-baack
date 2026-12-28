@@ -1,7 +1,9 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { FLOCK } from '../src/flock.ts';
+import { FLOCK, SHAPES } from '../src/flock.ts';
+import { CLOTHES, STATES } from '../src/sheep.ts';
 import { loadAssets } from '../src/styles/pixel/assets.ts';
+import { COLORS } from '../src/styles/classic/render.ts';
 import { BACKGROUNDS, type Scene, render } from '../src/styles/pixel/render.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -11,10 +13,17 @@ const scene = (over: Partial<Scene> = {}): Scene => ({
   breed: { shape: 'lump', wool: 'milky' },
   background: 'field',
   night: false,
+  state: 'fluffy',
+  clothes: [],
+  color: 'navy',
   ...over,
 });
 const everyScene = FLOCK.flatMap((breed) =>
-  BACKGROUNDS.flatMap((background) => [false, true].map((night) => scene({ breed, background, night }))),
+  BACKGROUNDS.flatMap((background) =>
+    STATES.flatMap((state) =>
+      [false, true].map((night) => scene({ breed, background, night, state, clothes: CLOTHES, color: 'rainbow' })),
+    ),
+  ),
 );
 /** png 머리글에 적힌 너비와 높이 */
 const size = (path: string) => {
@@ -22,12 +31,36 @@ const size = (path: string) => {
   return [png.readUInt32BE(16), png.readUInt32BE(20)];
 };
 
-test('양 그림에 모든 자세가 한 칸씩 들어 있다', () => {
-  const [width, height] = moves.cell;
+const [width, height] = moves.cell;
+const sheetWidth = (state: string) =>
+  (width + moves.gap) * (state === 'sulky' ? moves.sulky_poses : moves.poses).length;
+
+test('양과 그림자 그림에 상태마다 모든 자세가 한 칸씩 들어 있다', () => {
   for (const { shape, wool } of FLOCK) {
-    for (const name of [wool, 'shadow_day', 'shadow_night']) {
-      expect(size(`sheep/${shape}_${name}.png`)).toEqual([(width + moves.gap) * moves.poses.length, height]);
+    for (const state of STATES) {
+      for (const name of [`${wool}/${state}`, `shadow/${state}_day`, `shadow/${state}_night`]) {
+        expect(size(`sheep/${shape}_${name}.png`), name).toEqual([sheetWidth(state), height]);
+      }
     }
+  }
+});
+
+test('옷 그림에 모든 색과 낮과 밤 그림자가 한 줄씩 들어 있다', () => {
+  expect(moves.colors).toEqual([...COLORS]);
+  for (const shape of SHAPES) {
+    for (const state of ['fluffy', 'shorn', 'sulky']) {
+      for (const item of CLOTHES) {
+        const rows = COLORS.length + 2;
+        expect(size(`clothes/${shape}_${state}_${item}.png`)).toEqual([sheetWidth(state), rows * (height + moves.gap)]);
+      }
+    }
+  }
+});
+
+test('삐지면 한자리에 돌아앉아 있다', () => {
+  for (const [, x, up, pose, left] of moves.sulk) {
+    expect([x, up, left]).toEqual([52, 0, 0]);
+    expect(moves.sulky_poses).toContain(pose);
   }
 });
 
@@ -61,7 +94,7 @@ describe('SVG', () => {
       const svg = render(s, assets);
       const label = JSON.stringify(s);
       expect(Buffer.byteLength(svg), label).toBeLessThanOrEqual(200_000);
-      expect(/NaN(?=[px,%])|undefined|<script|href="(?!data:image\/png;base64,)/.test(svg), label).toBe(false);
+      expect(/NaN(?=[px,%])|undefined|<script|href="(?!data:image\/png;base64,|#k\d")/.test(svg), label).toBe(false);
     }
   });
 
@@ -71,7 +104,34 @@ describe('SVG', () => {
   });
 
   test('움직임을 줄이는 설정이면 멈춰 서 있다', () => {
-    expect(render(scene(), assets)).toContain('@media (prefers-reduced-motion:reduce){.x,.c,.s,.o{animation:none}}');
-    expect(render(scene({ background: 'pond' }), assets)).toContain('{.x,.c,.s,.o,.w{animation:none}}');
+    const still = (over: Partial<Scene>) => /reduce\)\{([^{]*)\{animation:none\}\}/.exec(render(scene(over), assets))?.[1];
+    expect(still({})).toBe('.x,.c,.s,.o,.b,.t');
+    expect(still({ background: 'pond' })).toBe('.x,.c,.s,.o,.b,.t,.w');
+    expect(still({ state: 'dirty' })).toBe('.x,.c,.s,.o,.b,.t,.f,.f0,.f1');
+  });
+
+  test('파리는 꼬질하거나 삐졌을 때만 온다', () => {
+    const flies = STATES.filter((state) => render(scene({ state }), assets).includes('class="f0"'));
+    expect(flies).toEqual(['dirty', 'sulky']);
+  });
+
+  test('가진 옷만 입는다', () => {
+    const worn = (clothes: Scene['clothes']) => render(scene({ clothes }), assets).match(/<use /g)?.length ?? 0;
+    expect([worn([]), worn(['hat']), worn(['hat', 'socks'])]).toEqual([0, 2, 4]);
+  });
+
+  test('말풍선은 화면 밖으로 나가지 않는다', () => {
+    for (const s of everyScene) {
+      const frames = /@keyframes b\{(.*)\}/.exec(render(s, assets))![1]!;
+      const wide = (moves.bubble[s.state] * 4) / 7;
+      const spots = [...frames.matchAll(/translate\(([\d.-]+)px,([\d.-]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+      const shown = spots.filter(([x]) => x !== -99);
+      expect(shown.length).toBeGreaterThan(0);
+      for (const [x, y] of shown) {
+        expect(x).toBeGreaterThan(0);
+        expect(x! + wide).toBeLessThan(120);
+        expect(y).toBeGreaterThan(0);
+      }
+    }
   });
 });
