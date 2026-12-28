@@ -204,7 +204,7 @@ git-baack/
 ├ action.yml
 ├ assets/
 │ ├ classic/     양, 옷, 들판, tag.json
-│ ├ pixel/       도트 양과 배경. 아직 쓰지 않는다
+│ ├ pixel/       도트 양 15마리, 배경, 움직임(moves.json). 아직 쓰지 않는다
 │ ├ felt/        자리만 있다
 │ └ font/        폰트
 ├ src/
@@ -212,16 +212,28 @@ git-baack/
 │ ├ config.ts    설정 읽고 검사
 │ ├ github.ts    기여 기록 가져오기
 │ ├ sheep.ts     상태, 털, 옷 계산 (순수 함수)
+│ ├ flock.ts     아이디로 양 15마리 중 하나 뽑기 (순수 함수)
 │ ├ commit.ts    바뀌었으면 커밋, 푸시
-│ └ styles/classic/
+│ └ styles/      classic, pixel
 │   ├ render.ts  SVG 만들기 (순수 함수)
 │   └ assets.ts  그림과 폰트 읽기
 ├ dist/
 ├ test/
 ├ scripts/preview.ts   npm run preview. preview/index.html을 만들고 연다
-├ scripts/pixel.py     assets/pixel의 그림을 그린다
+├ scripts/preview-pixel.ts  npm run preview:pixel. preview/pixel.html을 만든다
+├ scripts/pixel.py     assets/pixel의 그림과 움직임을 만든다
 └ .github/workflows/  test.yml, demo.yml
 ```
+
+### 도트 양
+
+- 양은 3모양(Lump, Loaf, Noodle) × 5색(Milky, Smudgy, Toasty, Dusty, Inky). 확률은 `flock.ts`의 `ODDS`에 있다. **같은 아이디는 언제나 같은 양이다**
+- 행동은 양이 아니라 **배경이 정한다**. 배경마다 네 가지씩이고 한 바퀴는 45초쯤이다
+  - 들판: 풀 뜯기, 점프, 뛰어다니기, 엎드리기
+  - 목장: 건초 먹기, 점프, 건초에 올라가기, 엎드리기
+  - 언덕: 풀 뜯기, 먼 양 쳐다보기, 구르기, 버둥거리기
+  - 연못가: 물에 비친 얼굴 보기, 물 마시기, 물고기에 놀라기, 엎드리기. 물 위로는 걷지 않는다
+- 움직임을 줄이는 설정이면 가만히 서 있는다
 
 ### 기여 기록
 
