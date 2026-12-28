@@ -34,6 +34,8 @@ test('name을 적으면 아이디 대신 쓴다', () => {
 test('양 버전과 배경을 고른다', () => {
   expect(read({ style: 'felt', background: 'ranch' })).toMatchObject({ style: 'felt', background: 'ranch' });
   expect(read({ background: 'random' }).background).toBe('random');
+  expect(read({ background: 'christmas' }).background).toBe('christmas');
+  expect(read({ background: 'season' }).background).toBe('season');
 });
 
 test('대표 양의 이름은 대소문자와 띄어쓰기를 가리지 않는다', () => {
@@ -46,7 +48,8 @@ test('대표 양의 이름은 대소문자와 띄어쓰기를 가리지 않는�
 
 test('잘못 적으면 쓸 수 있는 이름을 알려준다', () => {
   expect(() => read({ style: 'flet' })).toThrow('style: "flet" is not a style. Choose one of classic, pixel, felt.');
-  expect(() => read({ background: 'beach' })).toThrow('Choose one of random, field, ranch, hill, pond.');
+  expect(() => read({ style: 'pixel', background: 'beach' })).toThrow('Choose one of random, field, ranch, hill, pond.');
+  expect(() => read({ background: 'beach' })).toThrow('Choose one of random, season, cherry, ');
 });
 
 test('밤 파일은 같은 폴더에 -dark를 붙인다', () => {

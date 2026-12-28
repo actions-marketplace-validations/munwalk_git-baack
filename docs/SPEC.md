@@ -21,7 +21,7 @@ GitHub 프로필 README에 사는 펠트 양. 커밋하면 뽀송하고, 쉬면 
 1. 하루 한 번 사용자의 프로필 저장소에서 워크플로가 켜진다
 2. 이미 있는 그림에서 세기 시작한 날을 읽고, GitHub GraphQL API로 그날부터의 날짜별 기여 수를 가져온다
 3. 쉰 날과 먹은 풀을 세서 양 상태, 옷, 만난 양을 정한다
-4. 들판에 선 양을 낮과 밤 SVG 두 개로 만든다
+4. 계절에 맞는 들판에 선 양을 낮과 밤 SVG 두 개로 만든다
 5. 내용이 바뀌었을 때만 봇 이름으로 커밋하고 푸시한다
 6. README는 늘 같은 두 파일 중 테마에 맞는 것을 보여주므로 양만 바뀐다
 
@@ -97,6 +97,23 @@ GitHub 프로필 README에 사는 펠트 양. 커밋하면 뽀송하고, 쉬면 
 - 날짜는 `YYYY-MM-DD` 문자열로 다루고, 차이는 UTC 자정 기준으로 계산한다. 실행하는 컴퓨터의 시간대에 따라 달라지면 안 된다
 - API가 오늘보다 뒤 날짜를 주면 쉰 날은 0으로 본다
 
+### 3-6. 계절과 들판
+
+classic의 들판은 계절을 따른다. 3–5월은 봄, 6–8월은 여름, 9–11월은 가을, 12–2월은 겨울이다.
+
+- `timezone`이 적도 남쪽이면 계절이 반대다. IANA `zone.tab`의 위도로 나누고, 목록은 `season.ts`에 있다. `UTC`처럼 자리가 없는 시간대는 북쪽으로 본다
+
+| 계절 | `season`일 때 | 나머지 |
+|---|---|---|
+| 봄 | `wildflower` 진한 벚꽃과 들꽃 | `cherry` 분홍 벚꽃, `sprout` 벚꽃과 새잎, `canola` 노란 유채꽃 |
+| 여름 | `cloud` 뭉게구름 | `green` 푸른 들판, `forest` 짙은 숲과 들꽃, `daisy` 하얀 데이지 |
+| 가을 | `colorful` 알록달록 | `maple` 빨간 단풍, `ginkgo` 노란 은행, `brown` 따뜻한 갈색 |
+| 겨울 | `frost` 하얀 눈꽃 나무 | `snow` 초록 나무에 눈, `christmas` 크리스마스 트리, `sunset` 분홍 노을 |
+
+- `random`(기본값)은 **그 계절의 네 가지 안에서만** 날마다 바뀐다. `christmas`는 12월에만 나온다
+- 이름을 적으면 계절과 상관없이 그 들판만 나온다
+- 낮과 밤은 시각이 아니라 보는 사람의 GitHub 테마를 따른다
+
 ## 4. 그림
 
 ### 4-1. 가져올 파일
@@ -108,8 +125,11 @@ GitHub 프로필 README에 사는 펠트 양. 커밋하면 뽀송하고, 쉬면 
 | `sheep/idle_{상태}.webp` | 5 | 양. 1536x512, 가로 3컷 |
 | `items/{상태}/{옷}_{색}.webp` | 70 | 옷. 512x512, 1컷 |
 | `sheep/tag.json` | 1 | 이름표 자리. `stand` 부분만 쓴다 |
-| `meadow/summer_a_day_wide.webp` | 1 | 낮 들판. 1680x606, webp 품질 60으로 줄여 넣는다 |
-| `meadow/summer_a_night_wide.webp` | 1 | 밤 들판. 1680x606, webp 품질 60으로 줄여 넣는다 |
+| `meadow/{계절}_{a–d}_{day, night}_wide.webp` | 30 | 들판. 1260x454로 줄여 넣는다. `cloud`는 `green`과 같은 그림이다 |
+| `fx/cloud1.webp`, `fx/cloud2.webp` | 2 | 구름 |
+| `fx/butterfly.webp` | 2 | 나비. 노랑과 하늘 줄만 따로 넣는다 |
+
+들판, 구름, 나비와 용량이 큰 `idle_dirty`, `idle_sulky`는 `scripts/classic.py`로 줄인다.
 
 - 상태: `fluffy` `dusty` `dirty` `shorn` `sulky`
 - 옷: `hat` `socks`
@@ -122,10 +142,10 @@ GitHub 프로필 README에 사는 펠트 양. 커밋하면 뽀송하고, 쉬면 
 - README에서는 SVG 안에서 바깥 파일을 못 불러온다. **그림은 전부 base64로 SVG 안에 넣는다**
 - 스크립트와 바깥 폰트, 바깥 링크는 쓰지 않는다
 - 크기는 840x303, 모서리 둥글기 16. 모서리 바깥은 투명
-- 배경은 들판. 낮 `sheep.svg`와 밤 `sheep-dark.svg`를 같이 만들고, 배경과 아래의 밝기만 다르다
+- 배경은 그날의 들판(3-6). 낮 `sheep.svg`와 밤 `sheep-dark.svg`를 같이 만들고, 배경과 아래의 밝기만 다르다
 - 양은 360x360이고 왼쪽 위가 (250, 5). 옷과 이름도 같은 자리에 맞춘다
 - 밤에는 양, 이름, 옷을 `brightness(.82)`만큼 어둡게 한다. 말풍선은 그대로 둔다. Safari에서도 보이도록 CSS `filter` 함수 대신 같은 값의 SVG `<filter>`로 넣는다
-- 겹치는 순서: 들판 → 양 → 이름 → 양말 → 모자 → 말풍선
+- 겹치는 순서: 들판 → 구름 → 뒤에 날리는 것 → 양 → 이름 → 양말 → 모자 → 앞에 날리는 것 → 말풍선
 - 이미지는 실제로 쓰는 것만 넣는다. 파일 크기 목표는 파일마다 **200KB 이하**
 - 같은 입력이면 글자 하나까지 같은 SVG가 나와야 한다. 만든 시각이나 랜덤 값을 넣지 않는다
 - `role="img"`와 `<title>`에 상태를 영어로 적는다
@@ -140,6 +160,19 @@ GitHub 프로필 README에 사는 펠트 양. 커밋하면 뽀송하고, 쉬면 
 - 컷 사이는 부드럽게 밀지 말고 딱딱 바꾼다
 - 옷은 움직이지 않고 그대로 겹친다
 - `prefers-reduced-motion: reduce`면 1번 컷에서 멈춘다
+
+들판에는 계절마다 다른 것이 날린다. 모양과 색은 `ewe-did-it`의 `docs/prototype/falling.js`와 같다. 자리는 정해 둔 씨앗으로 뽑아서 늘 같다.
+
+| 계절 | 낮 | 밤 |
+|---|---|---|
+| 봄 | 꽃잎 | 꽃잎 |
+| 여름 | 민들레 씨, 나비 두 마리 | 반딧불이 |
+| 가을 | 낙엽. 들판마다 색이 다르다 | 낙엽 |
+| 겨울 | 눈 | 눈 |
+
+- 노란 나비는 양 머리에 6초쯤 앉았다 간다. 자리는 상태와 모자에 따라 다르고 `butterfly.ts`의 `PERCH`에 있다. 하늘색 나비는 앉지 않는다
+- `cloud`에는 구름 여섯 개가 하늘을 천천히 지나간다. 밤에는 흐리게 보인다
+- 움직임을 줄이면 날리는 것은 없고, 구름은 제자리에 떠 있는다
 
 ### 4-4. 이름표
 
@@ -212,10 +245,10 @@ README에 아래를 추가한다. GitHub 테마가 밝으면 낮, 어두우면 �
 | `username` | 저장소 주인 | 누구의 기여를 볼지 |
 | `picture` | `sheep` | 만들 그림. `sheep`은 목장의 양, `grass`는 잔디밭, `both`는 둘 다 |
 | `style` | `classic` | 양 버전. `classic`, `pixel`, `felt` |
-| `background` | `random` | 도트와 펠트의 배경. `random`, `field`, `ranch`, `hill`, `pond`. classic이면 쓰지 않고, 안 쓴다고 알려준다 |
+| `background` | `random` | 배경. 도트와 펠트는 `random`, `field`, `ranch`, `hill`, `pond`. classic은 `random`, `season`과 3-6의 들판 이름. 다른 스타일의 배경을 적으면 랜덤으로 그리고 알려준다 |
 | `favorite` | 없음 | 목장에 세울 양의 이름 (`toasty loaf`). `random`이면 만난 양이 날마다 바뀐다. 대소문자는 상관없다. 비우면 가장 나중에 온 양. classic이면 쓰지 않고, 안 쓴다고 알려준다 |
 | `name` | `username` | 이름표에 적을 이름. classic에서만 쓴다. 길면 두 줄로 나누고, 25자부터는 줄인다 |
-| `timezone` | `UTC` | 오늘을 정하는 시간대 |
+| `timezone` | `UTC` | 오늘과 계절을 정하는 시간대 |
 | `color` | `navy` | 옷 색. `rainbow`는 고를 수 없다 |
 | `output` | `sheep.svg` | 낮 그림을 저장할 위치. 밤 그림은 확장자 앞에 `-dark`를 붙여 같은 곳에 저장한다 (`sheep-dark.svg`). 저장소 밖은 거절 |
 | `token` | `${{ github.token }}` | API를 부를 토큰 |
@@ -234,7 +267,7 @@ README에 아래를 추가한다. GitHub 테마가 밝으면 낮, 어두우면 �
 git-baack/
 ├ action.yml
 ├ assets/
-│ ├ classic/     양, 옷, 들판, tag.json
+│ ├ classic/     양, 옷, 들판, 구름과 나비(fx), tag.json
 │ ├ pixel/       도트 양 15마리의 상태와 옷, 말풍선, 배경, 움직임(moves.json)
 │ ├ grass/       잔디밭의 배경, 양, 새 양이 올 때 쓰는 물건
 │ ├ felt/        펠트 양 15마리의 다섯 상태, 옷, 말풍선, 배경, 움직임(moves.json)
@@ -250,6 +283,8 @@ git-baack/
 │ ├ hash.ts      글자를 숫자로 바꾸기 (순수 함수)
 │ ├ summary.ts   실행 화면에 보여줄 내 양 목록 (순수 함수)
 │ ├ background.ts  배경 이름과 날마다 바뀌는 랜덤 (순수 함수)
+│ ├ season.ts    날짜와 시간대로 계절 정하기 (순수 함수)
+│ ├ meadow.ts    classic의 들판 이름과 그날의 들판 (순수 함수)
 │ ├ draw.ts      고른 스타일로 낮과 밤 그리기
 │ ├ commit.ts    바뀌었으면 커밋, 푸시
 │ ├ grass/       잔디밭
@@ -258,13 +293,14 @@ git-baack/
 │ │ ├ render.ts  SVG 만들기 (순수 함수)
 │ │ └ assets.ts  그림 읽기
 │ └ styles/      classic, pixel, felt
-│   ├ render.ts  SVG 만들기 (순수 함수)
+│   ├ render.ts  SVG 만들기 (순수 함수). classic은 air.ts가 날리는 것과 구름을, butterfly.ts가 나비를 그린다
 │   └ assets.ts  그림과 폰트 읽기
 ├ dist/
 ├ test/
 ├ scripts/preview.ts   npm run preview. preview/index.html을 만들고 연다
 ├ scripts/preview-pixel.ts  npm run preview:pixel. preview/pixel.html을 만든다
 ├ scripts/preview-felt.ts   npm run preview:felt. preview/felt.html을 만든다
+├ scripts/classic.py   ewe-did-it의 들판, 구름, 나비를 줄여 assets/classic에 넣는다
 ├ scripts/pixel.py     assets/pixel의 그림과 움직임을 만든다
 ├ scripts/grass.py     assets/grass의 그림을 만든다. pixel.py를 가져다 쓴다
 ├ scripts/felt.py      assets/felt의 그림과 움직임을 만든다
@@ -331,7 +367,7 @@ GraphQL `user(login:).contributionsCollection.contributionCalendar.weeks.contrib
 - 세기 시작한 날: 처음, 적혀 있을 때, 날짜 없는 옛 그림, 이상한 날짜
 - 시간대에 따라 오늘이 달라지는 경우
 - 같은 입력이면 같은 SVG
-- 모든 상태에 옷을 다 입혀도 낮과 밤 모두 200KB 이하
+- 모든 상태에 옷을 다 입혀도 어느 들판에서나 낮과 밤 모두 200KB 이하
 - 이름에 `<`, `&`, 한글이 들어온 경우
 - 이름 7자, 12자, 13자, 24자, 25자, 39자, `-`가 없는 긴 아이디
 
@@ -360,4 +396,4 @@ GraphQL `user(login:).contributionsCollection.contributionCalendar.weeks.contrib
 
 ## 9. 이번에 안 만드는 것
 
-웹사이트, 로그인, 순위, 친구 양, 계절 배경, 무늬 옷, 클릭하는 기능. README 그림은 클릭에 반응할 수 없다.
+웹사이트, 로그인, 순위, 친구 양, 무늬 옷, 클릭하는 기능. README 그림은 클릭에 반응할 수 없다.

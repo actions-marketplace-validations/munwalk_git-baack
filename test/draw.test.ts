@@ -3,11 +3,13 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { BACKGROUNDS, backgroundOn } from '../src/background.ts';
 import { draw } from '../src/draw.ts';
+import { meadowOn } from '../src/meadow.ts';
 import { type Favorite, breedName, flockOf, shownOn } from '../src/flock.ts';
+import type { Config } from '../src/config.ts';
 import type { Sheep } from '../src/sheep.ts';
 
 const dir = join(import.meta.dirname, '../assets');
-const config = { style: 'felt', background: null, favorite: null, username: 'munwalk', name: 'munwalk', color: 'navy' } as const;
+const config = { style: 'felt', background: null, favorite: null, username: 'munwalk', timezone: 'Asia/Seoul', name: 'munwalk', color: 'navy' } as const;
 const sheep: Sheep = { state: 'fluffy', wool: 1, met: 1, clothes: ['hat'], rainbow: false };
 const flock = flockOf('munwalk', 1);
 const days = Array.from({ length: 800 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10));
@@ -57,12 +59,36 @@ test.each(STYLED)('%s: 이름은 안 쓰므로 폰트에 없는 글자여도 된
   expect(() => draw({ ...config, style: 'classic', name: '🐑' }, sheep, flock, days[0]!, dir)).toThrow(/^name: /);
 });
 
-test('classic: 배경을 적어도 그림은 같고, 안 쓴다고 알려준다', () => {
-  const plain = draw({ ...config, style: 'classic' }, sheep, flock, days[0]!, dir);
-  const asked = draw({ ...config, style: 'classic', background: 'pond' }, sheep, flock, days[0]!, dir);
-  expect(asked.day).toBe(plain.day);
-  expect(plain.note).toBe('Style: classic.');
-  expect(asked.note).toContain('"background" was ignored');
+describe('classic의 들판', () => {
+  const classic = (background: Config['background'], today = '2026-07-01', timezone = 'Asia/Seoul') =>
+    draw({ ...config, style: 'classic', background, timezone }, sheep, flock, today, dir);
+
+  test('안 적으면 random이고, 낮과 밤의 들판이 같다', () => {
+    for (const today of ['2026-04-01', '2026-10-10', '2026-12-25', '2027-01-05']) {
+      const { day, night, note } = classic(null, today);
+      const meadow = meadowOn('random', 'munwalk', today, 'Asia/Seoul');
+      expect(note).toBe(`Style: classic. Background: ${meadow}.`);
+      expect(day).toContain(file(`classic/meadow/${meadow}_day.webp`));
+      expect(night).toContain(file(`classic/meadow/${meadow}_night.webp`));
+      expect(classic('random', today).day).toBe(day);
+    }
+  });
+
+  test('고른 들판은 계절이 바뀌어도 그대로고, season은 시간대의 계절을 따른다', () => {
+    expect(classic('christmas').note).toContain('christmas');
+    expect(classic('season').note).toContain('cloud');
+    expect(classic('season', '2026-07-01', 'Australia/Sydney').note).toContain('frost');
+  });
+
+  test('다른 스타일의 배경이면 랜덤으로 그리고 알려준다', () => {
+    expect(classic('pond').day).toBe(classic(null).day);
+    expect(classic('pond').note).toContain('"pond" is only for the pixel and felt styles');
+    for (const background of ['christmas', 'season'] as const) {
+      const { day, note } = draw({ ...config, background }, sheep, flock, days[0]!, dir);
+      expect(day).toBe(draw(config, sheep, flock, days[0]!, dir).day);
+      expect(note).toContain(`"${background}" is only for the classic style`);
+    }
+  });
 });
 
 test('무지개색을 얻었으면 고른 색 대신 쓴다', () => {

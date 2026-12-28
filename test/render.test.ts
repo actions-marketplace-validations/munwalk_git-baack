@@ -2,11 +2,16 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { loadAssets } from '../src/styles/classic/assets.ts';
 import { COLORS, type Scene, TAG_ROOM, bubbleSpan, inkHeight, nameFontSize, nameLetters, nameLines, render } from '../src/styles/classic/render.ts';
+import { MEADOWS } from '../src/meadow.ts';
+import { PERCH, flight } from '../src/styles/classic/butterfly.ts';
 import { CLOTHES, STATES } from '../src/sheep.ts';
 
 const root = join(import.meta.dirname, '..');
 const assets = loadAssets(join(root, 'assets'));
+/** 그림 속 글자가 우연히 걸리지 않게 뺀다 */
+const withoutImages = (svg: string) => svg.replace(/base64,[\w+/=]+/g, 'base64,');
 const scene = (over: Partial<Scene> = {}): Scene => ({
+  meadow: 'cloud',
   state: 'fluffy',
   clothes: [],
   color: 'navy',
@@ -72,16 +77,33 @@ describe('SVG', () => {
     expect(render(input, loadAssets(join(root, 'assets')))).toBe(render(input, assets));
   });
 
-  test.each(STATES)('%s: 옷을 다 입혀도 모든 색이 낮과 밤 모두 200KB 이하', (state) => {
-    for (const color of COLORS)
-      for (const night of [false, true]) {
-        const svg = render(scene({ state, color, night, clothes: CLOTHES, name: 'W'.repeat(39) }), assets);
-        expect(Buffer.byteLength(svg), color).toBeLessThanOrEqual(200_000);
-      }
+  test.each(MEADOWS)('%s: 어떤 양이 옷을 다 입어도 낮과 밤 모두 200KB 이하', (meadow) => {
+    for (const state of STATES)
+      for (const color of COLORS)
+        for (const night of [false, true]) {
+          const svg = render(scene({ meadow, state, color, night, clothes: CLOTHES, name: 'W'.repeat(39) }), assets);
+          expect(Buffer.byteLength(svg), `${state} ${color}`).toBeLessThanOrEqual(200_000);
+        }
   }, 20_000);
 
+  test.each(MEADOWS)('%s: id가 겹치지 않고, 가리키는 것이 모두 있다', (meadow) => {
+    for (const night of [false, true]) {
+      const svg = withoutImages(render(scene({ meadow, night, clothes: CLOTHES }), assets));
+      const ids = [...svg.matchAll(/ id="(\w+)"/g)].map((m) => m[1]);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const [, id] of svg.matchAll(/(?:href="|url\()#(\w+)/g)) expect(ids).toContain(id);
+      for (const [, name] of svg.matchAll(/animation:(\w+) /g)) expect(svg).toContain(`@keyframes ${name}{`);
+      expect(svg).not.toMatch(/NaN|undefined/);
+    }
+  });
+
+  test('구름은 cloud에만 있다', () => {
+    expect(render(scene({ meadow: 'cloud' }), assets)).toContain('class="cloud"');
+    expect(render(scene({ meadow: 'green' }), assets)).not.toContain('class="cloud"');
+  });
+
   test('이름은 글자가 아니라 path로만 들어간다', () => {
-    const svg = render(scene({ name: '<b>&양' }), assets);
+    const svg = withoutImages(render(scene({ name: '<b>&양' }), assets));
     expect(svg).not.toContain('<b>');
     expect(svg).not.toContain('&');
     expect(svg).not.toContain('NaN');
@@ -96,6 +118,16 @@ describe('SVG', () => {
   test('바깥 파일과 스크립트가 없다', () => {
     const svg = render(scene({ clothes: CLOTHES, night: true }), assets);
     expect(svg).not.toContain('<script');
-    expect(svg.match(/href="(?!data:image\/webp;base64,)/g)).toBeNull();
+    expect(svg.match(/href="(?!data:image\/webp;base64,|#)/g)).toBeNull();
   });
+});
+
+test.each(STATES)('%s: 나비가 머리에 6초 앉았다가 그림 밖으로 나간다', (state) => {
+  for (const perch of PERCH[state]) {
+    const moments = flight(21, { x: -30, y: 150 }, [{ x: 130, y: 190 }, perch, { x: 890, y: 150 }], perch);
+    const sitting = moments.filter((m) => m.sitting);
+    expect(sitting.at(-1)!.time - sitting[0]!.time).toBeCloseTo(6, 0);
+    for (const { x, y } of sitting) expect(Math.hypot(x - perch.x, y - perch.y)).toBeLessThan(4);
+    expect(moments.at(-1)!.x).toBeGreaterThan(840);
+  }
 });

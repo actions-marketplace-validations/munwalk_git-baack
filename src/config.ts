@@ -3,6 +3,7 @@ import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Font } from 'opentype.js';
 import { BACKGROUNDS, type Background } from './background.ts';
 import { FLOCK, type Breed, type Favorite, breedName } from './flock.ts';
+import { MEADOWS, type Meadow } from './meadow.ts';
 import { COLORS, type Color } from './styles/classic/render.ts';
 
 export const PICTURES = ['sheep', 'grass', 'both'] as const;
@@ -18,8 +19,8 @@ export interface Config {
   /** 목장의 양, 잔디밭, 또는 둘 다 */
   picture: Picture;
   style: Style;
-  /** 안 적으면 null */
-  background: Background | 'random' | null;
+  /** 안 적으면 null. 들판과 season은 classic에서만 쓰고, 나머지 배경은 pixel과 felt에서만 쓴다 */
+  background: Background | Meadow | 'random' | 'season' | null;
   /** 목장에 세울 양. 안 적으면 null */
   favorite: Favorite;
   color: Color;
@@ -34,6 +35,7 @@ export interface Config {
 
 const CHOICES: readonly string[] = COLORS.filter((c) => c !== 'rainbow');
 const BACKGROUND_CHOICES = ['random', ...BACKGROUNDS] as const;
+const MEADOW_CHOICES = ['random', 'season', ...MEADOWS] as const;
 
 export function readConfig(input: (name: string) => string, workspace: string): Config {
   const username = input('username');
@@ -69,7 +71,7 @@ export function readConfig(input: (name: string) => string, workspace: string): 
     timezone,
     picture,
     style,
-    background: background ? oneOf('background', background, BACKGROUND_CHOICES) : null,
+    background: background ? backgroundOf(background, style) : null,
     favorite: favorite ? favoriteOf(favorite) : null,
     color,
     dayFile,
@@ -86,6 +88,12 @@ function oneOf<T extends string>(setting: string, value: string, choices: readon
   const found = choices.find((choice) => choice === value);
   if (!found) throw new Error(`${setting}: "${value}" is not a ${setting}. Choose one of ${choices.join(', ')}.`);
   return found;
+}
+
+/** 다른 스타일의 배경은 막지 않고 그릴 때 알려준다. 틀린 이름이면 고른 스타일의 배경만 보여준다 */
+function backgroundOf(value: string, style: Style): NonNullable<Config['background']> {
+  const known = [...BACKGROUND_CHOICES, ...MEADOW_CHOICES].find((choice) => choice === value);
+  return known ?? oneOf('background', value, style === 'classic' ? MEADOW_CHOICES : BACKGROUND_CHOICES);
 }
 
 function favoriteOf(name: string): Breed | 'random' {

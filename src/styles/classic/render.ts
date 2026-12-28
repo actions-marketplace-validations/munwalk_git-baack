@@ -1,6 +1,8 @@
 // SVG 만들기 (SPEC 4). 같은 입력이면 글자 하나까지 같은 SVG가 나온다
 import type { Font, PathCommand } from 'opentype.js';
+import type { Meadow } from '../../meadow.ts';
 import type { Clothing, State } from '../../sheep.ts';
+import { airOf } from './air.ts';
 
 export const COLORS = ['green', 'mustard', 'navy', 'pink', 'purple', 'sky', 'rainbow'] as const;
 export type Color = (typeof COLORS)[number];
@@ -21,6 +23,7 @@ export interface Assets {
 }
 
 export interface Scene {
+  meadow: Meadow;
   state: State;
   clothes: readonly Clothing[];
   color: Color;
@@ -209,11 +212,13 @@ function bubble(state: State, font: Font): string {
 const DIM = ['R', 'G', 'B'].map((c) => `<feFunc${c} type="linear" slope=".82"/>`).join('');
 
 export function render(scene: Scene, assets: Assets): string {
-  const { state, clothes, color, name, night } = scene;
+  const { meadow, state, clothes, color, name, night } = scene;
   const { x, y, size } = SHEEP;
   const box = `x="${x}" y="${y}" width="${size}" height="${size}"`;
   const time = night ? 'night' : 'day';
   const webp = (path: string) => `data:image/webp;base64,${assets.image(path)}`;
+
+  const air = airOf(meadow, night, state, clothes.includes('hat'), webp);
 
   // 겹치는 순서: 양말 → 모자
   const worn = (['socks', 'hat'] as const)
@@ -230,14 +235,15 @@ export function render(scene: Scene, assets: Assets): string {
 .sheep{animation:look 6s step-end infinite}
 @keyframes look{0%,43%,49%,79%,85%{transform:translateX(0)}40%,46%{transform:translateX(-512px)}76%,82%{transform:translateX(-1024px)}}
 @media (prefers-reduced-motion:reduce){.sheep{animation:none}}
+${air.css}
 </style>
-<defs><clipPath id="r"><rect width="${WIDTH}" height="${HEIGHT}" rx="16"/></clipPath>${dim}</defs>
+<defs><clipPath id="r"><rect width="${WIDTH}" height="${HEIGHT}" rx="16"/></clipPath>${dim}${air.defs}</defs>
 <g clip-path="url(#r)">
-<image width="${WIDTH}" height="${HEIGHT}" preserveAspectRatio="none" href="${webp(`meadow/summer_a_${time}_wide.webp`)}"/>
-<g${night ? ' filter="url(#n)"' : ''}>
+<image width="${WIDTH}" height="${HEIGHT}" preserveAspectRatio="none" href="${webp(`meadow/${meadow === 'cloud' ? 'green' : meadow}_${time}.webp`)}"/>
+${air.back}<g${night ? ' filter="url(#n)"' : ''}>
 <svg ${box} viewBox="0 0 512 512"><image class="sheep" width="1536" height="512" href="${webp(`sheep/idle_${state}.webp`)}"/></svg>
 ${nameTag(name, state, assets.tagSpots[state], assets.font)}${worn}</g>
-${bubble(state, assets.font)}
+${air.front}${bubble(state, assets.font)}
 </g>
 </svg>
 `;

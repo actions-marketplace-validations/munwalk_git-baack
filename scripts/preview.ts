@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadAssets } from '../src/styles/classic/assets.ts';
 import { COLORS, type Scene, render } from '../src/styles/classic/render.ts';
+import { MEADOWS } from '../src/meadow.ts';
 import { CLOTHES, STATES, type State } from '../src/sheep.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -29,7 +30,7 @@ const NAMES = [
 
 let count = 0;
 function img(over: Partial<Scene>): string {
-  const scene: Scene = { state: 'fluffy', clothes: [], color: 'navy', name: 'munwalk', night: false, ...over };
+  const scene: Scene = { meadow: 'cloud', state: 'fluffy', clothes: [], color: 'navy', name: 'munwalk', night: false, ...over };
   const file = `${String(++count).padStart(2, '0')}.svg`;
   writeFileSync(join(out, file), render(scene, assets));
   return `<img src="${file}" alt="">`;
@@ -48,6 +49,10 @@ const dayAndNight = (clothes: Scene['clothes']) =>
 const sections = [
   section('bare', '옷 없이', 'two', dayAndNight([])),
   section('dressed', '옷 다 입고', 'two', dayAndNight(CLOTHES)),
+  section('meadows', '들판', 'two', MEADOWS.flatMap((meadow) => [
+    card(`${meadow}, 낮`, img({ meadow, clothes: CLOTHES })),
+    card(`${meadow}, 밤`, img({ meadow, clothes: CLOTHES, night: true }), 'dark'),
+  ])),
   section('colors', '옷 색 7개', 'two', COLORS.map((color) => card(color, img({ color, clothes: CLOTHES })))),
   section(
     'names',
