@@ -14,6 +14,9 @@ inputs:
   timezone:
     description: Time zone that decides what "today" is, such as Asia/Seoul
     default: UTC
+  picture:
+    description: 'What to draw: sheep, grass (the sheep eats your contribution graph, saved with "-grass" before the extension) or both'
+    default: sheep
   style:
     description: 'Which sheep to draw: classic, pixel or felt'
     default: classic

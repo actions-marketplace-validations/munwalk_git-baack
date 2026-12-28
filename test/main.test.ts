@@ -7,6 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { afterAll, beforeAll, describe, test } from 'vitest';
+import { breedName, flockOf } from '../src/flock.ts';
 
 const MAIN = join(import.meta.dirname, '../src/main.ts');
 const BOT = '41898282+github-actions[bot]@users.noreply.github.com';
@@ -117,11 +118,21 @@ describe.concurrent('액션 전체', () => {
 
   test.for(['pixel', 'felt'])('고른 버전과 배경으로 그린다: %s', { timeout: SLOW }, async (style, { expect }) => {
     const { work } = copyRepo(style);
+    const breed = breedName(flockOf('munwalk', new Date().toISOString().slice(0, 4), 1)[0]!);
     const { code, output } = await runAction(work, committedToday, { INPUT_STYLE: style, INPUT_BACKGROUND: 'pond' });
     expect(code).toBe(0);
-    expect(output).toContain(`Style: ${style}. Smudgy Lump, background: pond.`);
-    expect(readFileSync(join(work, 'sheep.svg'), 'utf8')).toContain('git-baack: Smudgy Lump, fluffy (day)');
-    expect(readFileSync(join(work, 'sheep-dark.svg'), 'utf8')).toContain('git-baack: Smudgy Lump, fluffy (night)');
+    expect(output).toContain(`Style: ${style}. ${breed}, background: pond.`);
+    expect(readFileSync(join(work, 'sheep.svg'), 'utf8')).toContain(`git-baack: ${breed}, fluffy (day)`);
+    expect(readFileSync(join(work, 'sheep-dark.svg'), 'utf8')).toContain(`git-baack: ${breed}, fluffy (night)`);
+  });
+
+  test.for([
+    ['grass', ['sheep-grass-dark.svg', 'sheep-grass.svg']],
+    ['both', ['sheep-dark.svg', 'sheep-grass-dark.svg', 'sheep-grass.svg', 'sheep.svg']],
+  ] as const)('picture가 %s이면 고른 그림만 만든다', { timeout: SLOW }, async ([picture, files], { expect }) => {
+    const { work } = copyRepo(`picture-${picture}`);
+    expect(await runAction(work, committedToday, { INPUT_PICTURE: picture })).toMatchObject({ code: 0 });
+    expect((await git(work, 'show', '--name-only', '--format=')).split('\n')).toEqual(files);
   });
 
   test('그 사이 누가 푸시했으면 rebase하고 다시 푸시한다', async ({ expect }) => {

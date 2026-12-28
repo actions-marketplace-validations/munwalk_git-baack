@@ -4,6 +4,9 @@ import type { Font } from 'opentype.js';
 import { BACKGROUNDS, type Background } from './background.ts';
 import { COLORS, type Color } from './styles/classic/render.ts';
 
+export const PICTURES = ['sheep', 'grass', 'both'] as const;
+export type Picture = (typeof PICTURES)[number];
+
 export const STYLES = ['classic', 'pixel', 'felt'] as const;
 export type Style = (typeof STYLES)[number];
 
@@ -11,6 +14,8 @@ export interface Config {
   username: string;
   name: string;
   timezone: string;
+  /** 목장의 양, 잔디밭, 또는 둘 다 */
+  picture: Picture;
   style: Style;
   /** 안 적으면 null */
   background: Background | 'random' | null;
@@ -18,6 +23,9 @@ export interface Config {
   /** 저장소 기준 경로. 낮과 밤 */
   dayFile: string;
   nightFile: string;
+  /** 잔디밭의 낮과 밤 */
+  grassDayFile: string;
+  grassNightFile: string;
   token: string;
 }
 
@@ -37,12 +45,13 @@ export function readConfig(input: (name: string) => string, workspace: string): 
     throw new Error(`timezone: "${timezone}" is not a time zone. Use a name such as Asia/Seoul or UTC.`);
   }
 
+  const picture = oneOf('picture', input('picture') || 'sheep', PICTURES);
   const style = oneOf('style', input('style') || 'classic', STYLES);
   const background = input('background');
 
   const color = input('color') || 'navy';
   if (!isColor(color)) {
-    const why = color === 'rainbow' ? 'has to be earned with 182 commit days' : 'is not a color';
+    const why = color === 'rainbow' ? 'has to be earned with 26 balls of wool' : 'is not a color';
     throw new Error(`color: "${color}" ${why}. Choose one of ${CHOICES.join(', ')}.`);
   }
 
@@ -54,14 +63,19 @@ export function readConfig(input: (name: string) => string, workspace: string): 
     username,
     name: input('name') || username,
     timezone,
+    picture,
     style,
     background: background ? oneOf('background', background, BACKGROUND_CHOICES) : null,
     color,
     dayFile,
-    nightFile: dayFile.replace(/\.svg$/i, (extension) => `-dark${extension}`),
+    nightFile: beforeExtension(dayFile, '-dark'),
+    grassDayFile: beforeExtension(dayFile, '-grass'),
+    grassNightFile: beforeExtension(dayFile, '-grass-dark'),
     token,
   };
 }
+
+const beforeExtension = (file: string, words: string) => file.replace(/\.svg$/i, (extension) => words + extension);
 
 function oneOf<T extends string>(setting: string, value: string, choices: readonly T[]): T {
   const found = choices.find((choice) => choice === value);

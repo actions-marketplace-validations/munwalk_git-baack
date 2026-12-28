@@ -19,31 +19,60 @@ It is a GitHub Action, so there is no server and no sign-up. It redraws the shee
 | 2–3 | **Dusty**<br><img src="docs/images/dusty.svg" alt="A dusty sheep saying: Where'd ewe go?" width="420"> |
 | 4–6 | **Dirty**<br><img src="docs/images/dirty.svg" alt="A dirty sheep saying: I need a commit..." width="420"> |
 | 7 or more | **Sulky**<br><img src="docs/images/sulky.svg" alt="A sulky sheep with its back turned, saying: Git baa-ck to work!" width="420"> |
-| 0–1, on every 7th commit day of the year | **Freshly shorn**<br><img src="docs/images/shorn.svg" alt="A freshly shorn sheep saying: Fresh cut!" width="420"> |
+| 0–1, if your last contribution day made a ball of wool | **Freshly shorn**<br><img src="docs/images/shorn.svg" alt="A freshly shorn sheep saying: Fresh cut!" width="420"> |
 
 One commit is enough to make a sulky sheep fluffy again.
 
-## Clothes
+## How your sheep grows
 
-A commit day is any day with at least one contribution. Pull requests, issues and reviews count too. Every 7 commit days give one ball of wool, and they don't have to be in a row.
+Contribute and your sheep eats grass. The more it eats, the more wool it grows. Pull requests, issues and reviews count too.
 
-| Balls of wool | Commit days this year | Your sheep gets |
+### 1. Contributions feed your sheep
+
+| Contributions in a day | Grass eaten |
+|---|---|
+| 1–3 | 1 mouthful |
+| 4–9 | 2 mouthfuls |
+| 10 or more | 3 mouthfuls |
+
+### 2. Every 7 mouthfuls make a ball of wool
+
+| Wool this year | Grass this year | What you get |
 |---|---|---|
-| 1 | 7 | A hat |
-| 3 | 21 | Socks |
-| 26 | 182 | Everything in rainbow |
+| 1 ball | 7 mouthfuls | A hat |
+| 3 balls | 21 mouthfuls | Socks |
+| Every 4 balls | Every 28 mouthfuls | A new sheep |
+| 26 balls | 182 mouthfuls | Everything in rainbow |
 
-Taking a break never costs your sheep its clothes. **Wool and clothes start again from zero every January 1.**
+Wool is never used up, and each new sheep wears the clothes you already have. The days don't have to be in a row, and taking a break never costs your sheep its clothes.
+
+### 3. Each new sheep is one of 15
+
+| | Milky | Smudgy | Toasty | Dusty | Inky |
+|---|---|---|---|---|---|
+| **Lump** (round) | 24% | 15% | 9% | 9% | 3% 📦 |
+| **Loaf** (square) | 10% | 6% | 4% | 4% | 1% 🛸 |
+| **Noodle** (long-necked) | 6% | 4% | 2% 📦 | 2% 📦 | 1% 🛸 |
+
+- 📦 and 🛸 mark the rare ones. On the [grass](#grass) they arrive in a crate or by UFO.
+- You won't meet the same sheep twice in a year. The odds of the others go up as you meet more, and after all 15 the draw starts over.
+- Your username and the year decide the order, so it is the same in `pixel`, `felt` and the grass picture.
+- Your sheep never leaves, however long you rest.
+- `classic` has only one kind of sheep, so a new one looks the same.
+
+### 4. Everything starts over on January 1
+
+Grass, wool, clothes and the sheep you have met go back to the beginning, and the first sheep of the new year arrives.
 
 ## Styles
 
-Choose a sheep with `style`. Moods and clothes work the same way in all of them.
+Choose a sheep with `style`. The rules are the same in all of them.
 
 | `style` | Your sheep |
 |---|---|
 | `classic` | One sheep standing in a meadow, with your name on its tag. This is the default |
-| `pixel` | One of 15 dot-drawn sheep. What it does depends on the background: it climbs the hay, rolls down the hill or gets startled by a fish. Your username decides which one, so it is always the same sheep |
-| `felt` | One of 15 cut-and-stitched felt sheep that walk around, graze and play. Your username decides which one, so it is always the same sheep |
+| `pixel` | One of 15 dot-drawn sheep. What it does depends on the background: it climbs the hay, rolls down the hill or gets startled by a fish |
+| `felt` | One of 15 cut-and-stitched felt sheep that walk around, graze and play |
 
 `pixel` and `felt` have the same four backgrounds. Choose one with `background`, or leave it out to get a new one every day.
 
@@ -78,6 +107,36 @@ Choose a sheep with `style`. Moods and clothes work the same way in all of them.
   with:
     style: felt
     background: ranch
+```
+
+## Grass
+
+There is also a picture of a pixel sheep eating the last 26 weeks of your contribution graph.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/grass-dark.svg">
+  <img src="docs/images/grass.svg" alt="A pixel sheep eating a contribution graph, with other sheep on the hill" width="100%">
+</picture>
+
+- The more you contributed that day, the taller the grass.
+- After four balls of wool, your sheep climbs the hill and a new one arrives. A Lump pops out of the wool, a Loaf rolls in and a Noodle comes by parachute.
+- When you rest, the whole flock gets grubby, even the sheep on the hill. Rest too long and they all sulk.
+
+Choose with `picture`: `sheep` draws only the sheep, `grass` only the grass, and `both` draws the two. The default is `sheep`.
+
+```yaml
+- uses: munwalk/git-baack@v1
+  with:
+    picture: both
+```
+
+The grass is saved in its own files. Add this to your profile `README.md`:
+
+```html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./sheep-grass-dark.svg">
+  <img src="./sheep-grass.svg" alt="git-baack grass" width="100%">
+</picture>
 ```
 
 ## Install
@@ -122,19 +181,20 @@ All of them are optional. Put them under `with:`.
 | Name | Default | What it does |
 |---|---|---|
 | `username` | Repository owner | Whose contributions to look at |
+| `picture` | `sheep` | What to draw: `sheep`, `grass` or `both` |
 | `style` | `classic` | Which sheep to draw: `classic`, `pixel` or `felt` |
 | `background` | `random` | Background for `pixel` and `felt`: `random` (a new one every day), `field`, `ranch`, `hill` or `pond` |
 | `name` | `username` | Name on the tag, only in `classic`. Long names wrap to two lines, and from 25 characters they are cut short |
 | `timezone` | `UTC` | Time zone that decides what "today" is |
 | `color` | `navy` | Color of the clothes: `green`, `mustard`, `navy`, `pink`, `purple` or `sky` |
-| `output` | `sheep.svg` | Where to save the day picture. The night picture gets `-dark` before the extension |
+| `output` | `sheep.svg` | Where to save the day picture. The night picture gets `-dark` before the extension, and the grass gets `-grass` and `-grass-dark` |
 | `token` | `${{ github.token }}` | Token used to read contributions |
 
 ## Troubleshooting
 
 - **I committed but nothing changed.** The sheep updates once a day, and GitHub can start scheduled runs late. To update it now, run the workflow from the Actions tab.
 - **My private commits don't count.** Turn on [private contributions](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/manage-visibility-settings-for-private-contributions-and-achievements) on your profile.
-- **The sheep counts fewer days than my graph.** The default token doesn't always get every contribution your graph shows, so the count can be slightly lower. The Actions run page shows the number the sheep used.
+- **My sheep ate less than it should have.** The default token doesn't always get every contribution your graph shows, so the count can be slightly lower. The Actions run page shows how much grass and wool the sheep has this year.
 - **The sheep stopped updating after a long break.** GitHub turns off scheduled workflows in public repositories after 60 days without activity. Turn it back on in the Actions tab.
 - **The push fails.** Check that the workflow has `contents: write`.
 

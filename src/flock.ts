@@ -1,4 +1,4 @@
-// 양 15마리. GitHub 아이디로 뽑아서 같은 사람에게는 언제나 같은 양이 나온다
+// 양 15마리. GitHub 아이디와 연도로 순서를 정해서, 언제 어디서 그려도 같은 양이 나온다
 
 export const SHAPES = ['lump', 'loaf', 'noodle'] as const;
 export type Shape = (typeof SHAPES)[number];
@@ -20,21 +20,46 @@ export const ODDS: Record<Shape, Record<Wool, number>> = {
 
 export const FLOCK: readonly Breed[] = SHAPES.flatMap((shape) => WOOLS.map((wool) => ({ shape, wool })));
 
-/** FNV-1a. 이 식이 바뀌면 이미 뽑힌 양도 바뀐다 */
+/** FNV-1a. 이 식이 바뀌면 이미 만난 양도 바뀐다 */
 export function hashOf(text: string): number {
   let hash = 0x811c9dc5;
   for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 0x01000193);
   return hash >>> 0;
 }
 
-/** 이미 뽑힌 양이 바뀌므로 이 식과 확률의 순서는 고치지 않는다 */
-export function sheepOf(username: string): Breed {
-  let left = hashOf(username) % 100;
-  for (const breed of FLOCK) {
+/** 끝 글자만 다른 글의 hashOf는 서로 비슷해서, 이어서 뽑을 때는 한 번 더 섞는다 */
+function scatter(hash: number): number {
+  let h = hash;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+
+function pick(from: readonly Breed[], hash: number): Breed {
+  let left = hash % from.reduce((sum, { shape, wool }) => sum + ODDS[shape][wool], 0);
+  for (const breed of from) {
     left -= ODDS[breed.shape][breed.wool];
     if (left < 0) return breed;
   }
-  throw new Error('ODDS has to add up to 100.');
+  throw new Error('There is no sheep to pick from.');
+}
+
+/**
+ * 그해에 만난 양을 만난 순서대로. 만난 양은 빼고 뽑고, 15마리를 다 만나면 처음부터 다시 뽑는다.
+ * 어떤 그림에서든 같은 순서여야 하고, 이 식과 확률이 바뀌면 이미 만난 양도 바뀐다
+ */
+export function flockOf(username: string, year: string, count: number): Breed[] {
+  const met: Breed[] = [];
+  let left: Breed[] = [];
+  while (met.length < count) {
+    if (left.length === 0) left = [...FLOCK];
+    // 새로 섞은 첫 양이 방금 그 양이면 새 양이 온 것 같지 않다
+    const fresh = left.filter((breed) => breed !== met.at(-1));
+    const breed = pick(fresh, scatter(hashOf(`${username}/${year}/${met.length}`)));
+    met.push(breed);
+    left = left.filter((other) => other !== breed);
+  }
+  return met;
 }
 
 /** 예: Toasty Loaf */
