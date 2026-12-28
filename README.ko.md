@@ -123,7 +123,17 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 잔�
     favorite: toasty loaf
 ```
 
-지금까지 만난 양의 이름은 Actions 실행 화면에 나와요. 아직 못 만난 양을 적으면, 만날 때까지 가장 나중에 만난 양이 나와요.
+쓸 수 있는 이름은 15개예요.
+
+| Lump (동글양) | Loaf (네모양) | Noodle (목긴양) |
+|---|---|---|
+| `milky lump` | `milky loaf` | `milky noodle` |
+| `smudgy lump` | `smudgy loaf` | `smudgy noodle` |
+| `toasty lump` | `toasty loaf` | `toasty noodle` |
+| `dusty lump` | `dusty loaf` | `dusty noodle` |
+| `inky lump` | `inky loaf` | `inky noodle` |
+
+내가 만난 양은 Actions 탭에서 가장 최근 실행을 누르면 볼 수 있고, 거기 있는 줄을 그대로 복사해서 넣어도 돼요. `favorite: random`이라고 적으면 만난 양이 날마다 돌아가며 나와요. 아직 못 만난 양을 적으면, 만날 때까지 가장 나중에 만난 양이 나와요.
 
 ## 잔디밭
 
@@ -200,7 +210,7 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 잔�
 | `picture` | `sheep` | 만들 그림. `sheep`(양), `grass`(잔디밭), `both`(둘 다) 중 하나 |
 | `style` | `classic` | 양 버전. `classic`, `pixel`, `felt` 중 하나 |
 | `background` | `random` | 도트와 펠트의 배경. `random`(날마다 바뀜), `field`, `ranch`, `hill`, `pond` 중 하나 |
-| `favorite` | 가장 나중에 만난 양 | 도트와 펠트에서 목장에 세울 양. `toasty loaf`처럼 만난 양의 이름을 적어요 |
+| `favorite` | 가장 나중에 만난 양 | 도트와 펠트에서 목장에 세울 양. `toasty loaf`처럼 만난 양의 이름을 적거나, `random`(날마다 바뀜)을 적어요 |
 | `name` | `username` | 이름표에 적을 이름. `classic`에서만 보여요. 길면 두 줄로 나누고, 25자부터는 줄여요 |
 | `timezone` | `UTC` | 오늘을 정하는 시간대 |
 | `color` | `navy` | 옷 색. `green`, `mustard`, `navy`, `pink`, `purple`, `sky` 중 하나 |

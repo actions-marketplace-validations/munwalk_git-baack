@@ -1,7 +1,7 @@
 // 고른 스타일로 오늘의 양과 잔디밭을 낮과 밤으로 그린다
 import { type Background, backgroundOn } from './background.ts';
 import { type Config, checkName } from './config.ts';
-import { type Breed, breedName } from './flock.ts';
+import { type Breed, breedName, shownOn } from './flock.ts';
 import { loadAssets as loadGrass } from './grass/assets.ts';
 import * as grass from './grass/render.ts';
 import type { ContributionDay, Sheep } from './sheep.ts';
@@ -24,7 +24,7 @@ export interface Drawing extends Pictures {
 
 type Wanted = Pick<Config, 'style' | 'background' | 'favorite' | 'username' | 'name' | 'color'>;
 
-/** flock은 만난 양을 만난 순서대로. 고른 양을 만났으면 그 양을, 아니면 마지막에 온 양을 그린다 */
+/** flock은 만난 양을 만난 순서대로 */
 export function draw(config: Wanted, { state, clothes, rainbow }: Sheep, flock: readonly Breed[], today: string, dir: string): Drawing {
   const look = { state, clothes, color: rainbow ? 'rainbow' : config.color } as const;
 
@@ -39,8 +39,7 @@ export function draw(config: Wanted, { state, clothes, rainbow }: Sheep, flock: 
   }
 
   const { favorite } = config;
-  const chosen = flock.find((breed) => breed === favorite);
-  const breed = chosen ?? flock.at(-1)!;
+  const breed = shownOn(flock, favorite, config.username, today);
   const wanted = config.background ?? 'random';
   const background: Background = wanted === 'random' ? backgroundOn(config.username, today) : wanted;
   const scene = { ...look, breed, background };
@@ -52,7 +51,7 @@ export function draw(config: Wanted, { state, clothes, rainbow }: Sheep, flock: 
     const assets = loadFelt(dir);
     picture = (night) => felt.render({ ...scene, common: felt.commonOn(today), night }, assets);
   }
-  const waiting = favorite && !chosen ? ` You have not met ${breedName(favorite)} yet, so the newest sheep is here.` : '';
+  const waiting = favorite && favorite !== 'random' && breed !== favorite ? ` You have not met ${breedName(favorite)} yet, so the newest sheep is here.` : '';
   return {
     day: picture(false),
     night: picture(true),

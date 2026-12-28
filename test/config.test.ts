@@ -40,7 +40,8 @@ test('대표 양의 이름은 대소문자와 띄어쓰기를 가리지 않는�
   for (const favorite of ['toasty loaf', 'Toasty Loaf', ' TOASTY  loaf ']) {
     expect(read({ favorite }).favorite).toEqual({ shape: 'loaf', wool: 'toasty' });
   }
-  expect(() => read({ favorite: 'toasty' })).toThrow('Choose one of Milky Lump, ');
+  expect(() => read({ favorite: 'toasty' })).toThrow('Choose random or one of Milky Lump, ');
+  expect(read({ favorite: 'Random' }).favorite).toBe('random');
 });
 
 test('잘못 적으면 쓸 수 있는 이름을 알려준다', () => {

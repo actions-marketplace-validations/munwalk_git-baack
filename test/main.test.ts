@@ -21,6 +21,7 @@ const cleanEnv: NodeJS.ProcessEnv = {
   GIT_CONFIG_GLOBAL: join(root, 'no-config'),
   GIT_CONFIG_NOSYSTEM: '1',
   GIT_TERMINAL_PROMPT: '0',
+  GITHUB_STEP_SUMMARY: '', // 테스트가 진짜 실행 화면에 쓰지 않게 한다
 };
 
 async function git(cwd: string, ...args: string[]): Promise<string> {
@@ -134,6 +135,14 @@ describe.concurrent('액션 전체', () => {
     expect(await runAction(work, committedToday, { INPUT_PICTURE: picture })).toMatchObject({ code: 0 });
     expect((await git(work, 'show', '--name-only', '--format=')).split('\n')).toEqual(files);
   });
+
+  test('내 양 목록을 실행 화면에 남긴다', async ({ expect }) => {
+    const { dir, work } = copyRepo('summary');
+    const page = join(dir, 'summary.md');
+    writeFileSync(page, '');
+    expect(await runAction(work, committedToday, { INPUT_STYLE: 'pixel', GITHUB_STEP_SUMMARY: page })).toMatchObject({ code: 0 });
+    expect(readFileSync(page, 'utf8')).toContain('| Dusty Noodle (in the picture now) | `favorite: dusty noodle` |');
+  }, SLOW);
 
   test('설치한 날을 그림에 적고, 그림 종류를 바꿔도 이어서 센다', async ({ expect }) => {
     const { work } = copyRepo('since');

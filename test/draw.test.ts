@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
 import { BACKGROUNDS, backgroundOn } from '../src/background.ts';
 import { draw } from '../src/draw.ts';
-import { breedName, flockOf } from '../src/flock.ts';
+import { type Favorite, breedName, flockOf, shownOn } from '../src/flock.ts';
 import type { Sheep } from '../src/sheep.ts';
 
 const dir = join(import.meta.dirname, '../assets');
@@ -77,7 +77,7 @@ test('무지개색을 얻었으면 고른 색 대신 쓴다', () => {
 
 describe('대표 양', () => {
   const met = flockOf('munwalk', 4);
-  const drawFor = (favorite: (typeof met)[number] | null, style: 'classic' | 'pixel' | 'felt' = 'pixel') =>
+  const drawFor = (favorite: Favorite, style: 'classic' | 'pixel' | 'felt' = 'pixel') =>
     draw({ ...config, style, favorite }, sheep, met, days[0]!, dir);
 
   test.each(STYLED)('%s: 안 고르면 마지막에 온 양, 고르면 고른 양이 나온다', (style) => {
@@ -93,6 +93,12 @@ describe('대표 양', () => {
     const { day, note } = drawFor(flockOf('munwalk', 5).at(-1)!);
     expect(day).toBe(drawFor(null).day);
     expect(note).toContain('have not met');
+  });
+
+  test('random이면 그날의 양이 나오고, 못 만났다는 말은 없다', () => {
+    const { day, note } = drawFor('random');
+    expect(day).toContain(`git-baack: ${breedName(shownOn(met, 'random', config.username, days[0]!))}`);
+    expect(note).not.toContain('have not met');
   });
 
   test('classic은 양이 한 종류라서 안 쓴다고 알려준다', () => {

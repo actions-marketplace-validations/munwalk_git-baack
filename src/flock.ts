@@ -1,4 +1,6 @@
 // 양 15마리. GitHub 아이디로 순서를 정해서, 언제 어디서 그려도 같은 양이 나온다
+import { dailyOf } from './daily.ts';
+import { hashOf } from './hash.ts';
 
 export const SHAPES = ['lump', 'loaf', 'noodle'] as const;
 export type Shape = (typeof SHAPES)[number];
@@ -19,13 +21,6 @@ export const ODDS: Record<Shape, Record<Wool, number>> = {
 };
 
 export const FLOCK: readonly Breed[] = SHAPES.flatMap((shape) => WOOLS.map((wool) => ({ shape, wool })));
-
-/** FNV-1a. 이 식이 바뀌면 이미 만난 양도 바뀐다 */
-export function hashOf(text: string): number {
-  let hash = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 0x01000193);
-  return hash >>> 0;
-}
 
 /** 끝 글자만 다른 글의 hashOf는 서로 비슷해서, 이어서 뽑을 때는 한 번 더 섞는다 */
 function scatter(hash: number): number {
@@ -63,6 +58,15 @@ export function flockOf(username: string, count: number): Breed[] {
     left = left.filter((other) => other !== breed);
   }
   return met;
+}
+
+/** 목장에 세울 양. random이면 만난 양이 날마다 돌아가며 나오고, null이면 마지막에 온 양이다 */
+export type Favorite = Breed | 'random' | null;
+
+/** 오늘 목장에 나오는 양. 고른 양을 아직 못 만났으면 마지막에 온 양이다 */
+export function shownOn(flock: readonly Breed[], favorite: Favorite, username: string, today: string): Breed {
+  if (favorite === 'random') return dailyOf([...new Set(flock)], username, today, breedName);
+  return flock.find((breed) => breed === favorite) ?? flock.at(-1)!;
 }
 
 /** 예: Toasty Loaf */

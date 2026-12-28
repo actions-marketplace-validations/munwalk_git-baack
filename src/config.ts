@@ -2,7 +2,7 @@
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Font } from 'opentype.js';
 import { BACKGROUNDS, type Background } from './background.ts';
-import { FLOCK, type Breed, breedName } from './flock.ts';
+import { FLOCK, type Breed, type Favorite, breedName } from './flock.ts';
 import { COLORS, type Color } from './styles/classic/render.ts';
 
 export const PICTURES = ['sheep', 'grass', 'both'] as const;
@@ -21,7 +21,7 @@ export interface Config {
   /** 안 적으면 null */
   background: Background | 'random' | null;
   /** 목장에 세울 양. 안 적으면 null */
-  favorite: Breed | null;
+  favorite: Favorite;
   color: Color;
   /** 저장소 기준 경로. 낮과 밤 */
   dayFile: string;
@@ -70,7 +70,7 @@ export function readConfig(input: (name: string) => string, workspace: string): 
     picture,
     style,
     background: background ? oneOf('background', background, BACKGROUND_CHOICES) : null,
-    favorite: favorite ? breedOf(favorite) : null,
+    favorite: favorite ? favoriteOf(favorite) : null,
     color,
     dayFile,
     nightFile: beforeExtension(dayFile, '-dark'),
@@ -88,10 +88,11 @@ function oneOf<T extends string>(setting: string, value: string, choices: readon
   return found;
 }
 
-function breedOf(name: string): Breed {
+function favoriteOf(name: string): Breed | 'random' {
   const wanted = name.trim().split(/\s+/).join(' ').toLowerCase();
+  if (wanted === 'random') return 'random';
   const found = FLOCK.find((breed) => breedName(breed).toLowerCase() === wanted);
-  if (!found) throw new Error(`favorite: "${name}" is not a sheep. Choose one of ${FLOCK.map(breedName).join(', ')}.`);
+  if (!found) throw new Error(`favorite: "${name}" is not a sheep. Choose random or one of ${FLOCK.map(breedName).join(', ')}.`);
   return found;
 }
 

@@ -123,7 +123,17 @@ The newest sheep you met is the one in the picture. To show another one, put its
     favorite: toasty loaf
 ```
 
-The Actions run page lists the sheep you have met. If you name one you haven't met yet, the newest sheep stays until it arrives.
+These are the 15 names.
+
+| Lump (round) | Loaf (square) | Noodle (long-necked) |
+|---|---|---|
+| `milky lump` | `milky loaf` | `milky noodle` |
+| `smudgy lump` | `smudgy loaf` | `smudgy noodle` |
+| `toasty lump` | `toasty loaf` | `toasty noodle` |
+| `dusty lump` | `dusty loaf` | `dusty noodle` |
+| `inky lump` | `inky loaf` | `inky noodle` |
+
+To see which ones you have met, open the latest run in the Actions tab. Each sheep there has a line you can copy. With `favorite: random`, the sheep you have met take turns, a different one every day. If you name one you haven't met yet, the newest sheep stays until it arrives.
 
 ## Grass
 
@@ -200,7 +210,7 @@ All of them are optional. Put them under `with:`.
 | `picture` | `sheep` | What to draw: `sheep`, `grass` or `both` |
 | `style` | `classic` | Which sheep to draw: `classic`, `pixel` or `felt` |
 | `background` | `random` | Background for `pixel` and `felt`: `random` (a new one every day), `field`, `ranch`, `hill` or `pond` |
-| `favorite` | The newest sheep | Which sheep you have met to show in `pixel` and `felt`, such as `toasty loaf` |
+| `favorite` | The newest sheep | Which sheep you have met to show in `pixel` and `felt`, such as `toasty loaf`, or `random` for a different one every day |
 | `name` | `username` | Name on the tag, only in `classic`. Long names wrap to two lines, and from 25 characters they are cut short |
 | `timezone` | `UTC` | Time zone that decides what "today" is |
 | `color` | `navy` | Color of the clothes: `green`, `mustard`, `navy`, `pink`, `purple` or `sky` |

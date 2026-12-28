@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { FLOCK, ODDS, SHAPES, WOOLS, breedName, flockOf } from '../src/flock.ts';
+import { describe, expect, test } from 'vitest';
+import { FLOCK, ODDS, SHAPES, WOOLS, breedName, flockOf, shownOn } from '../src/flock.ts';
 
 const sum = (numbers: number[]) => numbers.reduce((a, b) => a + b, 0);
 
@@ -52,5 +52,23 @@ test('2만 명을 뽑으면 첫 양은 확률대로, 둘째 양은 만난 양을
   expected.forEach((want, n) => {
     const got = share(met.map((two) => [breedName(two[n]!), 1 / total]));
     for (const [name, part] of want) expect(Math.abs((got.get(name) ?? 0) - part), `${n} ${name}`).toBeLessThan(0.012);
+  });
+});
+
+describe('날마다 바뀌는 대표 양', () => {
+  const dates = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10));
+
+  test.each([1, 2, 3, 4, 7, 15, 20])('%i번째까지 만났으면 만난 양만 나오고, 고르게 돌아간다', (count) => {
+    const flock = flockOf('munwalk', count);
+    const met = new Set(flock);
+    const shown = dates.map((date) => shownOn(flock, 'random', 'munwalk', date));
+    expect(new Set(shown)).toEqual(met);
+    for (const breed of met) expect(shown.filter((b) => b === breed).length).toBeGreaterThanOrEqual(Math.floor(400 / met.size) - 1);
+    if (met.size > 1) expect(shown.some((breed, i) => breed === shown[i + 1])).toBe(false);
+  });
+
+  test('같은 날에는 언제나 같다', () => {
+    const flock = flockOf('munwalk', 4);
+    expect(shownOn(flock, 'random', 'MunWalk', '2026-12-29')).toBe(shownOn(flock, 'random', 'munwalk', '2026-12-29'));
   });
 });

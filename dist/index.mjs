@@ -36004,6 +36004,7 @@ var Summary = class {
   }
 };
 var _summary = new Summary();
+var summary = _summary;
 
 // node_modules/@actions/core/lib/platform.js
 import os3 from "os";
@@ -36785,6 +36786,34 @@ async function commitAndPush(files, cwd) {
 // src/config.ts
 import { isAbsolute, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
 
+// src/hash.ts
+function hashOf(text) {
+  let hash = 2166136261;
+  for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
+  return hash >>> 0;
+}
+
+// src/daily.ts
+function dailyOf(items, username, today, nameOf) {
+  const day = Date.parse(`${today}T00:00:00Z`) / 864e5;
+  const at = day % items.length;
+  if (items.length < 3) return items[at];
+  const shuffled = (round3) => {
+    const rank = (item) => hashOf(`${username}/${round3}/${nameOf(item)}`);
+    return [...items].sort((a, b) => rank(a) - rank(b));
+  };
+  const round2 = Math.floor(day / items.length);
+  const order = shuffled(round2);
+  if (order[0] === shuffled(round2 - 1).at(-1)) order.splice(0, 2, order[1], order[0]);
+  return order[at];
+}
+
+// src/background.ts
+var BACKGROUNDS = ["field", "ranch", "hill", "pond"];
+function backgroundOn(username, today) {
+  return dailyOf(BACKGROUNDS, username, today, (background) => background);
+}
+
 // src/flock.ts
 var SHAPES = ["lump", "loaf", "noodle"];
 var WOOLS = ["milky", "smudgy", "toasty", "dusty", "inky"];
@@ -36794,11 +36823,6 @@ var ODDS = {
   noodle: { milky: 6, smudgy: 4, toasty: 2, dusty: 2, inky: 1 }
 };
 var FLOCK = SHAPES.flatMap((shape) => WOOLS.map((wool) => ({ shape, wool })));
-function hashOf(text) {
-  let hash = 2166136261;
-  for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
-  return hash >>> 0;
-}
 function scatter(hash) {
   let h = hash;
   h = Math.imul(h ^ h >>> 16, 2246822507);
@@ -36826,22 +36850,12 @@ function flockOf(username, count) {
   }
   return met;
 }
+function shownOn(flock, favorite, username, today) {
+  if (favorite === "random") return dailyOf([...new Set(flock)], username, today, breedName);
+  return flock.find((breed) => breed === favorite) ?? flock.at(-1);
+}
 function breedName({ shape, wool }) {
   return [wool, shape].map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
-}
-
-// src/background.ts
-var BACKGROUNDS = ["field", "ranch", "hill", "pond"];
-function shuffled(username, round2) {
-  const rank = (background) => hashOf(`${username}/${round2}/${background}`);
-  return [...BACKGROUNDS].sort((a, b) => rank(a) - rank(b));
-}
-function backgroundOn(username, today) {
-  const day = Date.parse(`${today}T00:00:00Z`) / 864e5;
-  const round2 = Math.floor(day / BACKGROUNDS.length);
-  const order = shuffled(username, round2);
-  if (order[0] === shuffled(username, round2 - 1).at(-1)) order.splice(0, 2, order[1], order[0]);
-  return order[day % BACKGROUNDS.length];
 }
 
 // src/styles/classic/render.ts
@@ -37054,7 +37068,7 @@ function readConfig(input, workspace) {
     picture,
     style,
     background: background ? oneOf("background", background, BACKGROUND_CHOICES) : null,
-    favorite: favorite ? breedOf(favorite) : null,
+    favorite: favorite ? favoriteOf(favorite) : null,
     color,
     dayFile,
     nightFile: beforeExtension(dayFile, "-dark"),
@@ -37069,10 +37083,11 @@ function oneOf(setting, value, choices) {
   if (!found) throw new Error(`${setting}: "${value}" is not a ${setting}. Choose one of ${choices.join(", ")}.`);
   return found;
 }
-function breedOf(name) {
+function favoriteOf(name) {
   const wanted = name.trim().split(/\s+/).join(" ").toLowerCase();
+  if (wanted === "random") return "random";
   const found = FLOCK.find((breed) => breedName(breed).toLowerCase() === wanted);
-  if (!found) throw new Error(`favorite: "${name}" is not a sheep. Choose one of ${FLOCK.map(breedName).join(", ")}.`);
+  if (!found) throw new Error(`favorite: "${name}" is not a sheep. Choose random or one of ${FLOCK.map(breedName).join(", ")}.`);
   return found;
 }
 function isColor(color) {
@@ -38056,8 +38071,7 @@ function draw(config, { state, clothes, rainbow }, flock, today, dir) {
     return { day: picture2(false), night: picture2(true), note: notes.join(" ") };
   }
   const { favorite } = config;
-  const chosen = flock.find((breed2) => breed2 === favorite);
-  const breed = chosen ?? flock.at(-1);
+  const breed = shownOn(flock, favorite, config.username, today);
   const wanted = config.background ?? "random";
   const background = wanted === "random" ? backgroundOn(config.username, today) : wanted;
   const scene = { ...look, breed, background };
@@ -38069,7 +38083,7 @@ function draw(config, { state, clothes, rainbow }, flock, today, dir) {
     const assets = loadAssets4(dir);
     picture = (night) => render4({ ...scene, common: commonOn(today), night }, assets);
   }
-  const waiting = favorite && !chosen ? ` You have not met ${breedName(favorite)} yet, so the newest sheep is here.` : "";
+  const waiting = favorite && favorite !== "random" && breed !== favorite ? ` You have not met ${breedName(favorite)} yet, so the newest sheep is here.` : "";
   return {
     day: picture(false),
     night: picture(true),
@@ -38133,6 +38147,22 @@ function markSince(svg, since) {
   return svg.replace("<svg ", `<svg data-since="${since}" `);
 }
 
+// src/summary.ts
+function metList({ style, picture, favorite, username }, flock, today) {
+  const canChoose = picture !== "grass" && style !== "classic";
+  if (!canChoose && picture === "sheep") return null;
+  const met = [...new Set(flock)];
+  const title = `### Sheep you have met (${met.length} of ${FLOCK.length})`;
+  if (!canChoose) return [title, "", ...met.map((breed) => `- ${breedName(breed)}`), ""].join("\n");
+  const shown = shownOn(flock, favorite, username, today);
+  const rows = met.map((breed) => {
+    const name = breedName(breed);
+    return `| ${name}${breed === shown ? " (in the picture now)" : ""} | \`favorite: ${name.toLowerCase()}\` |`;
+  });
+  rows.push("| A different one every day | `favorite: random` |");
+  return [title, "", "| Sheep | Copy this line |", "|---|---|", ...rows, "", "Paste one under `with:` in your workflow file.", ""].join("\n");
+}
+
 // src/main.ts
 async function run() {
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
@@ -38159,6 +38189,8 @@ async function run() {
   notice(
     `${today}: ${sheep.state}, wearing ${sheep.clothes.join(", ") || "nothing"}. Grass eaten since ${since}: ${eatenBy(days, today, since)}, wool: ${sheep.wool}. Sheep met: ${[...new Set(flock.map(breedName))].join(", ")}. Days since the last commit: ${restDays(days, today) ?? "over a year"}. ${notes.join(" ")}`
   );
+  const list = metList(config, flock, today);
+  if (list && process.env.GITHUB_STEP_SUMMARY) await summary.addRaw(list).write();
   for (const { file, svg } of pictures) {
     const path4 = join7(workspace, file);
     mkdirSync(dirname3(path4), { recursive: true });

@@ -9,6 +9,7 @@ import { breedName, flockOf } from './flock.ts';
 import { fetchContributions } from './github.ts';
 import { eatenBy, restDays, sheepOn, todayIn } from './sheep.ts';
 import { markSince, sinceFrom } from './since.ts';
+import { metList } from './summary.ts';
 
 async function run(): Promise<void> {
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
@@ -44,6 +45,10 @@ async function run(): Promise<void> {
       `Grass eaten since ${since}: ${eatenBy(days, today, since)}, wool: ${sheep.wool}. ` +
       `Sheep met: ${[...new Set(flock.map(breedName))].join(', ')}. Days since the last commit: ${restDays(days, today) ?? 'over a year'}. ${notes.join(' ')}`,
   );
+
+  const list = metList(config, flock, today);
+  // 이 자리는 GitHub Actions에서 돌 때만 있다
+  if (list && process.env.GITHUB_STEP_SUMMARY) await core.summary.addRaw(list).write();
 
   for (const { file, svg } of pictures) {
     const path = join(workspace, file);
