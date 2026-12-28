@@ -1,12 +1,19 @@
 // 설정 읽고 검사 (SPEC 5). 틀리면 어떤 설정이 왜 틀렸는지 알려준다
 import { isAbsolute, relative, resolve, sep } from 'node:path';
 import type { Font } from 'opentype.js';
-import { COLORS, type Color } from './render.ts';
+import { BACKGROUNDS, type Background } from './background.ts';
+import { COLORS, type Color } from './styles/classic/render.ts';
+
+export const STYLES = ['classic', 'felt'] as const;
+export type Style = (typeof STYLES)[number];
 
 export interface Config {
   username: string;
   name: string;
   timezone: string;
+  style: Style;
+  /** 안 적으면 null */
+  background: Background | 'random' | null;
   color: Color;
   /** 저장소 기준 경로. 낮과 밤 */
   dayFile: string;
@@ -15,6 +22,7 @@ export interface Config {
 }
 
 const CHOICES: readonly string[] = COLORS.filter((c) => c !== 'rainbow');
+const BACKGROUND_CHOICES = ['random', ...BACKGROUNDS] as const;
 
 export function readConfig(input: (name: string) => string, workspace: string): Config {
   const username = input('username');
@@ -28,6 +36,9 @@ export function readConfig(input: (name: string) => string, workspace: string): 
   } catch {
     throw new Error(`timezone: "${timezone}" is not a time zone. Use a name such as Asia/Seoul or UTC.`);
   }
+
+  const style = oneOf('style', input('style') || 'classic', STYLES);
+  const background = input('background');
 
   const color = input('color') || 'navy';
   if (!isColor(color)) {
@@ -43,11 +54,19 @@ export function readConfig(input: (name: string) => string, workspace: string): 
     username,
     name: input('name') || username,
     timezone,
+    style,
+    background: background ? oneOf('background', background, BACKGROUND_CHOICES) : null,
     color,
     dayFile,
     nightFile: dayFile.replace(/\.svg$/i, (extension) => `-dark${extension}`),
     token,
   };
+}
+
+function oneOf<T extends string>(setting: string, value: string, choices: readonly T[]): T {
+  const found = choices.find((choice) => choice === value);
+  if (!found) throw new Error(`${setting}: "${value}" is not a ${setting}. Choose one of ${choices.join(', ')}.`);
+  return found;
 }
 
 function isColor(color: string): color is Color {

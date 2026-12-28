@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { loadAssets } from '../src/assets.ts';
-import { COLORS, type Scene, TAG_ROOM, bubbleSpan, inkHeight, nameFontSize, nameLetters, nameLines, render } from '../src/render.ts';
+import { loadAssets } from '../src/styles/classic/assets.ts';
+import { COLORS, type Scene, TAG_ROOM, bubbleSpan, inkHeight, nameFontSize, nameLetters, nameLines, render } from '../src/styles/classic/render.ts';
 import { CLOTHES, STATES } from '../src/sheep.ts';
 
 const root = join(import.meta.dirname, '..');

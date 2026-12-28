@@ -35,6 +35,35 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 잔�
 
 쉬어도 옷은 뺏지 않아요. **털과 옷은 매년 1월 1일에 0부터 다시 시작해요.**
 
+## 양 고르기
+
+`style`로 양을 골라요. 상태와 옷 규칙은 둘 다 같아요.
+
+| `style` | 나오는 양 |
+|---|---|
+| `classic` | 이름표를 걸고 들판에 서 있는 양이에요. 안 적으면 이 양이 나와요 |
+| `felt` | 돌아다니며 풀을 뜯고 노는 펠트 양 15마리 중 하나예요. 아이디로 정해져서 언제나 같은 양이 나와요 |
+
+펠트는 배경이 네 가지예요. `background`로 고르고, 안 적으면 날마다 바뀌어요.
+
+<table>
+<tr>
+<td width="50%"><code>field</code> (들판)<br><img src="docs/images/felt-field.svg" alt="들판에 있는 네모난 갈색 펠트 양" width="100%"></td>
+<td width="50%"><code>ranch</code> (목장)<br><img src="docs/images/felt-ranch.svg" alt="목장에 있는 얼굴이 까만 동그란 펠트 양" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><code>hill</code> (언덕)<br><img src="docs/images/felt-hill.svg" alt="언덕 앞에 있는 목이 긴 펠트 양" width="100%"></td>
+<td width="50%"><code>pond</code> (연못가)<br><img src="docs/images/felt-pond.svg" alt="연못가에 있는 까맣고 동그란 펠트 양" width="100%"></td>
+</tr>
+</table>
+
+```yaml
+- uses: munwalk/git-baack@v1
+  with:
+    style: felt
+    background: ranch
+```
+
 ## 설치 방법
 
 1. 내 아이디와 이름이 같은 공개 저장소(`아이디/아이디`)를 열어요. 없으면 [새로 만들어요](https://docs.github.com/ko/account-and-profile/how-tos/profile-customization/managing-your-profile-readme).
@@ -77,7 +106,9 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 잔�
 | 이름 | 기본값 | 설명 |
 |---|---|---|
 | `username` | 저장소 주인 | 누구의 기여를 볼지 |
-| `name` | `username` | 이름표에 적을 이름. 길면 두 줄로 나누고, 25자부터는 줄여요 |
+| `style` | `classic` | 양 버전. `classic`, `felt` 중 하나 |
+| `background` | `random` | 펠트 배경. `random`(날마다 바뀜), `field`, `ranch`, `hill`, `pond` 중 하나 |
+| `name` | `username` | 이름표에 적을 이름. `classic`에서만 보여요. 길면 두 줄로 나누고, 25자부터는 줄여요 |
 | `timezone` | `UTC` | 오늘을 정하는 시간대 |
 | `color` | `navy` | 옷 색. `green`, `mustard`, `navy`, `pink`, `purple`, `sky` 중 하나 |
 | `output` | `sheep.svg` | 낮 그림을 저장할 위치. 밤 그림은 확장자 앞에 `-dark`가 붙어요 |
