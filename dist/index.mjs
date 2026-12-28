@@ -36960,7 +36960,7 @@ function render(scene, assets) {
   const box = `x="${x}" y="${y}" width="${size}" height="${size}"`;
   const time = night ? "night" : "day";
   const webp = (path4) => `data:image/webp;base64,${assets.image(path4)}`;
-  const worn = ["socks", "scarf", "hat"].filter((c) => clothes.includes(c)).map((c) => `<image ${box} href="${webp(`items/${state}/${c}_${color}.webp`)}"/>
+  const worn = ["socks", "hat"].filter((c) => clothes.includes(c)).map((c) => `<image ${box} href="${webp(`items/${state}/${c}_${color}.webp`)}"/>
 `).join("");
   const dim = night ? `<filter id="n" filterUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB"><feComponentTransfer>${DIM}</feComponentTransfer></filter>` : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}" role="img" aria-labelledby="t">
@@ -37063,9 +37063,9 @@ async function fetchContributions(username, token) {
 }
 
 // src/sheep.ts
-var CLOTHES = ["hat", "socks", "scarf"];
+var CLOTHES = ["hat", "socks"];
 var DAYS_PER_WOOL = 7;
-var WOOL_FOR = { hat: 1, socks: 3, scarf: 6 };
+var WOOL_FOR = { hat: 1, socks: 3 };
 var WOOL_FOR_RAINBOW = 26;
 function todayIn(timezone, now) {
   const parts = new Intl.DateTimeFormat("en-US", {

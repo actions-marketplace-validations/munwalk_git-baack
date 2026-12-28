@@ -3,7 +3,7 @@
 export const STATES = ['fluffy', 'dusty', 'dirty', 'shorn', 'sulky'] as const;
 export type State = (typeof STATES)[number];
 
-export const CLOTHES = ['hat', 'socks', 'scarf'] as const;
+export const CLOTHES = ['hat', 'socks'] as const;
 export type Clothing = (typeof CLOTHES)[number];
 
 export interface ContributionDay {
@@ -21,7 +21,7 @@ export interface Sheep {
 }
 
 const DAYS_PER_WOOL = 7;
-const WOOL_FOR: Record<Clothing, number> = { hat: 1, socks: 3, scarf: 6 };
+const WOOL_FOR: Record<Clothing, number> = { hat: 1, socks: 3 };
 const WOOL_FOR_RAINBOW = 26;
 
 /** 그 시간대의 오늘 */

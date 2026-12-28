@@ -47,7 +47,7 @@ const dayAndNight = (clothes: Scene['clothes']) =>
 
 const sections = [
   section('bare', '옷 없이', 'two', dayAndNight([])),
-  section('dressed', '옷 3개 다 입고', 'two', dayAndNight(CLOTHES)),
+  section('dressed', '옷 다 입고', 'two', dayAndNight(CLOTHES)),
   section('colors', '옷 색 7개', 'two', COLORS.map((color) => card(color, img({ color, clothes: CLOTHES })))),
   section(
     'names',

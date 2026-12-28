@@ -215,8 +215,8 @@ export function render(scene: Scene, assets: Assets): string {
   const time = night ? 'night' : 'day';
   const webp = (path: string) => `data:image/webp;base64,${assets.image(path)}`;
 
-  // 겹치는 순서: 양말 → 목도리 → 모자
-  const worn = (['socks', 'scarf', 'hat'] as const)
+  // 겹치는 순서: 양말 → 모자
+  const worn = (['socks', 'hat'] as const)
     .filter((c) => clothes.includes(c))
     .map((c) => `<image ${box} href="${webp(`items/${state}/${c}_${color}.webp`)}"/>\n`)
     .join('');

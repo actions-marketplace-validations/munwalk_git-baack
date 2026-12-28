@@ -56,10 +56,8 @@ describe('털과 옷', () => {
     [8, 'fluffy', 1, ['hat'], false],
     [20, 'fluffy', 2, ['hat'], false],
     [21, 'shorn', 3, ['hat', 'socks'], false],
-    [41, 'fluffy', 5, ['hat', 'socks'], false],
-    [42, 'shorn', 6, ['hat', 'socks', 'scarf'], false],
-    [181, 'fluffy', 25, ['hat', 'socks', 'scarf'], false],
-    [182, 'shorn', 26, ['hat', 'socks', 'scarf'], true],
+    [181, 'fluffy', 25, ['hat', 'socks'], false],
+    [182, 'shorn', 26, ['hat', 'socks'], true],
   ])('커밋한 날 %i일', (n, state, wool, clothes, rainbow) => {
     expect(sheepOn(streak(today, n), today)).toEqual({ state, wool, clothes, rainbow });
   });
@@ -80,7 +78,7 @@ describe('해가 바뀔 때', () => {
   const days = streak('2026-12-31', 42);
 
   test('12월 31일에는 옷이 다 있다', () => {
-    expect(sheepOn(days, '2026-12-31').clothes).toEqual(['hat', 'socks', 'scarf']);
+    expect(sheepOn(days, '2026-12-31').clothes).toEqual(['hat', 'socks']);
   });
 
   test('1월 1일에는 털과 옷이 0부터, 쉰 날은 이어진다', () => {
