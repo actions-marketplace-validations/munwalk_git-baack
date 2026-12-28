@@ -116,15 +116,15 @@ describe.concurrent('액션 전체', () => {
     expect(await remoteLog(dir)).toHaveLength(2);
   }, SLOW);
 
-  test('고른 버전과 배경으로 그린다', async ({ expect }) => {
-    const { work } = copyRepo('felt');
+  test.for(['pixel', 'felt'])('고른 버전과 배경으로 그린다: %s', { timeout: SLOW }, async (style, { expect }) => {
+    const { work } = copyRepo(style);
     const breed = breedName(flockOf('munwalk', new Date().toISOString().slice(0, 4), 1)[0]!);
-    const { code, output } = await runAction(work, committedToday, { INPUT_STYLE: 'felt', INPUT_BACKGROUND: 'pond' });
+    const { code, output } = await runAction(work, committedToday, { INPUT_STYLE: style, INPUT_BACKGROUND: 'pond' });
     expect(code).toBe(0);
-    expect(output).toContain(`${breed}, background: pond.`);
+    expect(output).toContain(`Style: ${style}. ${breed}, background: pond.`);
     expect(readFileSync(join(work, 'sheep.svg'), 'utf8')).toContain(`git-baack: ${breed}, fluffy (day)`);
     expect(readFileSync(join(work, 'sheep-dark.svg'), 'utf8')).toContain(`git-baack: ${breed}, fluffy (night)`);
-  }, SLOW);
+  });
 
   test.for([
     ['grass', ['sheep-grass-dark.svg', 'sheep-grass.svg']],

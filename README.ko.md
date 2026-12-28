@@ -37,14 +37,30 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 잔�
 
 ## 양 고르기
 
-`style`로 양을 골라요. 상태와 옷 규칙은 둘 다 같아요.
+`style`로 양을 골라요. 상태와 옷 규칙은 모두 같아요.
 
 | `style` | 나오는 양 |
 |---|---|
 | `classic` | 이름표를 걸고 들판에 서 있는 양이에요. 안 적으면 이 양이 나와요 |
+| `pixel` | 점으로 그린 도트 양 15마리 중 하나예요. 건초에 올라가고, 언덕을 구르고, 물고기에 놀라고, 배경마다 하는 행동이 달라요. 아이디로 정해져서 언제나 같은 양이 나와요 |
 | `felt` | 돌아다니며 풀을 뜯고 노는 펠트 양 15마리 중 하나예요. 아이디로 정해져서 언제나 같은 양이 나와요 |
 
-펠트는 배경이 네 가지예요. `background`로 고르고, 안 적으면 날마다 바뀌어요.
+`pixel`과 `felt`는 배경이 네 가지예요. `background`로 고르고, 안 적으면 날마다 바뀌어요.
+
+`pixel`
+
+<table>
+<tr>
+<td width="50%"><code>field</code> (들판)<br><img src="docs/images/pixel-field.svg" alt="들판에 있는 네모난 갈색 도트 양" width="100%"></td>
+<td width="50%"><code>ranch</code> (목장)<br><img src="docs/images/pixel-ranch.svg" alt="목장에 있는 얼굴이 까만 동그란 도트 양" width="100%"></td>
+</tr>
+<tr>
+<td width="50%"><code>hill</code> (언덕)<br><img src="docs/images/pixel-hill.svg" alt="언덕 앞에 있는 목이 긴 도트 양" width="100%"></td>
+<td width="50%"><code>pond</code> (연못가)<br><img src="docs/images/pixel-pond.svg" alt="연못가에 있는 까맣고 동그란 도트 양" width="100%"></td>
+</tr>
+</table>
+
+`felt`
 
 <table>
 <tr>
@@ -106,8 +122,8 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 잔�
 | 이름 | 기본값 | 설명 |
 |---|---|---|
 | `username` | 저장소 주인 | 누구의 기여를 볼지 |
-| `style` | `classic` | 양 버전. `classic`, `felt` 중 하나 |
-| `background` | `random` | 펠트 배경. `random`(날마다 바뀜), `field`, `ranch`, `hill`, `pond` 중 하나 |
+| `style` | `classic` | 양 버전. `classic`, `pixel`, `felt` 중 하나 |
+| `background` | `random` | 도트와 펠트의 배경. `random`(날마다 바뀜), `field`, `ranch`, `hill`, `pond` 중 하나 |
 | `name` | `username` | 이름표에 적을 이름. `classic`에서만 보여요. 길면 두 줄로 나누고, 25자부터는 줄여요 |
 | `timezone` | `UTC` | 오늘을 정하는 시간대 |
 | `color` | `navy` | 옷 색. `green`, `mustard`, `navy`, `pink`, `purple`, `sky` 중 하나 |

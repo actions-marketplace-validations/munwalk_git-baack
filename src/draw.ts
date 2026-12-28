@@ -7,6 +7,8 @@ import * as grass from './grass/render.ts';
 import type { ContributionDay, Sheep } from './sheep.ts';
 import * as classic from './styles/classic/render.ts';
 import { loadAssets as loadClassic } from './styles/classic/assets.ts';
+import * as pixel from './styles/pixel/render.ts';
+import { loadAssets as loadPixel } from './styles/pixel/assets.ts';
 import * as felt from './styles/felt/render.ts';
 import { loadAssets as loadFelt } from './styles/felt/assets.ts';
 
@@ -33,10 +35,16 @@ export function draw(config: Wanted, { state, clothes, rainbow, met }: Sheep, to
   const breed = flockOf(config.username, today.slice(0, 4), met).at(-1)!;
   const wanted = config.background ?? 'random';
   const background: Background = wanted === 'random' ? backgroundOn(config.username, today) : wanted;
-  const assets = loadFelt(dir);
-  const picture = (night: boolean) =>
-    felt.render({ ...look, breed, background, common: felt.commonOn(today), night }, assets);
-  return { day: picture(false), night: picture(true), note: `Style: felt. ${breedName(breed)}, background: ${background}.` };
+  const scene = { ...look, breed, background };
+  let picture: (night: boolean) => string;
+  if (config.style === 'pixel') {
+    const assets = loadPixel(dir);
+    picture = (night) => pixel.render({ ...scene, night }, assets);
+  } else {
+    const assets = loadFelt(dir);
+    picture = (night) => felt.render({ ...scene, common: felt.commonOn(today), night }, assets);
+  }
+  return { day: picture(false), night: picture(true), note: `Style: ${config.style}. ${breedName(breed)}, background: ${background}.` };
 }
 
 /** 잔디밭. 양은 언제나 도트이고, 목장의 양과 같은 양이 같은 순서로 나온다 */

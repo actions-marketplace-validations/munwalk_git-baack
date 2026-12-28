@@ -7,7 +7,7 @@ import { COLORS, type Color } from './styles/classic/render.ts';
 export const PICTURES = ['sheep', 'grass', 'both'] as const;
 export type Picture = (typeof PICTURES)[number];
 
-export const STYLES = ['classic', 'felt'] as const;
+export const STYLES = ['classic', 'pixel', 'felt'] as const;
 export type Style = (typeof STYLES)[number];
 
 export interface Config {

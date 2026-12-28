@@ -36,7 +36,7 @@ test('양 버전과 배경을 고른다', () => {
 });
 
 test('잘못 적으면 쓸 수 있는 이름을 알려준다', () => {
-  expect(() => read({ style: 'flet' })).toThrow('style: "flet" is not a style. Choose one of classic, felt.');
+  expect(() => read({ style: 'flet' })).toThrow('style: "flet" is not a style. Choose one of classic, pixel, felt.');
   expect(() => read({ background: 'beach' })).toThrow('Choose one of random, field, ranch, hill, pond.');
 });
 
@@ -55,7 +55,7 @@ describe('잘못된 값은 어떤 설정인지 알려준다', () => {
     ['username', 'a b'],
     ['timezone', 'Seoul/Asia'],
     ['style', 'flet'],
-    ['style', 'pixel'],
+    ['style', 'Pixel'],
     ['background', 'beach'],
     ['picture', 'lawn'],
     ['color', 'red'],

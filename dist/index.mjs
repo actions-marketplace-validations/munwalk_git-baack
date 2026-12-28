@@ -1203,19 +1203,19 @@ var require_util = __commonJS({
       let key;
       let val;
       let kLen = 0;
-      for (let n3 = 0; n3 < headers.length; n3 += 2) {
-        key = headers[n3];
-        val = headers[n3 + 1];
+      for (let n4 = 0; n4 < headers.length; n4 += 2) {
+        key = headers[n4];
+        val = headers[n4 + 1];
         typeof key !== "string" && (key = key.toString());
         typeof val !== "string" && (val = val.toString("utf8"));
         kLen = key.length;
         if (kLen === 14 && key[7] === "-" && (key === "content-length" || key.toLowerCase() === "content-length")) {
           hasContentLength = true;
         } else if (kLen === 19 && key[7] === "-" && (key === "content-disposition" || key.toLowerCase() === "content-disposition")) {
-          contentDispositionIdx = n3 + 1;
+          contentDispositionIdx = n4 + 1;
         }
-        ret[n3] = key;
-        ret[n3 + 1] = val;
+        ret[n4] = key;
+        ret[n4 + 1] = val;
       }
       if (hasContentLength && contentDispositionIdx !== -1) {
         ret[contentDispositionIdx] = Buffer.from(ret[contentDispositionIdx]).toString("latin1");
@@ -3791,9 +3791,9 @@ var require_webidl = __commonJS({
       }
       return x;
     };
-    webidl.util.IntegerPart = function(n3) {
-      const r = Math.floor(Math.abs(n3));
-      if (n3 < 0) {
+    webidl.util.IntegerPart = function(n4) {
+      const r = Math.floor(Math.abs(n4));
+      if (n4 < 0) {
         return -1 * r;
       }
       return r;
@@ -4965,12 +4965,12 @@ var require_file = __commonJS({
     var { webidl } = require_webidl();
     var FileLike = class _FileLike {
       constructor(blobLike, fileName, options = {}) {
-        const n3 = fileName;
+        const n4 = fileName;
         const t = options.type;
         const d = options.lastModified ?? Date.now();
         this[kState] = {
           blobLike,
-          name: n3,
+          name: n4,
           type: t,
           lastModified: d
         };
@@ -6567,9 +6567,9 @@ upgrade: ${upgrade}\r
         header += "connection: close\r\n";
       }
       if (Array.isArray(headers)) {
-        for (let n3 = 0; n3 < headers.length; n3 += 2) {
-          const key = headers[n3 + 0];
-          const val = headers[n3 + 1];
+        for (let n4 = 0; n4 < headers.length; n4 += 2) {
+          const key = headers[n4 + 0];
+          const val = headers[n4 + 1];
           if (Array.isArray(val)) {
             for (let i = 0; i < val.length; i++) {
               header += `${key}: ${val[i]}\r
@@ -7085,9 +7085,9 @@ var require_client_h2 = __commonJS({
         return false;
       }
       const headers = {};
-      for (let n3 = 0; n3 < reqHeaders.length; n3 += 2) {
-        const key = reqHeaders[n3 + 0];
-        const val = reqHeaders[n3 + 1];
+      for (let n4 = 0; n4 < reqHeaders.length; n4 += 2) {
+        const key = reqHeaders[n4 + 0];
+        const val = reqHeaders[n4 + 1];
         if (Array.isArray(val)) {
           for (let i = 0; i < val.length; i++) {
             if (headers[key]) {
@@ -9668,8 +9668,8 @@ var require_readable = __commonJS({
       if (state.bufferIndex) {
         const start = state.bufferIndex;
         const end = state.buffer.length;
-        for (let n3 = start; n3 < end; n3++) {
-          consumePush(consume2, state.buffer[n3]);
+        for (let n4 = start; n4 < end; n4++) {
+          consumePush(consume2, state.buffer[n4]);
         }
       } else {
         for (const chunk of state.buffer) {
@@ -17714,34 +17714,34 @@ var require_receiver = __commonJS({
        * @param {number} n
        * @returns {Buffer}
        */
-      consume(n3) {
-        if (n3 > this.#byteOffset) {
+      consume(n4) {
+        if (n4 > this.#byteOffset) {
           throw new Error("Called consume() before buffers satiated.");
-        } else if (n3 === 0) {
+        } else if (n4 === 0) {
           return emptyBuffer;
         }
-        if (this.#buffers[0].length === n3) {
+        if (this.#buffers[0].length === n4) {
           this.#byteOffset -= this.#buffers[0].length;
           return this.#buffers.shift();
         }
-        const buffer = Buffer.allocUnsafe(n3);
+        const buffer = Buffer.allocUnsafe(n4);
         let offset = 0;
-        while (offset !== n3) {
+        while (offset !== n4) {
           const next = this.#buffers[0];
           const { length } = next;
-          if (length + offset === n3) {
+          if (length + offset === n4) {
             buffer.set(this.#buffers.shift(), offset);
             break;
-          } else if (length + offset > n3) {
-            buffer.set(next.subarray(0, n3 - offset), offset);
-            this.#buffers[0] = next.subarray(n3 - offset);
+          } else if (length + offset > n4) {
+            buffer.set(next.subarray(0, n4 - offset), offset);
+            this.#buffers[0] = next.subarray(n4 - offset);
             break;
           } else {
             buffer.set(this.#buffers.shift(), offset);
             offset += next.length;
           }
         }
-        this.#byteOffset -= n3;
+        this.#byteOffset -= n4;
         return buffer;
       }
       writeFragments(fragment) {
@@ -21417,7 +21417,7 @@ var require_opentype = __commonJS({
         };
         const bitCount = (entryFormat & masks.INNER_INDEX_BIT_COUNT_MASK) + 1;
         const entrySize = ((entryFormat & masks.MAP_ENTRY_SIZE_MASK) >> 4) + 1;
-        for (let n3 = 0; n3 < mapCount; n3++) {
+        for (let n4 = 0; n4 < mapCount; n4++) {
           let entry;
           if (entrySize === 1) {
             entry = this.parseByte();
@@ -25335,12 +25335,12 @@ var require_opentype = __commonJS({
       }
       if (typeof Symbol !== "undefined" && Symbol.iterator) {
         GlyphSet.prototype[Symbol.iterator] = function() {
-          let n3 = -1;
+          let n4 = -1;
           return {
             next: (function() {
-              n3++;
-              const done = n3 >= this.length - 1;
-              return { value: this.get(n3), done };
+              n4++;
+              const done = n4 >= this.length - 1;
+              return { value: this.get(n4), done };
             }).bind(this)
           };
         };
@@ -26183,13 +26183,13 @@ var require_opentype = __commonJS({
                 if (!blendVector) {
                   blendVector = font.variation && coords && font.variation.process.getBlendVector(vstore, vsindex, coords);
                 }
-                var n3 = stack.pop();
+                var n4 = stack.pop();
                 var axisCount = blendVector ? blendVector.length : vstore.itemVariationSubtables[vsindex].regionIndexes.length;
-                var deltaSetCount = n3 * axisCount;
+                var deltaSetCount = n4 * axisCount;
                 var delta = stack.length - deltaSetCount;
-                var deltaSetIndex = delta - n3;
+                var deltaSetIndex = delta - n4;
                 if (blendVector) {
-                  for (let i2 = 0; i2 < n3; i2++) {
+                  for (let i2 = 0; i2 < n4; i2++) {
                     var sum = stack[deltaSetIndex + i2];
                     for (let j = 0; j < axisCount; j++) {
                       sum += blendVector[j] * stack[delta++];
@@ -27845,14 +27845,14 @@ var require_opentype = __commonJS({
         ]);
       }
       var colr_default = { parse: parseColrTable, make: makeColrTable };
-      function makeFvarAxis(n3, axis) {
+      function makeFvarAxis(n4, axis) {
         return [
-          { name: "tag_" + n3, type: "TAG", value: axis.tag },
-          { name: "minValue_" + n3, type: "FIXED", value: axis.minValue << 16 },
-          { name: "defaultValue_" + n3, type: "FIXED", value: axis.defaultValue << 16 },
-          { name: "maxValue_" + n3, type: "FIXED", value: axis.maxValue << 16 },
-          { name: "flags_" + n3, type: "USHORT", value: 0 },
-          { name: "nameID_" + n3, type: "USHORT", value: axis.axisNameID }
+          { name: "tag_" + n4, type: "TAG", value: axis.tag },
+          { name: "minValue_" + n4, type: "FIXED", value: axis.minValue << 16 },
+          { name: "defaultValue_" + n4, type: "FIXED", value: axis.defaultValue << 16 },
+          { name: "maxValue_" + n4, type: "FIXED", value: axis.maxValue << 16 },
+          { name: "flags_" + n4, type: "USHORT", value: 0 },
+          { name: "nameID_" + n4, type: "USHORT", value: axis.axisNameID }
         ];
       }
       function parseFvarAxis(data, start, names) {
@@ -27868,15 +27868,15 @@ var require_opentype = __commonJS({
         axis.name = getNameByID(names, axisNameID);
         return axis;
       }
-      function makeFvarInstance(n3, inst, axes, optionalFields = {}) {
+      function makeFvarInstance(n4, inst, axes, optionalFields = {}) {
         const fields = [
-          { name: "nameID_" + n3, type: "USHORT", value: inst.subfamilyNameID },
-          { name: "flags_" + n3, type: "USHORT", value: 0 }
+          { name: "nameID_" + n4, type: "USHORT", value: inst.subfamilyNameID },
+          { name: "flags_" + n4, type: "USHORT", value: 0 }
         ];
         for (let i = 0; i < axes.length; ++i) {
           const axisTag = axes[i].tag;
           fields.push({
-            name: "axis_" + n3 + " " + axisTag,
+            name: "axis_" + n4 + " " + axisTag,
             type: "FIXED",
             value: inst.coordinates[axisTag] << 16
           });
@@ -28072,64 +28072,64 @@ var require_opentype = __commonJS({
         };
       }
       var axisValueMakers = new Array(5);
-      axisValueMakers[1] = function axisValueMaker1(n3, table) {
+      axisValueMakers[1] = function axisValueMaker1(n4, table) {
         return [
-          { name: `format${n3}`, type: "USHORT", value: 1 },
-          { name: `axisIndex${n3}`, type: "USHORT", value: table.axisIndex },
-          { name: `flags${n3}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n3}`, type: "USHORT", value: table.valueNameID },
-          { name: `value${n3}`, type: "FLOAT", value: table.value }
+          { name: `format${n4}`, type: "USHORT", value: 1 },
+          { name: `axisIndex${n4}`, type: "USHORT", value: table.axisIndex },
+          { name: `flags${n4}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n4}`, type: "USHORT", value: table.valueNameID },
+          { name: `value${n4}`, type: "FLOAT", value: table.value }
         ];
       };
-      axisValueMakers[2] = function axisValueMaker2(n3, table) {
+      axisValueMakers[2] = function axisValueMaker2(n4, table) {
         return [
-          { name: `format${n3}`, type: "USHORT", value: 2 },
-          { name: `axisIndex${n3}`, type: "USHORT", value: table.axisIndex },
-          { name: `flags${n3}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n3}`, type: "USHORT", value: table.valueNameID },
-          { name: `nominalValue${n3}`, type: "FLOAT", value: table.nominalValue },
-          { name: `rangeMinValue${n3}`, type: "FLOAT", value: table.rangeMinValue },
-          { name: `rangeMaxValue${n3}`, type: "FLOAT", value: table.rangeMaxValue }
+          { name: `format${n4}`, type: "USHORT", value: 2 },
+          { name: `axisIndex${n4}`, type: "USHORT", value: table.axisIndex },
+          { name: `flags${n4}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n4}`, type: "USHORT", value: table.valueNameID },
+          { name: `nominalValue${n4}`, type: "FLOAT", value: table.nominalValue },
+          { name: `rangeMinValue${n4}`, type: "FLOAT", value: table.rangeMinValue },
+          { name: `rangeMaxValue${n4}`, type: "FLOAT", value: table.rangeMaxValue }
         ];
       };
-      axisValueMakers[3] = function axisValueMaker3(n3, table) {
+      axisValueMakers[3] = function axisValueMaker3(n4, table) {
         return [
-          { name: `format${n3}`, type: "USHORT", value: 3 },
-          { name: `axisIndex${n3}`, type: "USHORT", value: table.axisIndex },
-          { name: `flags${n3}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n3}`, type: "USHORT", value: table.valueNameID },
-          { name: `value${n3}`, type: "FLOAT", value: table.value },
-          { name: `linkedValue${n3}`, type: "FLOAT", value: table.linkedValue }
+          { name: `format${n4}`, type: "USHORT", value: 3 },
+          { name: `axisIndex${n4}`, type: "USHORT", value: table.axisIndex },
+          { name: `flags${n4}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n4}`, type: "USHORT", value: table.valueNameID },
+          { name: `value${n4}`, type: "FLOAT", value: table.value },
+          { name: `linkedValue${n4}`, type: "FLOAT", value: table.linkedValue }
         ];
       };
-      axisValueMakers[4] = function axisValueMaker4(n3, table) {
+      axisValueMakers[4] = function axisValueMaker4(n4, table) {
         let returnFields = [
-          { name: `format${n3}`, type: "USHORT", value: 4 },
-          { name: `axisCount${n3}`, type: "USHORT", value: table.axisValues.length },
-          { name: `flags${n3}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n3}`, type: "USHORT", value: table.valueNameID }
+          { name: `format${n4}`, type: "USHORT", value: 4 },
+          { name: `axisCount${n4}`, type: "USHORT", value: table.axisValues.length },
+          { name: `flags${n4}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n4}`, type: "USHORT", value: table.valueNameID }
         ];
         for (let i = 0; i < table.axisValues.length; i++) {
           returnFields = returnFields.concat([
-            { name: `format${n3}axisIndex${i}`, type: "USHORT", value: table.axisValues[i].axisIndex },
-            { name: `format${n3}value${i}`, type: "FLOAT", value: table.axisValues[i].value }
+            { name: `format${n4}axisIndex${i}`, type: "USHORT", value: table.axisValues[i].axisIndex },
+            { name: `format${n4}value${i}`, type: "FLOAT", value: table.axisValues[i].value }
           ]);
         }
         return returnFields;
       };
-      function makeSTATAxisRecord(n3, axis) {
-        return new table_default.Record("axisRecord_" + n3, [
-          { name: "axisTag_" + n3, type: "TAG", value: axis.tag },
-          { name: "axisNameID_" + n3, type: "USHORT", value: axis.nameID },
-          { name: "axisOrdering_" + n3, type: "USHORT", value: axis.ordering }
+      function makeSTATAxisRecord(n4, axis) {
+        return new table_default.Record("axisRecord_" + n4, [
+          { name: "axisTag_" + n4, type: "TAG", value: axis.tag },
+          { name: "axisNameID_" + n4, type: "USHORT", value: axis.nameID },
+          { name: "axisOrdering_" + n4, type: "USHORT", value: axis.ordering }
         ]);
       }
-      function makeSTATValueTable(n3, tableData) {
+      function makeSTATValueTable(n4, tableData) {
         const valueTableFormat = tableData.format;
         const axisValueMaker = axisValueMakers[valueTableFormat];
         check_default.argument(axisValueMaker !== void 0, `Unknown axis value table format ${valueTableFormat}`);
-        const fields = axisValueMaker(n3, tableData);
-        return new table_default.Table("axisValueTable_" + n3, fields);
+        const fields = axisValueMaker(n4, tableData);
+        return new table_default.Table("axisValueTable_" + n4, fields);
       }
       function makeSTATTable(STAT) {
         const result = new table_default.Table("STAT", [
@@ -28166,19 +28166,19 @@ var require_opentype = __commonJS({
         return result;
       }
       var stat_default = { make: makeSTATTable, parse: parseSTATTable };
-      function makeAvarAxisValueMap(n3, axisValueMap) {
-        return new table_default.Record("axisValueMap_" + n3, [
-          { name: "fromCoordinate_" + n3, type: "F2DOT14", value: axisValueMap.fromCoordinate },
-          { name: "toCoordinate_" + n3, type: "F2DOT14", value: axisValueMap.toCoordinate }
+      function makeAvarAxisValueMap(n4, axisValueMap) {
+        return new table_default.Record("axisValueMap_" + n4, [
+          { name: "fromCoordinate_" + n4, type: "F2DOT14", value: axisValueMap.fromCoordinate },
+          { name: "toCoordinate_" + n4, type: "F2DOT14", value: axisValueMap.toCoordinate }
         ]);
       }
-      function makeAvarSegmentMap(n3, axis) {
-        const returnTable = new table_default.Record("segmentMap_" + n3, [
-          { name: "positionMapCount_" + n3, type: "USHORT", value: axis.axisValueMaps.length }
+      function makeAvarSegmentMap(n4, axis) {
+        const returnTable = new table_default.Record("segmentMap_" + n4, [
+          { name: "positionMapCount_" + n4, type: "USHORT", value: axis.axisValueMaps.length }
         ]);
         let axisValueMaps = [];
         for (let i = 0; i < axis.axisValueMaps.length; i++) {
-          const valueMap = makeAvarAxisValueMap(`${n3}_${i}`, axis.axisValueMaps[i]);
+          const valueMap = makeAvarAxisValueMap(`${n4}_${i}`, axis.axisValueMaps[i]);
           axisValueMaps = axisValueMaps.concat(valueMap.fields);
         }
         returnTable.fields = returnTable.fields.concat(axisValueMaps);
@@ -28599,8 +28599,8 @@ var require_opentype = __commonJS({
           postScriptName = englishFamilyName.replace(/\s/g, "") + "-" + englishStyleName;
         }
         const names = {};
-        for (let n3 in font.names) {
-          names[n3] = font.names[n3];
+        for (let n4 in font.names) {
+          names[n4] = font.names[n4];
         }
         names.unicode = names.unicode || {};
         names.macintosh = names.macintosh || {};
@@ -29063,11 +29063,11 @@ var require_opentype = __commonJS({
       };
       var position_default = Position;
       function arraysEqual(ar1, ar2) {
-        const n3 = ar1.length;
-        if (n3 !== ar2.length) {
+        const n4 = ar1.length;
+        if (n4 !== ar2.length) {
           return false;
         }
-        for (let i = 0; i < n3; i++) {
+        for (let i = 0; i < n4; i++) {
           if (ar1[i] !== ar2[i]) {
             return false;
           }
@@ -31565,10 +31565,10 @@ var require_opentype = __commonJS({
         if (false) console.log(state.step, "SRP2[]", state.rp2);
       }
       function SZP0(state) {
-        const n3 = state.stack.pop();
-        if (false) console.log(state.step, "SZP0[]", n3);
-        state.zp0 = n3;
-        switch (n3) {
+        const n4 = state.stack.pop();
+        if (false) console.log(state.step, "SZP0[]", n4);
+        state.zp0 = n4;
+        switch (n4) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z0 = state.tZone;
@@ -31581,10 +31581,10 @@ var require_opentype = __commonJS({
         }
       }
       function SZP1(state) {
-        const n3 = state.stack.pop();
-        if (false) console.log(state.step, "SZP1[]", n3);
-        state.zp1 = n3;
-        switch (n3) {
+        const n4 = state.stack.pop();
+        if (false) console.log(state.step, "SZP1[]", n4);
+        state.zp1 = n4;
+        switch (n4) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z1 = state.tZone;
@@ -31597,10 +31597,10 @@ var require_opentype = __commonJS({
         }
       }
       function SZP2(state) {
-        const n3 = state.stack.pop();
-        if (false) console.log(state.step, "SZP2[]", n3);
-        state.zp2 = n3;
-        switch (n3) {
+        const n4 = state.stack.pop();
+        if (false) console.log(state.step, "SZP2[]", n4);
+        state.zp2 = n4;
+        switch (n4) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z2 = state.tZone;
@@ -31613,10 +31613,10 @@ var require_opentype = __commonJS({
         }
       }
       function SZPS(state) {
-        const n3 = state.stack.pop();
-        if (false) console.log(state.step, "SZPS[]", n3);
-        state.zp0 = state.zp1 = state.zp2 = n3;
-        switch (n3) {
+        const n4 = state.stack.pop();
+        if (false) console.log(state.step, "SZPS[]", n4);
+        state.zp0 = state.zp1 = state.zp2 = n4;
+        switch (n4) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z0 = state.z1 = state.z2 = state.tZone;
@@ -31658,9 +31658,9 @@ var require_opentype = __commonJS({
         state.ip += o - 1;
       }
       function SCVTCI(state) {
-        const n3 = state.stack.pop();
-        if (false) console.log(state.step, "SCVTCI[]", n3);
-        state.cvCutIn = n3 / 64;
+        const n4 = state.stack.pop();
+        if (false) console.log(state.step, "SCVTCI[]", n4);
+        state.cvCutIn = n4 / 64;
       }
       function DUP(state) {
         const stack = state.stack;
@@ -31943,17 +31943,17 @@ var require_opentype = __commonJS({
       }
       function MIAP(round2, state) {
         const stack = state.stack;
-        const n3 = stack.pop();
+        const n4 = stack.pop();
         const pi = stack.pop();
         const p = state.z0[pi];
         const fv = state.fv;
         const pv = state.pv;
-        let cv = state.cvt[n3];
+        let cv = state.cvt[n4];
         if (false) {
           console.log(
             state.step,
             "MIAP[" + round2 + "]",
-            n3,
+            n4,
             "(",
             cv,
             ")",
@@ -31977,18 +31977,18 @@ var require_opentype = __commonJS({
         const prog = state.prog;
         let ip = state.ip;
         const stack = state.stack;
-        const n3 = prog[++ip];
-        if (false) console.log(state.step, "NPUSHB[]", n3);
-        for (let i = 0; i < n3; i++) stack.push(prog[++ip]);
+        const n4 = prog[++ip];
+        if (false) console.log(state.step, "NPUSHB[]", n4);
+        for (let i = 0; i < n4; i++) stack.push(prog[++ip]);
         state.ip = ip;
       }
       function NPUSHW(state) {
         let ip = state.ip;
         const prog = state.prog;
         const stack = state.stack;
-        const n3 = prog[++ip];
-        if (false) console.log(state.step, "NPUSHW[]", n3);
-        for (let i = 0; i < n3; i++) {
+        const n4 = prog[++ip];
+        if (false) console.log(state.step, "NPUSHW[]", n4);
+        for (let i = 0; i < n4; i++) {
           let w = prog[++ip] << 8 | prog[++ip];
           if (w & 32768) w = -((w ^ 65535) + 1);
           stack.push(w);
@@ -32094,15 +32094,15 @@ var require_opentype = __commonJS({
       }
       function ODD(state) {
         const stack = state.stack;
-        const n3 = stack.pop();
-        if (false) console.log(state.step, "ODD[]", n3);
-        stack.push(Math.trunc(n3) & 1 ? 1 : 0);
+        const n4 = stack.pop();
+        if (false) console.log(state.step, "ODD[]", n4);
+        stack.push(Math.trunc(n4) & 1 ? 1 : 0);
       }
       function EVEN(state) {
         const stack = state.stack;
-        const n3 = stack.pop();
-        if (false) console.log(state.step, "EVEN[]", n3);
-        stack.push(Math.trunc(n3) & 1 ? 0 : 1);
+        const n4 = stack.pop();
+        if (false) console.log(state.step, "EVEN[]", n4);
+        stack.push(Math.trunc(n4) & 1 ? 0 : 1);
       }
       function IF(state) {
         let test = state.stack.pop();
@@ -32138,15 +32138,15 @@ var require_opentype = __commonJS({
       }
       function DELTAP123(b, state) {
         const stack = state.stack;
-        const n3 = stack.pop();
+        const n4 = stack.pop();
         const fv = state.fv;
         const pv = state.pv;
         const ppem = state.ppem;
         const base = state.deltaBase + (b - 1) * 16;
         const ds = state.deltaShift;
         const z0 = state.z0;
-        if (false) console.log(state.step, "DELTAP[" + b + "]", n3, stack);
-        for (let i = 0; i < n3; i++) {
+        if (false) console.log(state.step, "DELTAP[" + b + "]", n4, stack);
+        for (let i = 0; i < n4; i++) {
           const pi = stack.pop();
           const arg = stack.pop();
           const appem = base + ((arg & 240) >> 4);
@@ -32160,15 +32160,15 @@ var require_opentype = __commonJS({
       }
       function SDB(state) {
         const stack = state.stack;
-        const n3 = stack.pop();
-        if (false) console.log(state.step, "SDB[]", n3);
-        state.deltaBase = n3;
+        const n4 = stack.pop();
+        if (false) console.log(state.step, "SDB[]", n4);
+        state.deltaBase = n4;
       }
       function SDS(state) {
         const stack = state.stack;
-        const n3 = stack.pop();
-        if (false) console.log(state.step, "SDS[]", n3);
-        state.deltaShift = Math.pow(0.5, n3);
+        const n4 = stack.pop();
+        if (false) console.log(state.step, "SDS[]", n4);
+        state.deltaShift = Math.pow(0.5, n4);
       }
       function ADD(state) {
         const stack = state.stack;
@@ -32200,33 +32200,33 @@ var require_opentype = __commonJS({
       }
       function ABS(state) {
         const stack = state.stack;
-        const n3 = stack.pop();
-        if (false) console.log(state.step, "ABS[]", n3);
-        stack.push(Math.abs(n3));
+        const n4 = stack.pop();
+        if (false) console.log(state.step, "ABS[]", n4);
+        stack.push(Math.abs(n4));
       }
       function NEG(state) {
         const stack = state.stack;
-        let n3 = stack.pop();
-        if (false) console.log(state.step, "NEG[]", n3);
-        stack.push(-n3);
+        let n4 = stack.pop();
+        if (false) console.log(state.step, "NEG[]", n4);
+        stack.push(-n4);
       }
       function FLOOR(state) {
         const stack = state.stack;
-        const n3 = stack.pop();
-        if (false) console.log(state.step, "FLOOR[]", n3);
-        stack.push(Math.floor(n3 / 64) * 64);
+        const n4 = stack.pop();
+        if (false) console.log(state.step, "FLOOR[]", n4);
+        stack.push(Math.floor(n4 / 64) * 64);
       }
       function CEILING(state) {
         const stack = state.stack;
-        const n3 = stack.pop();
-        if (false) console.log(state.step, "CEILING[]", n3);
-        stack.push(Math.ceil(n3 / 64) * 64);
+        const n4 = stack.pop();
+        if (false) console.log(state.step, "CEILING[]", n4);
+        stack.push(Math.ceil(n4 / 64) * 64);
       }
       function ROUND(dt, state) {
         const stack = state.stack;
-        const n3 = stack.pop();
+        const n4 = stack.pop();
         if (false) console.log(state.step, "ROUND[]");
-        stack.push(state.round(n3 / 64) * 64);
+        stack.push(state.round(n4 / 64) * 64);
       }
       function WCVTF(state) {
         const stack = state.stack;
@@ -32237,12 +32237,12 @@ var require_opentype = __commonJS({
       }
       function DELTAC123(b, state) {
         const stack = state.stack;
-        const n3 = stack.pop();
+        const n4 = stack.pop();
         const ppem = state.ppem;
         const base = state.deltaBase + (b - 1) * 16;
         const ds = state.deltaShift;
-        if (false) console.log(state.step, "DELTAC[" + b + "]", n3, stack);
-        for (let i = 0; i < n3; i++) {
+        if (false) console.log(state.step, "DELTAC[" + b + "]", n4, stack);
+        for (let i = 0; i < n4; i++) {
           const c = stack.pop();
           const arg = stack.pop();
           const appem = base + ((arg & 240) >> 4);
@@ -32255,11 +32255,11 @@ var require_opentype = __commonJS({
         }
       }
       function SROUND(state) {
-        let n3 = state.stack.pop();
-        if (false) console.log(state.step, "SROUND[]", n3);
+        let n4 = state.stack.pop();
+        if (false) console.log(state.step, "SROUND[]", n4);
         state.round = roundSuper;
         let period;
-        switch (n3 & 192) {
+        switch (n4 & 192) {
           case 0:
             period = 0.5;
             break;
@@ -32273,7 +32273,7 @@ var require_opentype = __commonJS({
             throw new Error("invalid SROUND value");
         }
         state.srPeriod = period;
-        switch (n3 & 48) {
+        switch (n4 & 48) {
           case 0:
             state.srPhase = 0;
             break;
@@ -32289,16 +32289,16 @@ var require_opentype = __commonJS({
           default:
             throw new Error("invalid SROUND value");
         }
-        n3 &= 15;
-        if (n3 === 0) state.srThreshold = 0;
-        else state.srThreshold = (n3 / 8 - 0.5) * period;
+        n4 &= 15;
+        if (n4 === 0) state.srThreshold = 0;
+        else state.srThreshold = (n4 / 8 - 0.5) * period;
       }
       function S45ROUND(state) {
-        let n3 = state.stack.pop();
-        if (false) console.log(state.step, "S45ROUND[]", n3);
+        let n4 = state.stack.pop();
+        if (false) console.log(state.step, "S45ROUND[]", n4);
         state.round = roundSuper;
         let period;
-        switch (n3 & 192) {
+        switch (n4 & 192) {
           case 0:
             period = Math.sqrt(2) / 2;
             break;
@@ -32312,7 +32312,7 @@ var require_opentype = __commonJS({
             throw new Error("invalid S45ROUND value");
         }
         state.srPeriod = period;
-        switch (n3 & 48) {
+        switch (n4 & 48) {
           case 0:
             state.srPhase = 0;
             break;
@@ -32328,9 +32328,9 @@ var require_opentype = __commonJS({
           default:
             throw new Error("invalid S45ROUND value");
         }
-        n3 &= 15;
-        if (n3 === 0) state.srThreshold = 0;
-        else state.srThreshold = (n3 / 8 - 0.5) * period;
+        n4 &= 15;
+        if (n4 === 0) state.srThreshold = 0;
+        else state.srThreshold = (n4 / 8 - 0.5) * period;
       }
       function ROFF(state) {
         if (false) console.log(state.step, "ROFF[]");
@@ -32345,8 +32345,8 @@ var require_opentype = __commonJS({
         state.round = roundDownToGrid;
       }
       function SCANCTRL(state) {
-        const n3 = state.stack.pop();
-        if (false) console.log(state.step, "SCANCTRL[]", n3);
+        const n4 = state.stack.pop();
+        if (false) console.log(state.step, "SCANCTRL[]", n4);
       }
       function SDPVTL(a, state) {
         const stack = state.stack;
@@ -32400,8 +32400,8 @@ var require_opentype = __commonJS({
         stack.push(Math.min(e1, e2));
       }
       function SCANTYPE(state) {
-        const n3 = state.stack.pop();
-        if (false) console.log(state.step, "SCANTYPE[]", n3);
+        const n4 = state.stack.pop();
+        if (false) console.log(state.step, "SCANTYPE[]", n4);
       }
       function INSTCTRL(state) {
         const s = state.stack.pop();
@@ -32418,20 +32418,20 @@ var require_opentype = __commonJS({
             throw new Error("invalid INSTCTRL[] selector");
         }
       }
-      function PUSHB(n3, state) {
+      function PUSHB(n4, state) {
         const stack = state.stack;
         const prog = state.prog;
         let ip = state.ip;
-        if (false) console.log(state.step, "PUSHB[" + n3 + "]");
-        for (let i = 0; i < n3; i++) stack.push(prog[++ip]);
+        if (false) console.log(state.step, "PUSHB[" + n4 + "]");
+        for (let i = 0; i < n4; i++) stack.push(prog[++ip]);
         state.ip = ip;
       }
-      function PUSHW(n3, state) {
+      function PUSHW(n4, state) {
         let ip = state.ip;
         const prog = state.prog;
         const stack = state.stack;
-        if (false) console.log(state.ip, "PUSHW[" + n3 + "]");
-        for (let i = 0; i < n3; i++) {
+        if (false) console.log(state.ip, "PUSHW[" + n4 + "]");
+        for (let i = 0; i < n4; i++) {
           let w = prog[++ip] << 8 | prog[++ip];
           if (w & 32768) w = -((w ^ 65535) + 1);
           stack.push(w);
@@ -35590,7 +35590,7 @@ var require_opentype = __commonJS({
 
 // src/main.ts
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname as dirname3, join as join6 } from "node:path";
+import { dirname as dirname3, join as join7 } from "node:path";
 
 // node_modules/@actions/core/lib/command.js
 import * as os from "os";
@@ -36313,12 +36313,12 @@ var ToolRunner = class extends events.EventEmitter {
   _processLineBuffer(data, strBuffer, onLine) {
     try {
       let s = strBuffer + data.toString();
-      let n3 = s.indexOf(os2.EOL);
-      while (n3 > -1) {
-        const line = s.substring(0, n3);
+      let n4 = s.indexOf(os2.EOL);
+      while (n4 > -1) {
+        const line = s.substring(0, n4);
         onLine(line);
-        s = s.substring(n3 + os2.EOL.length);
-        n3 = s.indexOf(os2.EOL);
+        s = s.substring(n4 + os2.EOL.length);
+        n4 = s.indexOf(os2.EOL);
       }
       return s;
     } catch (err) {
@@ -36863,7 +36863,7 @@ var TITLE = {
   dirty: "a dirty sheep",
   sulky: "a sulky sheep"
 };
-var round = (n3) => Number(n3.toFixed(2));
+var round = (n4) => Number(n4.toFixed(2));
 var LINE_MAX = 12;
 var NAME_MAX = LINE_MAX * 2;
 var segmenter = new Intl.Segmenter("ko", { granularity: "grapheme" });
@@ -36910,11 +36910,11 @@ function pathData(commands) {
       steps.push(end[0] - x, end[1] - y);
     }
     const letter = c.type.toLowerCase();
-    if (letter !== "m" && steps.every((n3) => n3 === 0)) continue;
-    const numbers = steps.map((n3) => String(n3 / 100).replace(/^(-?)0\./, "$1."));
+    if (letter !== "m" && steps.every((n4) => n4 === 0)) continue;
+    const numbers = steps.map((n4) => String(n4 / 100).replace(/^(-?)0\./, "$1."));
     if (letter !== previous) d += letter;
     else if (!numbers[0]?.startsWith("-")) d += " ";
-    d += numbers.reduce((all, n3) => all + (n3.startsWith("-") ? n3 : ` ${n3}`));
+    d += numbers.reduce((all, n4) => all + (n4.startsWith("-") ? n4 : ` ${n4}`));
     previous = letter === "m" ? "" : letter;
     [x, y] = end;
     if (letter === "m") [startX, startY] = end;
@@ -37020,7 +37020,7 @@ ${bubble(state, assets.font)}
 
 // src/config.ts
 var PICTURES = ["sheep", "grass", "both"];
-var STYLES = ["classic", "felt"];
+var STYLES = ["classic", "pixel", "felt"];
 var CHOICES = COLORS.filter((c) => c !== "rainbow");
 var BACKGROUND_CHOICES = ["random", ...BACKGROUNDS];
 function readConfig(input, workspace) {
@@ -37361,20 +37361,20 @@ function play(days, today, flock, sulky, layout) {
   ];
   const resting = Math.min(met, HILL.length - coming);
   const retired = [];
-  const join7 = (index2) => {
+  const join8 = (index2) => {
     const actor2 = { breed: flock[index2], frames: [], worn: { hat: null, socks: null } };
     out.actors.push(actor2);
     return actor2;
   };
   for (let i = 0; i < resting; i++) {
-    const actor2 = join7(met - resting + i);
+    const actor2 = join8(met - resting + i);
     actor2.frames.push([0, ...HILL[i], sulky ? "rear" : "stand", 1, 0]);
     retired.push({ actor: actor2, from: 300 * i });
   }
   let now = 0;
   let step = 0;
   let index = met;
-  let actor = join7(index);
+  let actor = join8(index);
   let [x, y] = sulky ? spot({ week: 13, day: 4 }) : [-20, spot(fresh[0] ?? { week: 0, day: PLAY[0].at[1] })[1]];
   const show = (pose, size = coat(total), left = 0) => actor.frames.push([now, x, y, pose, size, left]);
   const dress2 = () => {
@@ -37421,7 +37421,7 @@ function play(days, today, flock, sulky, layout) {
     go(hill);
     show("stand", 1);
     retired.push({ actor, from: now + 800 });
-    actor = join7(++index);
+    actor = join8(++index);
     const kind = kindOf(actor.breed);
     let land = back[0] + 20 < layout.width - 46 ? back[0] + 20 : back[0] - 26;
     if (kind === "chute" || kind === "crate" || kind === "ufo") land = Math.max(land, hill[0] + 22);
@@ -37612,11 +37612,11 @@ function render2(scene, assets) {
   const behind = show.props.filter((p) => !p.front).map(drawProp).join("");
   const sheep = show.actors.map(drawSheep).join("");
   const front = [...show.props.filter((p) => p.front), ...show.balls].map(drawProp).join("") + speech2();
-  const flyAt = (fly, cut) => {
+  const flyAt2 = (fly, cut) => {
     const turn = 2 * Math.PI * cut / FLY_CUTS;
     return `translate(${Math.round(7 + fly * 2 + 6 * Math.cos(2 * turn + fly * 2))}px,${Math.round(4 + 2.4 * Math.sin(3 * turn + fly * 4))}px)`;
   };
-  const swarmCss = flies ? [0, 1].map((i) => `.f${i}{transform:${flyAt(i, 0)};animation:f${i} 3.45s step-end infinite}@keyframes f${i}{${Array.from({ length: FLY_CUTS }, (_, cut) => `${n(cut / FLY_CUTS * 100)}%{transform:${flyAt(i, cut)}}`).join("")}}`).join("\n") : "";
+  const swarmCss = flies ? [0, 1].map((i) => `.f${i}{transform:${flyAt2(i, 0)};animation:f${i} 3.45s step-end infinite}@keyframes f${i}{${Array.from({ length: FLY_CUTS }, (_, cut) => `${n(cut / FLY_CUTS * 100)}%{transform:${flyAt2(i, cut)}}`).join("")}}`).join("\n") : "";
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(width * SCALE)}" height="${Math.round(height * SCALE)}" viewBox="0 0 ${width} ${height}" role="img" aria-labelledby="t" shape-rendering="crispEdges">
 <title id="t">git-baack: ${breedName(flock.at(-1))} ${sulky ? "sulking" : "grazing"} on the contribution graph (${time})</title>
 <style>
@@ -37658,28 +37658,167 @@ function loadAssets2(dir) {
   };
 }
 
+// src/styles/pixel/render.ts
+var WIDTH2 = 120;
+var HEIGHT2 = 44;
+var SCALE2 = 7;
+var CELL_ABOVE = 7;
+var FEET = 9;
+var REST_AT = 52;
+var HEAD_START = 2.7;
+var AWAY2 = "translate(-99px,0)";
+var SAY3 = 4 / SCALE2;
+var SAY_HEIGHT2 = 9;
+var SAY_MARGIN = 2;
+var FLY_CUTS2 = 23;
+var FLY2 = { day: "#222", night: "#c9c9b8" };
+var WEAR_ORDER = ["socks", "hat"];
+var TITLE2 = {
+  fluffy: "fluffy",
+  dusty: "a little dusty",
+  dirty: "dirty",
+  shorn: "freshly shorn",
+  sulky: "sulking"
+};
+var GRASS_DARK = { day: "#69984f", night: "#203829" };
+var n2 = (value) => String(Number(value.toFixed(3)));
+function flyAt(fly, cut) {
+  const turn = 2 * Math.PI * cut / FLY_CUTS2;
+  const x = 7 + fly * 2 + 6 * Math.cos(2 * turn + fly * 2);
+  const y = 4 + 2.4 * Math.sin(3 * turn + fly * 4);
+  return `translate(${Math.round(x)}px,${Math.round(y)}px)`;
+}
+function keyframes(name, cuts, total, transform) {
+  let now = 0;
+  let last = "";
+  let body = "";
+  for (const cut of cuts) {
+    const value = transform(cut);
+    if (value !== last) body += `${n2(now / total * 100)}%{transform:${value}}`;
+    last = value;
+    now += cut[0];
+  }
+  return `@keyframes ${name}{${body}}`;
+}
+function render3({ breed, background, night, state, clothes, color }, assets) {
+  const { tick, cell, gap, water, ground, colors, tops, bubble: bubble2 } = assets.moves;
+  const sulky = state === "sulky";
+  const poses = sulky ? assets.moves.sulky_poses : assets.moves.poses;
+  const [cellWidth, cellHeight] = cell;
+  const [waterX, waterY, waterWidth, waterHeight] = water.box;
+  const back = ground[background];
+  const cuts = sulky ? assets.moves.sulk : assets.moves.scenes[background];
+  const time = night ? "night" : "day";
+  const png = (path4) => `data:image/png;base64,${assets.image(`${path4}.png`)}`;
+  const total = cuts.reduce((sum, [count]) => sum + count, 0);
+  const seconds = total * tick / 1e3;
+  const place = (x, y, left) => left ? `translate(${x + cellWidth}px,${y}px) scale(-1,1)` : `translate(${x}px,${y}px)`;
+  const pose = (name) => `translateX(${-poses.indexOf(name) * (cellWidth + gap)}px)`;
+  const rest = [1, REST_AT, 0, sulky ? "rear" : "stand", 0, 1, "none", 1];
+  const wide = bubble2[state];
+  const head = back - CELL_ABOVE + tops[breed.shape][state][clothes.length > 0 ? 1 : 0] - 1;
+  const sayY = Math.max(1, Math.round(head / SAY3) - SAY_HEIGHT2 - 2);
+  const say = ([, x, , , left]) => {
+    const tail = Math.round((x + (sulky ? 8 : left ? 3 : 13)) / SAY3);
+    const last = Math.floor(WIDTH2 / SAY3) - SAY_MARGIN - wide;
+    const box = Math.max(SAY_MARGIN, Math.min(last, tail - (wide >> 1)));
+    return { box, tail: Math.max(box + 3, Math.min(box + wide - 5, tail)) };
+  };
+  const sayAt = (x, y) => `translate(${n2(x * SAY3)}px,${n2(y * SAY3)}px)`;
+  const flies = state === "dirty" || sulky;
+  const parts = {
+    x: ([, x, up, , left]) => place(x, back - CELL_ABOVE - up, left),
+    c: ([, , , name]) => pose(name),
+    // 땅에 있으면 몸 모양 그림자, 뛰어오르면 발밑의 납작한 그림자
+    s: ([, x, up, , left, shadow]) => shadow && up === 0 ? place(x - 1, back - CELL_ABOVE + 1, left) : AWAY2,
+    o: ([, x, up, , , shadow]) => shadow && up > 0 ? `translate(${x + 2}px,${back + FEET}px)` : AWAY2,
+    b: (cut) => cut[7] ? sayAt(say(cut).box, sayY) : AWAY2,
+    t: (cut) => cut[7] ? sayAt(say(cut).tail - 1, sayY + SAY_HEIGHT2) : AWAY2
+  };
+  if (flies) parts.f = ([, x, up]) => `translate(${x}px,${back - CELL_ABOVE - up}px)`;
+  const hasWater = cuts.some((cut) => cut[6] !== "none");
+  if (hasWater) parts.w = (cut) => `translateX(${-water.cuts.indexOf(cut[6]) * (waterWidth + gap)}px)`;
+  const names = Object.keys(parts);
+  const all = names.map((name) => `.${name}`).join();
+  const strip = (path4, count, width, height) => `<image width="${count * (width + gap)}" height="${height}" href="${png(path4)}"/>`;
+  const wears = state === "dusty" || state === "dirty" ? "fluffy" : state;
+  const lines = colors.length + 2;
+  const worn = WEAR_ORDER.filter((item) => clothes.includes(item));
+  const wardrobe = worn.map((item) => strip(`clothes/${breed.shape}_${wears}_${item}`, poses.length, cellWidth, lines * (cellHeight + gap))).map((image, i) => image.replace("<image", `<image id="k${i}"`)).join("");
+  const wear = (line) => worn.map((_, i) => `<use href="#k${i}" y="${-line * (cellHeight + gap)}"/>`).join("");
+  const sheet = (path4, line) => `<svg width="${cellWidth}" height="${cellHeight}"><g class="c">${strip(path4, poses.length, cellWidth, cellHeight)}${wear(line)}</g></svg>`;
+  const pond = hasWater ? `<svg x="${waterX}" y="${waterY}" width="${waterWidth}" height="${waterHeight}"><g class="w">${strip(`water/${breed.wool}_${time}`, water.cuts.length, waterWidth, waterHeight)}</g></svg>
+` : "";
+  const swarm = flies ? `<g class="f">${[0, 1].map((i) => `<rect class="f${i}" width="1" height="1" fill="${FLY2[time]}" shape-rendering="crispEdges"/>`).join("")}</g>
+` : "";
+  const swarmCss = flies ? [0, 1].map((i) => {
+    const steps = Array.from({ length: FLY_CUTS2 }, (_, cut) => `${n2(cut / FLY_CUTS2 * 100)}%{transform:${flyAt(i, cut)}}`);
+    return `.f${i}{transform:${flyAt(i, 0)};animation:f${i} ${n2(FLY_CUTS2 * tick / 1e3)}s step-end infinite}@keyframes f${i}{${steps.join("")}}
+`;
+  }).join("") : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH2 * SCALE2}" height="${HEIGHT2 * SCALE2}" viewBox="0 0 ${WIDTH2} ${HEIGHT2}" role="img" aria-labelledby="t">
+<title id="t">git-baack: ${breedName(breed)}, ${TITLE2[state]} (${time})</title>
+<style>
+image{image-rendering:pixelated}
+${names.map((name) => `.${name}{transform:${parts[name](rest)};animation-name:${name}}`).join("")}
+${all}{animation-duration:${seconds}s;animation-delay:${-HEAD_START}s;animation-timing-function:step-end;animation-iteration-count:infinite}
+${names.map((name) => keyframes(name, cuts, total, parts[name])).join("\n")}
+${swarmCss}@media (prefers-reduced-motion:reduce){${all}${flies ? ",.f0,.f1" : ""}{animation:none}}
+</style>
+<defs><clipPath id="r"><rect width="${WIDTH2}" height="${HEIGHT2}" rx="2.3"/></clipPath>${wardrobe}</defs>
+<g clip-path="url(#r)">
+<image width="${WIDTH2}" height="${HEIGHT2}" href="${png(`background/${background}_${time}`)}"/>
+<g class="s">${sheet(`sheep/${breed.shape}_shadow/${state}_${time}`, colors.length + (night ? 1 : 0))}</g>
+<rect class="o" width="12" height="2" fill="${GRASS_DARK[time]}" shape-rendering="crispEdges"/>
+<g class="x">${sheet(`sheep/${breed.shape}_${breed.wool}/${state}`, colors.indexOf(color))}</g>
+${pond}${swarm}<g class="b"><image width="${n2(wide * SAY3)}" height="${n2(SAY_HEIGHT2 * SAY3)}" href="${png(`bubble/${state}`)}"/></g>
+<g class="t"><path transform="scale(${n2(SAY3)})" d="M0 0h3v1h-1v1h-1v-1h-1z" fill="#fff" shape-rendering="crispEdges"/></g>
+</g>
+</svg>
+`;
+}
+
+// src/styles/pixel/assets.ts
+import { readFileSync as readFileSync3 } from "node:fs";
+import { join as join5 } from "node:path";
+function loadAssets3(dir) {
+  const own = join5(dir, "pixel");
+  const cache = /* @__PURE__ */ new Map();
+  return {
+    moves: JSON.parse(readFileSync3(join5(own, "moves.json"), "utf8")),
+    image(path4) {
+      let base64 = cache.get(path4);
+      if (base64 === void 0) {
+        base64 = readFileSync3(join5(own, path4)).toString("base64");
+        cache.set(path4, base64);
+      }
+      return base64;
+    }
+  };
+}
+
 // src/styles/felt/render.ts
 var COMMON = ["graze", "run", "jump"];
-var WIDTH2 = 830;
-var HEIGHT2 = 300;
+var WIDTH3 = 830;
+var HEIGHT3 = 300;
 var GROUND = 268;
 var STAND = GROUND - 48.41;
 var ENTER = -87;
 var COMMON_AT = 213;
 var OWN_AT = { lump: 623, loaf: 553, noodle: 503 };
 var LEAVE = 963;
-var REST_AT = WIDTH2 / 2;
+var REST_AT2 = WIDTH3 / 2;
 var STEP_MS = 90;
 var DIRTY_STEP_MS = 130;
 var WALK_CUTS = 8;
-var HEAD_START = 2.5;
+var HEAD_START2 = 2.5;
 var BUG = 44;
 var TRAIL = [4, 3, 2, 1];
 var SOCKS = ["far1", "far2", "slipped", "near"];
 var SAY_BEFORE = 400;
-var AWAY2 = "translate(-500px,0)";
+var AWAY3 = "translate(-500px,0)";
 var DIM2 = ["R", "G", "B"].map((c) => `<feFunc${c} type="linear" slope=".86"/>`).join("");
-var TITLE2 = {
+var TITLE3 = {
   fluffy: "fluffy",
   dusty: "a little dusty",
   dirty: "dirty",
@@ -37691,7 +37830,7 @@ function commonOn(today) {
   return COMMON[day % COMMON.length];
 }
 function timeline({ breed, common, night, state, clothes }, { walk, shapes, sulk, on_hat }) {
-  if (state === "sulky") return { sheep: sulk.map(([ms, pose]) => [ms, REST_AT, STAND, 0, pose, 0]), bug: [] };
+  if (state === "sulky") return { sheep: sulk.map(([ms, pose]) => [ms, REST_AT2, STAND, 0, pose, 0]), bug: [] };
   const { moves } = shapes[breed.shape];
   const step = state === "dirty" ? DIRTY_STEP_MS : STEP_MS;
   const [hatX, hatY] = clothes.includes("hat") ? on_hat : [0, 0];
@@ -37747,26 +37886,26 @@ function speech(sheep, times, left, top) {
     moves.push([total, x]);
     total += ms;
   }
-  const marks = [[0, AWAY2]];
+  const marks = [[0, AWAY3]];
   for (const [from, to] of times) {
     const inside = moves.map(([at]) => at).filter((at) => at > from && at < to);
     const cuts = /* @__PURE__ */ new Set([from, from + 60, from + 120, ...inside, to - 100, to - 50]);
     for (const at of [...cuts].sort((a, b) => a - b)) {
       const size = at < from + 60 ? 0.6 : at < from + 120 ? 0.85 : at >= to - 50 ? 0.5 : at >= to - 100 ? 0.8 : 1;
       const x = moves.findLast(([moved]) => moved <= at)[1];
-      marks.push([at, `translate(${n2(x + left)}px,${n2(top)}px)${size < 1 ? ` scale(${size})` : ""}`]);
+      marks.push([at, `translate(${n3(x + left)}px,${n3(top)}px)${size < 1 ? ` scale(${size})` : ""}`]);
     }
-    marks.push([to, AWAY2]);
+    marks.push([to, AWAY3]);
   }
   return marks.map(([at, transform], i) => ({ ms: (marks[i + 1]?.[0] ?? total) - at, transform }));
 }
-var n2 = (value, digits = 1) => String(Number(value.toFixed(digits)));
-function keyframes(name, total, steps) {
+var n3 = (value, digits = 1) => String(Number(value.toFixed(digits)));
+function keyframes2(name, total, steps) {
   let now = 0;
   let last = "";
   let body = "";
   for (const { ms, transform } of steps) {
-    if (transform !== last) body += `${n2(now / total * 100, 3)}%{transform:${transform}}`;
+    if (transform !== last) body += `${n3(now / total * 100, 3)}%{transform:${transform}}`;
     last = transform;
     now += ms;
   }
@@ -37778,16 +37917,16 @@ function dress({ hat, socks }, left, clothes) {
     socks.forEach((sock, i) => {
       if (!sock) return;
       const [x, y, tilt, long] = sock;
-      out += `<use href="#k${i}" transform="translate(${n2(left + x)} ${n2(y)})${tilt ? `rotate(${n2(tilt)})` : ""}${long < 1 ? `scale(1 ${n2(long, 2)})` : ""}"/>`;
+      out += `<use href="#k${i}" transform="translate(${n3(left + x)} ${n3(y)})${tilt ? `rotate(${n3(tilt)})` : ""}${long < 1 ? `scale(1 ${n3(long, 2)})` : ""}"/>`;
     });
   }
   if (clothes.includes("hat")) {
     const [x, y, tilt] = hat;
-    out += `<use href="#h" transform="translate(${n2(left + x)} ${n2(y)})rotate(${n2(tilt)})"/>`;
+    out += `<use href="#h" transform="translate(${n3(left + x)} ${n3(y)})rotate(${n3(tilt)})"/>`;
   }
   return out;
 }
-function render3(scene, assets) {
+function render4(scene, assets) {
   const { breed, background, common, night, state, clothes, color } = scene;
   const { cell, shapes, sulk, hat, sock, bubble: bubble2 } = assets.moves;
   const [cellWidth, cellHeight] = cell;
@@ -37823,72 +37962,72 @@ function render3(scene, assets) {
   ].join("");
   const { sheep, bug } = timeline(scene, assets.moves);
   const total = sheep.reduce((sum, [ms]) => sum + ms, 0);
-  const shadow = (x, up) => `translate(${n2(x)}px,${GROUND}px) scale(${n2(1 - up / 75, 2)})`;
+  const shadow = (x, up) => `translate(${n3(x)}px,${GROUND}px) scale(${n3(1 - up / 75, 2)})`;
   const seconds = total / 1e3;
   const css = [
-    keyframes("x", total, sheep.map(([ms, x, y]) => ({ ms, transform: `translate(${n2(x)}px,${n2(y)}px)` }))),
-    keyframes("r", total, sheep.map(([ms, , , turn]) => ({ ms, transform: `rotate(${n2(turn)}deg)` }))),
-    keyframes("c", total, sheep.map(([ms, , , , pose]) => ({ ms, transform: cut(pose) }))),
-    keyframes("s", total, sheep.map(([ms, x, , , , up]) => ({ ms, transform: shadow(x, up) })))
+    keyframes2("x", total, sheep.map(([ms, x, y]) => ({ ms, transform: `translate(${n3(x)}px,${n3(y)}px)` }))),
+    keyframes2("r", total, sheep.map(([ms, , , turn]) => ({ ms, transform: `rotate(${n3(turn)}deg)` }))),
+    keyframes2("c", total, sheep.map(([ms, , , , pose]) => ({ ms, transform: cut(pose) }))),
+    keyframes2("s", total, sheep.map(([ms, x, , , , up]) => ({ ms, transform: shadow(x, up) })))
   ];
   if (sulky) {
     const foot = GROUND - STAND;
-    const breath = (tall) => `translate(0px,${n2(foot)}px) scale(${n2(2 - tall, 3)},${n2(tall, 3)}) translate(0px,${n2(-foot)}px)`;
-    css.push(keyframes("q", total, sulk.map(([ms, , tall]) => ({ ms, transform: breath(tall) }))));
+    const breath = (tall) => `translate(0px,${n3(foot)}px) scale(${n3(2 - tall, 3)},${n3(tall, 3)}) translate(0px,${n3(-foot)}px)`;
+    css.push(keyframes2("q", total, sulk.map(([ms, , tall]) => ({ ms, transform: breath(tall) }))));
   }
   const [headX, headY] = wear[rest].hat;
   const sayX = headX - cellWidth / 2 + (breed.shape === "noodle" ? 8 : 2);
   const sayY = STAND - cellHeight / 2 + headY - (clothes.includes("hat") ? 29 : 11);
-  css.push(keyframes("t", total, speech(sheep, talks(scene, sheep), sayX, sayY)));
+  css.push(keyframes2("t", total, speech(sheep, talks(scene, sheep), sayX, sayY)));
   const [sayWidth, sayHeight, tailX, tailY] = bubble2[state].size;
   if (bug.length > 0) {
     const fly = ([ms, x, y, , turn, side]) => ({
       ms,
-      transform: `translate(${n2(x)}px,${n2(y)}px)${turn || side !== 1 ? ` rotate(${turn}deg) scale(${side},1)` : ""}`
+      transform: `translate(${n3(x)}px,${n3(y)}px)${turn || side !== 1 ? ` rotate(${turn}deg) scale(${side},1)` : ""}`
     });
     css.push(
-      keyframes("b", total, bug.map(fly)),
-      keyframes("w", total, bug.map(([ms, , , wing]) => ({ ms, transform: `translateX(${-wing * BUG}px)` })))
+      keyframes2("b", total, bug.map(fly)),
+      keyframes2("w", total, bug.map(([ms, , , wing]) => ({ ms, transform: `translateX(${-wing * BUG}px)` })))
     );
   }
   const trail = night ? TRAIL.map(
-    (i) => `<g class="b" style="animation-delay:${n2(-HEAD_START + i * 0.05 - seconds, 2)}s"><circle cy="-4" r="${n2(3.4 - i * 0.45, 2)}" fill="#ffe978" opacity="${n2(0.42 - i * 0.08, 2)}"/></g>`
+    (i) => `<g class="b" style="animation-delay:${n3(-HEAD_START2 + i * 0.05 - seconds, 2)}s"><circle cy="-4" r="${n3(3.4 - i * 0.45, 2)}" fill="#ffe978" opacity="${n3(0.42 - i * 0.08, 2)}"/></g>`
   ).join("") : "";
   const visitor = bug.length > 0 ? `${trail}<g class="b"><svg x="${-BUG / 2}" y="-39" width="${BUG}" height="${BUG}"><image class="w" width="${BUG * 3}" height="${BUG}" href="${webp(night ? "firefly.webp" : "butterfly.webp")}"/></svg></g>
 ` : "";
   const box = `x="${-cellWidth / 2}" y="${-cellHeight / 2}" width="${cellWidth}" height="${cellHeight}"`;
   const dim = night ? `<filter id="n" filterUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB"><feComponentTransfer>${DIM2}</feComponentTransfer></filter>` : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH2}" height="${HEIGHT2}" viewBox="0 0 ${WIDTH2} ${HEIGHT2}" role="img" aria-labelledby="t">
-<title id="t">git-baack: ${breedName(breed)}, ${TITLE2[state]} (${time})</title>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH3}" height="${HEIGHT3}" viewBox="0 0 ${WIDTH3} ${HEIGHT3}" role="img" aria-labelledby="t">
+<title id="t">git-baack: ${breedName(breed)}, ${TITLE3[state]} (${time})</title>
 <style>
-.x{transform:translate(${REST_AT}px,${n2(STAND)}px)}.c{transform:${cut(rest)}}.s{transform:${shadow(REST_AT, 0)}}.b{transform:translate(-100px,-100px)}.t{transform:translate(${n2(REST_AT + sayX)}px,${n2(sayY)}px)}
-.x,.r,.c,.s,.b,.w,.q,.t{animation:x ${n2(seconds, 2)}s ${-HEAD_START}s step-end infinite}.r{animation-name:r}.c{animation-name:c}.s{animation-name:s}.b{animation-name:b}.w{animation-name:w}.q{animation-name:q}.t{animation-name:t}
+.x{transform:translate(${REST_AT2}px,${n3(STAND)}px)}.c{transform:${cut(rest)}}.s{transform:${shadow(REST_AT2, 0)}}.b{transform:translate(-100px,-100px)}.t{transform:translate(${n3(REST_AT2 + sayX)}px,${n3(sayY)}px)}
+.x,.r,.c,.s,.b,.w,.q,.t{animation:x ${n3(seconds, 2)}s ${-HEAD_START2}s step-end infinite}.r{animation-name:r}.c{animation-name:c}.s{animation-name:s}.b{animation-name:b}.w{animation-name:w}.q{animation-name:q}.t{animation-name:t}
 ${css.join("\n")}
 @media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q,.t{animation:none}}
 </style>
-<defs><clipPath id="o"><rect width="${WIDTH2}" height="${HEIGHT2}" rx="16"/></clipPath>${dim}${wardrobe}</defs>
+<defs><clipPath id="o"><rect width="${WIDTH3}" height="${HEIGHT3}" rx="16"/></clipPath>${dim}${wardrobe}</defs>
 <g clip-path="url(#o)">
-<image width="${WIDTH2}" height="${HEIGHT2}" href="${webp(`background/${background}_${time}.webp`)}"/>
+<image width="${WIDTH3}" height="${HEIGHT3}" href="${webp(`background/${background}_${time}.webp`)}"/>
 <g class="s"><ellipse rx="56" ry="5" fill="${night ? "#0c1a14" : "#2d4a1e"}" opacity=".28"/></g>
 <g class="x"><g class="r"${night ? ' filter="url(#n)"' : ""}><g class="q"><svg ${box}><g class="c">${strip}${worn}</g></svg></g></g></g>
-${visitor}<image class="t" x="${n2(-tailX)}" y="${-tailY}" width="${sayWidth}" height="${sayHeight}" href="${webp(`bubble/${state}.webp`)}"/>
+${visitor}<image class="t" x="${n3(-tailX)}" y="${-tailY}" width="${sayWidth}" height="${sayHeight}" href="${webp(`bubble/${state}.webp`)}"/>
 </g>
 </svg>
 `;
 }
 
 // src/styles/felt/assets.ts
-import { readFileSync as readFileSync3 } from "node:fs";
-import { join as join5 } from "node:path";
-function loadAssets3(dir) {
-  const own = join5(dir, "felt");
+import { readFileSync as readFileSync4 } from "node:fs";
+import { join as join6 } from "node:path";
+function loadAssets4(dir) {
+  const own = join6(dir, "felt");
   const cache = /* @__PURE__ */ new Map();
   return {
-    moves: JSON.parse(readFileSync3(join5(own, "moves.json"), "utf8")),
+    moves: JSON.parse(readFileSync4(join6(own, "moves.json"), "utf8")),
     image(path4) {
       let base64 = cache.get(path4);
       if (base64 === void 0) {
-        base64 = readFileSync3(join5(own, path4)).toString("base64");
+        base64 = readFileSync4(join6(own, path4)).toString("base64");
         cache.set(path4, base64);
       }
       return base64;
@@ -37900,18 +38039,25 @@ function loadAssets3(dir) {
 function draw(config, { state, clothes, rainbow, met }, today, dir) {
   const look = { state, clothes, color: rainbow ? "rainbow" : config.color };
   if (config.style === "classic") {
-    const assets2 = loadAssets2(dir);
-    checkName(config.name, assets2.font);
-    const picture2 = (night) => render({ ...look, name: config.name, night }, assets2);
+    const assets = loadAssets2(dir);
+    checkName(config.name, assets.font);
+    const picture2 = (night) => render({ ...look, name: config.name, night }, assets);
     const ignored = config.background ? ' The classic style has only one background, so "background" was ignored.' : "";
     return { day: picture2(false), night: picture2(true), note: `Style: classic.${ignored}` };
   }
   const breed = flockOf(config.username, today.slice(0, 4), met).at(-1);
   const wanted = config.background ?? "random";
   const background = wanted === "random" ? backgroundOn(config.username, today) : wanted;
-  const assets = loadAssets3(dir);
-  const picture = (night) => render3({ ...look, breed, background, common: commonOn(today), night }, assets);
-  return { day: picture(false), night: picture(true), note: `Style: felt. ${breedName(breed)}, background: ${background}.` };
+  const scene = { ...look, breed, background };
+  let picture;
+  if (config.style === "pixel") {
+    const assets = loadAssets3(dir);
+    picture = (night) => render3({ ...scene, night }, assets);
+  } else {
+    const assets = loadAssets4(dir);
+    picture = (night) => render4({ ...scene, common: commonOn(today), night }, assets);
+  }
+  return { day: picture(false), night: picture(true), note: `Style: ${config.style}. ${breedName(breed)}, background: ${background}.` };
 }
 function drawGrass(config, { state, rainbow, met }, days, today, dir) {
   const flock = flockOf(config.username, today.slice(0, 4), met);
@@ -37961,7 +38107,7 @@ async function run() {
   const days = await fetchContributions(config.username, config.token);
   const today = todayIn(config.timezone, /* @__PURE__ */ new Date());
   const sheep = sheepOn(days, today);
-  const assets = join6(import.meta.dirname, "..", "assets");
+  const assets = join7(import.meta.dirname, "..", "assets");
   const pictures = [];
   const notes = [];
   if (config.picture !== "grass") {
@@ -37978,7 +38124,7 @@ async function run() {
     `${today}: ${sheep.state}, wearing ${sheep.clothes.join(", ") || "nothing"}. Grass eaten this year: ${eatenThisYear(days, today)}, wool: ${sheep.wool}, sheep met: ${sheep.met}. Days since the last commit: ${restDays(days, today) ?? "over a year"}. ${notes.join(" ")}`
   );
   for (const { file, svg } of pictures) {
-    const path4 = join6(workspace, file);
+    const path4 = join7(workspace, file);
     mkdirSync(dirname3(path4), { recursive: true });
     writeFileSync(path4, svg);
   }
