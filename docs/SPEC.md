@@ -205,23 +205,33 @@ git-baack/
 ├ assets/
 │ ├ classic/     양, 옷, 들판, tag.json
 │ ├ pixel/       도트 양과 배경. 아직 쓰지 않는다
-│ ├ felt/        자리만 있다
+│ ├ felt/        펠트 양 15마리, 배경, 움직임(moves.json). 아직 쓰지 않는다
 │ └ font/        폰트
 ├ src/
 │ ├ main.ts      전체 순서
 │ ├ config.ts    설정 읽고 검사
 │ ├ github.ts    기여 기록 가져오기
 │ ├ sheep.ts     상태, 털, 옷 계산 (순수 함수)
+│ ├ flock.ts     아이디로 양 15마리 중 하나 뽑기 (순수 함수)
 │ ├ commit.ts    바뀌었으면 커밋, 푸시
-│ └ styles/classic/
+│ └ styles/      classic, felt
 │   ├ render.ts  SVG 만들기 (순수 함수)
 │   └ assets.ts  그림과 폰트 읽기
 ├ dist/
 ├ test/
 ├ scripts/preview.ts   npm run preview. preview/index.html을 만들고 연다
+├ scripts/preview-felt.ts   npm run preview:felt. preview/felt.html을 만든다
 ├ scripts/pixel.py     assets/pixel의 그림을 그린다
+├ scripts/felt.py      assets/felt의 그림과 움직임을 만든다
 └ .github/workflows/  test.yml, demo.yml
 ```
+
+### 펠트 양
+
+- 양은 3모양(Lump, Loaf, Noodle) × 5색(Milky, Smudgy, Toasty, Dusty, Inky). 확률은 `flock.ts`의 `ODDS`에 있다. **같은 아이디는 언제나 같은 양이다**
+- 걷기 → 공통행동 → 걷기 → 고유행동 → 걷기를 되풀이한다. 공통행동(풀 뜯기, 뛰어다니기, 점프)은 날마다 돌아가며 하나씩 나온다
+- 고유행동: Lump는 멍때리기, Loaf는 발라당 눕기, Noodle은 머리에 나비 앉히기(밤에는 반딧불이)
+- 배경은 들판, 목장, 언덕, 연못가. 움직임을 줄이는 설정이면 가만히 서 있는다
 
 ### 기여 기록
 
