@@ -1,10 +1,11 @@
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
+import { BACKGROUNDS } from '../src/background.ts';
 import { FLOCK, SHAPES } from '../src/flock.ts';
 import { CLOTHES, STATES } from '../src/sheep.ts';
 import { COLORS, SAY } from '../src/styles/classic/render.ts';
 import { loadAssets } from '../src/styles/felt/assets.ts';
-import { BACKGROUNDS, COMMON, type Scene, commonOn, render, talks, timeline } from '../src/styles/felt/render.ts';
+import { COMMON, type Scene, commonOn, render, talks, timeline } from '../src/styles/felt/render.ts';
 
 const root = join(import.meta.dirname, '..');
 const assets = loadAssets(join(root, 'assets'));

@@ -1,11 +1,12 @@
 // npm run preview:felt: 펠트 양 그림을 preview/felt.html 한 페이지로 만든다
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { BACKGROUNDS } from '../src/background.ts';
 import { ODDS, SHAPES, WOOLS, breedName } from '../src/flock.ts';
 import { CLOTHES, STATES } from '../src/sheep.ts';
 import { COLORS } from '../src/styles/classic/render.ts';
 import { loadAssets } from '../src/styles/felt/assets.ts';
-import { BACKGROUNDS, COMMON, type Scene, render } from '../src/styles/felt/render.ts';
+import { COMMON, type Scene, render } from '../src/styles/felt/render.ts';
 
 const root = join(import.meta.dirname, '..');
 const out = join(root, 'preview');

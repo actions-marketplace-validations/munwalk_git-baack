@@ -14,6 +14,8 @@ test('기본값', () => {
     username: 'munwalk',
     name: 'munwalk',
     timezone: 'UTC',
+    style: 'classic',
+    background: null,
     color: 'navy',
     dayFile: 'sheep.svg',
     nightFile: 'sheep-dark.svg',
@@ -23,6 +25,16 @@ test('기본값', () => {
 
 test('name을 적으면 아이디 대신 쓴다', () => {
   expect(read({ name: '문양' }).name).toBe('문양');
+});
+
+test('양 버전과 배경을 고른다', () => {
+  expect(read({ style: 'felt', background: 'ranch' })).toMatchObject({ style: 'felt', background: 'ranch' });
+  expect(read({ background: 'random' }).background).toBe('random');
+});
+
+test('잘못 적으면 쓸 수 있는 이름을 알려준다', () => {
+  expect(() => read({ style: 'flet' })).toThrow('style: "flet" is not a style. Choose one of classic, felt.');
+  expect(() => read({ background: 'beach' })).toThrow('Choose one of random, field, ranch, hill, pond.');
 });
 
 test('밤 파일은 같은 폴더에 -dark를 붙인다', () => {
@@ -37,6 +49,9 @@ describe('잘못된 값은 어떤 설정인지 알려준다', () => {
     ['username', ''],
     ['username', 'a b'],
     ['timezone', 'Seoul/Asia'],
+    ['style', 'flet'],
+    ['style', 'pixel'],
+    ['background', 'beach'],
     ['color', 'red'],
     ['color', 'rainbow'],
     ['token', ''],

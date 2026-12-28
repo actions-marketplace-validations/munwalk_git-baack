@@ -1203,19 +1203,19 @@ var require_util = __commonJS({
       let key;
       let val;
       let kLen = 0;
-      for (let n = 0; n < headers.length; n += 2) {
-        key = headers[n];
-        val = headers[n + 1];
+      for (let n2 = 0; n2 < headers.length; n2 += 2) {
+        key = headers[n2];
+        val = headers[n2 + 1];
         typeof key !== "string" && (key = key.toString());
         typeof val !== "string" && (val = val.toString("utf8"));
         kLen = key.length;
         if (kLen === 14 && key[7] === "-" && (key === "content-length" || key.toLowerCase() === "content-length")) {
           hasContentLength = true;
         } else if (kLen === 19 && key[7] === "-" && (key === "content-disposition" || key.toLowerCase() === "content-disposition")) {
-          contentDispositionIdx = n + 1;
+          contentDispositionIdx = n2 + 1;
         }
-        ret[n] = key;
-        ret[n + 1] = val;
+        ret[n2] = key;
+        ret[n2 + 1] = val;
       }
       if (hasContentLength && contentDispositionIdx !== -1) {
         ret[contentDispositionIdx] = Buffer.from(ret[contentDispositionIdx]).toString("latin1");
@@ -3791,9 +3791,9 @@ var require_webidl = __commonJS({
       }
       return x;
     };
-    webidl.util.IntegerPart = function(n) {
-      const r = Math.floor(Math.abs(n));
-      if (n < 0) {
+    webidl.util.IntegerPart = function(n2) {
+      const r = Math.floor(Math.abs(n2));
+      if (n2 < 0) {
         return -1 * r;
       }
       return r;
@@ -4965,12 +4965,12 @@ var require_file = __commonJS({
     var { webidl } = require_webidl();
     var FileLike = class _FileLike {
       constructor(blobLike, fileName, options = {}) {
-        const n = fileName;
+        const n2 = fileName;
         const t = options.type;
         const d = options.lastModified ?? Date.now();
         this[kState] = {
           blobLike,
-          name: n,
+          name: n2,
           type: t,
           lastModified: d
         };
@@ -6567,9 +6567,9 @@ upgrade: ${upgrade}\r
         header += "connection: close\r\n";
       }
       if (Array.isArray(headers)) {
-        for (let n = 0; n < headers.length; n += 2) {
-          const key = headers[n + 0];
-          const val = headers[n + 1];
+        for (let n2 = 0; n2 < headers.length; n2 += 2) {
+          const key = headers[n2 + 0];
+          const val = headers[n2 + 1];
           if (Array.isArray(val)) {
             for (let i = 0; i < val.length; i++) {
               header += `${key}: ${val[i]}\r
@@ -7085,9 +7085,9 @@ var require_client_h2 = __commonJS({
         return false;
       }
       const headers = {};
-      for (let n = 0; n < reqHeaders.length; n += 2) {
-        const key = reqHeaders[n + 0];
-        const val = reqHeaders[n + 1];
+      for (let n2 = 0; n2 < reqHeaders.length; n2 += 2) {
+        const key = reqHeaders[n2 + 0];
+        const val = reqHeaders[n2 + 1];
         if (Array.isArray(val)) {
           for (let i = 0; i < val.length; i++) {
             if (headers[key]) {
@@ -9668,8 +9668,8 @@ var require_readable = __commonJS({
       if (state.bufferIndex) {
         const start = state.bufferIndex;
         const end = state.buffer.length;
-        for (let n = start; n < end; n++) {
-          consumePush(consume2, state.buffer[n]);
+        for (let n2 = start; n2 < end; n2++) {
+          consumePush(consume2, state.buffer[n2]);
         }
       } else {
         for (const chunk of state.buffer) {
@@ -17714,34 +17714,34 @@ var require_receiver = __commonJS({
        * @param {number} n
        * @returns {Buffer}
        */
-      consume(n) {
-        if (n > this.#byteOffset) {
+      consume(n2) {
+        if (n2 > this.#byteOffset) {
           throw new Error("Called consume() before buffers satiated.");
-        } else if (n === 0) {
+        } else if (n2 === 0) {
           return emptyBuffer;
         }
-        if (this.#buffers[0].length === n) {
+        if (this.#buffers[0].length === n2) {
           this.#byteOffset -= this.#buffers[0].length;
           return this.#buffers.shift();
         }
-        const buffer = Buffer.allocUnsafe(n);
+        const buffer = Buffer.allocUnsafe(n2);
         let offset = 0;
-        while (offset !== n) {
+        while (offset !== n2) {
           const next = this.#buffers[0];
           const { length } = next;
-          if (length + offset === n) {
+          if (length + offset === n2) {
             buffer.set(this.#buffers.shift(), offset);
             break;
-          } else if (length + offset > n) {
-            buffer.set(next.subarray(0, n - offset), offset);
-            this.#buffers[0] = next.subarray(n - offset);
+          } else if (length + offset > n2) {
+            buffer.set(next.subarray(0, n2 - offset), offset);
+            this.#buffers[0] = next.subarray(n2 - offset);
             break;
           } else {
             buffer.set(this.#buffers.shift(), offset);
             offset += next.length;
           }
         }
-        this.#byteOffset -= n;
+        this.#byteOffset -= n2;
         return buffer;
       }
       writeFragments(fragment) {
@@ -21417,7 +21417,7 @@ var require_opentype = __commonJS({
         };
         const bitCount = (entryFormat & masks.INNER_INDEX_BIT_COUNT_MASK) + 1;
         const entrySize = ((entryFormat & masks.MAP_ENTRY_SIZE_MASK) >> 4) + 1;
-        for (let n = 0; n < mapCount; n++) {
+        for (let n2 = 0; n2 < mapCount; n2++) {
           let entry;
           if (entrySize === 1) {
             entry = this.parseByte();
@@ -25335,12 +25335,12 @@ var require_opentype = __commonJS({
       }
       if (typeof Symbol !== "undefined" && Symbol.iterator) {
         GlyphSet.prototype[Symbol.iterator] = function() {
-          let n = -1;
+          let n2 = -1;
           return {
             next: (function() {
-              n++;
-              const done = n >= this.length - 1;
-              return { value: this.get(n), done };
+              n2++;
+              const done = n2 >= this.length - 1;
+              return { value: this.get(n2), done };
             }).bind(this)
           };
         };
@@ -26183,13 +26183,13 @@ var require_opentype = __commonJS({
                 if (!blendVector) {
                   blendVector = font.variation && coords && font.variation.process.getBlendVector(vstore, vsindex, coords);
                 }
-                var n = stack.pop();
+                var n2 = stack.pop();
                 var axisCount = blendVector ? blendVector.length : vstore.itemVariationSubtables[vsindex].regionIndexes.length;
-                var deltaSetCount = n * axisCount;
+                var deltaSetCount = n2 * axisCount;
                 var delta = stack.length - deltaSetCount;
-                var deltaSetIndex = delta - n;
+                var deltaSetIndex = delta - n2;
                 if (blendVector) {
-                  for (let i2 = 0; i2 < n; i2++) {
+                  for (let i2 = 0; i2 < n2; i2++) {
                     var sum = stack[deltaSetIndex + i2];
                     for (let j = 0; j < axisCount; j++) {
                       sum += blendVector[j] * stack[delta++];
@@ -27845,14 +27845,14 @@ var require_opentype = __commonJS({
         ]);
       }
       var colr_default = { parse: parseColrTable, make: makeColrTable };
-      function makeFvarAxis(n, axis) {
+      function makeFvarAxis(n2, axis) {
         return [
-          { name: "tag_" + n, type: "TAG", value: axis.tag },
-          { name: "minValue_" + n, type: "FIXED", value: axis.minValue << 16 },
-          { name: "defaultValue_" + n, type: "FIXED", value: axis.defaultValue << 16 },
-          { name: "maxValue_" + n, type: "FIXED", value: axis.maxValue << 16 },
-          { name: "flags_" + n, type: "USHORT", value: 0 },
-          { name: "nameID_" + n, type: "USHORT", value: axis.axisNameID }
+          { name: "tag_" + n2, type: "TAG", value: axis.tag },
+          { name: "minValue_" + n2, type: "FIXED", value: axis.minValue << 16 },
+          { name: "defaultValue_" + n2, type: "FIXED", value: axis.defaultValue << 16 },
+          { name: "maxValue_" + n2, type: "FIXED", value: axis.maxValue << 16 },
+          { name: "flags_" + n2, type: "USHORT", value: 0 },
+          { name: "nameID_" + n2, type: "USHORT", value: axis.axisNameID }
         ];
       }
       function parseFvarAxis(data, start, names) {
@@ -27868,15 +27868,15 @@ var require_opentype = __commonJS({
         axis.name = getNameByID(names, axisNameID);
         return axis;
       }
-      function makeFvarInstance(n, inst, axes, optionalFields = {}) {
+      function makeFvarInstance(n2, inst, axes, optionalFields = {}) {
         const fields = [
-          { name: "nameID_" + n, type: "USHORT", value: inst.subfamilyNameID },
-          { name: "flags_" + n, type: "USHORT", value: 0 }
+          { name: "nameID_" + n2, type: "USHORT", value: inst.subfamilyNameID },
+          { name: "flags_" + n2, type: "USHORT", value: 0 }
         ];
         for (let i = 0; i < axes.length; ++i) {
           const axisTag = axes[i].tag;
           fields.push({
-            name: "axis_" + n + " " + axisTag,
+            name: "axis_" + n2 + " " + axisTag,
             type: "FIXED",
             value: inst.coordinates[axisTag] << 16
           });
@@ -28072,64 +28072,64 @@ var require_opentype = __commonJS({
         };
       }
       var axisValueMakers = new Array(5);
-      axisValueMakers[1] = function axisValueMaker1(n, table) {
+      axisValueMakers[1] = function axisValueMaker1(n2, table) {
         return [
-          { name: `format${n}`, type: "USHORT", value: 1 },
-          { name: `axisIndex${n}`, type: "USHORT", value: table.axisIndex },
-          { name: `flags${n}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n}`, type: "USHORT", value: table.valueNameID },
-          { name: `value${n}`, type: "FLOAT", value: table.value }
+          { name: `format${n2}`, type: "USHORT", value: 1 },
+          { name: `axisIndex${n2}`, type: "USHORT", value: table.axisIndex },
+          { name: `flags${n2}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n2}`, type: "USHORT", value: table.valueNameID },
+          { name: `value${n2}`, type: "FLOAT", value: table.value }
         ];
       };
-      axisValueMakers[2] = function axisValueMaker2(n, table) {
+      axisValueMakers[2] = function axisValueMaker2(n2, table) {
         return [
-          { name: `format${n}`, type: "USHORT", value: 2 },
-          { name: `axisIndex${n}`, type: "USHORT", value: table.axisIndex },
-          { name: `flags${n}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n}`, type: "USHORT", value: table.valueNameID },
-          { name: `nominalValue${n}`, type: "FLOAT", value: table.nominalValue },
-          { name: `rangeMinValue${n}`, type: "FLOAT", value: table.rangeMinValue },
-          { name: `rangeMaxValue${n}`, type: "FLOAT", value: table.rangeMaxValue }
+          { name: `format${n2}`, type: "USHORT", value: 2 },
+          { name: `axisIndex${n2}`, type: "USHORT", value: table.axisIndex },
+          { name: `flags${n2}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n2}`, type: "USHORT", value: table.valueNameID },
+          { name: `nominalValue${n2}`, type: "FLOAT", value: table.nominalValue },
+          { name: `rangeMinValue${n2}`, type: "FLOAT", value: table.rangeMinValue },
+          { name: `rangeMaxValue${n2}`, type: "FLOAT", value: table.rangeMaxValue }
         ];
       };
-      axisValueMakers[3] = function axisValueMaker3(n, table) {
+      axisValueMakers[3] = function axisValueMaker3(n2, table) {
         return [
-          { name: `format${n}`, type: "USHORT", value: 3 },
-          { name: `axisIndex${n}`, type: "USHORT", value: table.axisIndex },
-          { name: `flags${n}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n}`, type: "USHORT", value: table.valueNameID },
-          { name: `value${n}`, type: "FLOAT", value: table.value },
-          { name: `linkedValue${n}`, type: "FLOAT", value: table.linkedValue }
+          { name: `format${n2}`, type: "USHORT", value: 3 },
+          { name: `axisIndex${n2}`, type: "USHORT", value: table.axisIndex },
+          { name: `flags${n2}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n2}`, type: "USHORT", value: table.valueNameID },
+          { name: `value${n2}`, type: "FLOAT", value: table.value },
+          { name: `linkedValue${n2}`, type: "FLOAT", value: table.linkedValue }
         ];
       };
-      axisValueMakers[4] = function axisValueMaker4(n, table) {
+      axisValueMakers[4] = function axisValueMaker4(n2, table) {
         let returnFields = [
-          { name: `format${n}`, type: "USHORT", value: 4 },
-          { name: `axisCount${n}`, type: "USHORT", value: table.axisValues.length },
-          { name: `flags${n}`, type: "USHORT", value: table.flags },
-          { name: `valueNameID${n}`, type: "USHORT", value: table.valueNameID }
+          { name: `format${n2}`, type: "USHORT", value: 4 },
+          { name: `axisCount${n2}`, type: "USHORT", value: table.axisValues.length },
+          { name: `flags${n2}`, type: "USHORT", value: table.flags },
+          { name: `valueNameID${n2}`, type: "USHORT", value: table.valueNameID }
         ];
         for (let i = 0; i < table.axisValues.length; i++) {
           returnFields = returnFields.concat([
-            { name: `format${n}axisIndex${i}`, type: "USHORT", value: table.axisValues[i].axisIndex },
-            { name: `format${n}value${i}`, type: "FLOAT", value: table.axisValues[i].value }
+            { name: `format${n2}axisIndex${i}`, type: "USHORT", value: table.axisValues[i].axisIndex },
+            { name: `format${n2}value${i}`, type: "FLOAT", value: table.axisValues[i].value }
           ]);
         }
         return returnFields;
       };
-      function makeSTATAxisRecord(n, axis) {
-        return new table_default.Record("axisRecord_" + n, [
-          { name: "axisTag_" + n, type: "TAG", value: axis.tag },
-          { name: "axisNameID_" + n, type: "USHORT", value: axis.nameID },
-          { name: "axisOrdering_" + n, type: "USHORT", value: axis.ordering }
+      function makeSTATAxisRecord(n2, axis) {
+        return new table_default.Record("axisRecord_" + n2, [
+          { name: "axisTag_" + n2, type: "TAG", value: axis.tag },
+          { name: "axisNameID_" + n2, type: "USHORT", value: axis.nameID },
+          { name: "axisOrdering_" + n2, type: "USHORT", value: axis.ordering }
         ]);
       }
-      function makeSTATValueTable(n, tableData) {
+      function makeSTATValueTable(n2, tableData) {
         const valueTableFormat = tableData.format;
         const axisValueMaker = axisValueMakers[valueTableFormat];
         check_default.argument(axisValueMaker !== void 0, `Unknown axis value table format ${valueTableFormat}`);
-        const fields = axisValueMaker(n, tableData);
-        return new table_default.Table("axisValueTable_" + n, fields);
+        const fields = axisValueMaker(n2, tableData);
+        return new table_default.Table("axisValueTable_" + n2, fields);
       }
       function makeSTATTable(STAT) {
         const result = new table_default.Table("STAT", [
@@ -28166,19 +28166,19 @@ var require_opentype = __commonJS({
         return result;
       }
       var stat_default = { make: makeSTATTable, parse: parseSTATTable };
-      function makeAvarAxisValueMap(n, axisValueMap) {
-        return new table_default.Record("axisValueMap_" + n, [
-          { name: "fromCoordinate_" + n, type: "F2DOT14", value: axisValueMap.fromCoordinate },
-          { name: "toCoordinate_" + n, type: "F2DOT14", value: axisValueMap.toCoordinate }
+      function makeAvarAxisValueMap(n2, axisValueMap) {
+        return new table_default.Record("axisValueMap_" + n2, [
+          { name: "fromCoordinate_" + n2, type: "F2DOT14", value: axisValueMap.fromCoordinate },
+          { name: "toCoordinate_" + n2, type: "F2DOT14", value: axisValueMap.toCoordinate }
         ]);
       }
-      function makeAvarSegmentMap(n, axis) {
-        const returnTable = new table_default.Record("segmentMap_" + n, [
-          { name: "positionMapCount_" + n, type: "USHORT", value: axis.axisValueMaps.length }
+      function makeAvarSegmentMap(n2, axis) {
+        const returnTable = new table_default.Record("segmentMap_" + n2, [
+          { name: "positionMapCount_" + n2, type: "USHORT", value: axis.axisValueMaps.length }
         ]);
         let axisValueMaps = [];
         for (let i = 0; i < axis.axisValueMaps.length; i++) {
-          const valueMap = makeAvarAxisValueMap(`${n}_${i}`, axis.axisValueMaps[i]);
+          const valueMap = makeAvarAxisValueMap(`${n2}_${i}`, axis.axisValueMaps[i]);
           axisValueMaps = axisValueMaps.concat(valueMap.fields);
         }
         returnTable.fields = returnTable.fields.concat(axisValueMaps);
@@ -28599,8 +28599,8 @@ var require_opentype = __commonJS({
           postScriptName = englishFamilyName.replace(/\s/g, "") + "-" + englishStyleName;
         }
         const names = {};
-        for (let n in font.names) {
-          names[n] = font.names[n];
+        for (let n2 in font.names) {
+          names[n2] = font.names[n2];
         }
         names.unicode = names.unicode || {};
         names.macintosh = names.macintosh || {};
@@ -29063,11 +29063,11 @@ var require_opentype = __commonJS({
       };
       var position_default = Position;
       function arraysEqual(ar1, ar2) {
-        const n = ar1.length;
-        if (n !== ar2.length) {
+        const n2 = ar1.length;
+        if (n2 !== ar2.length) {
           return false;
         }
-        for (let i = 0; i < n; i++) {
+        for (let i = 0; i < n2; i++) {
           if (ar1[i] !== ar2[i]) {
             return false;
           }
@@ -31565,10 +31565,10 @@ var require_opentype = __commonJS({
         if (false) console.log(state.step, "SRP2[]", state.rp2);
       }
       function SZP0(state) {
-        const n = state.stack.pop();
-        if (false) console.log(state.step, "SZP0[]", n);
-        state.zp0 = n;
-        switch (n) {
+        const n2 = state.stack.pop();
+        if (false) console.log(state.step, "SZP0[]", n2);
+        state.zp0 = n2;
+        switch (n2) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z0 = state.tZone;
@@ -31581,10 +31581,10 @@ var require_opentype = __commonJS({
         }
       }
       function SZP1(state) {
-        const n = state.stack.pop();
-        if (false) console.log(state.step, "SZP1[]", n);
-        state.zp1 = n;
-        switch (n) {
+        const n2 = state.stack.pop();
+        if (false) console.log(state.step, "SZP1[]", n2);
+        state.zp1 = n2;
+        switch (n2) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z1 = state.tZone;
@@ -31597,10 +31597,10 @@ var require_opentype = __commonJS({
         }
       }
       function SZP2(state) {
-        const n = state.stack.pop();
-        if (false) console.log(state.step, "SZP2[]", n);
-        state.zp2 = n;
-        switch (n) {
+        const n2 = state.stack.pop();
+        if (false) console.log(state.step, "SZP2[]", n2);
+        state.zp2 = n2;
+        switch (n2) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z2 = state.tZone;
@@ -31613,10 +31613,10 @@ var require_opentype = __commonJS({
         }
       }
       function SZPS(state) {
-        const n = state.stack.pop();
-        if (false) console.log(state.step, "SZPS[]", n);
-        state.zp0 = state.zp1 = state.zp2 = n;
-        switch (n) {
+        const n2 = state.stack.pop();
+        if (false) console.log(state.step, "SZPS[]", n2);
+        state.zp0 = state.zp1 = state.zp2 = n2;
+        switch (n2) {
           case 0:
             if (!state.tZone) initTZone(state);
             state.z0 = state.z1 = state.z2 = state.tZone;
@@ -31658,9 +31658,9 @@ var require_opentype = __commonJS({
         state.ip += o - 1;
       }
       function SCVTCI(state) {
-        const n = state.stack.pop();
-        if (false) console.log(state.step, "SCVTCI[]", n);
-        state.cvCutIn = n / 64;
+        const n2 = state.stack.pop();
+        if (false) console.log(state.step, "SCVTCI[]", n2);
+        state.cvCutIn = n2 / 64;
       }
       function DUP(state) {
         const stack = state.stack;
@@ -31943,17 +31943,17 @@ var require_opentype = __commonJS({
       }
       function MIAP(round2, state) {
         const stack = state.stack;
-        const n = stack.pop();
+        const n2 = stack.pop();
         const pi = stack.pop();
         const p = state.z0[pi];
         const fv = state.fv;
         const pv = state.pv;
-        let cv = state.cvt[n];
+        let cv = state.cvt[n2];
         if (false) {
           console.log(
             state.step,
             "MIAP[" + round2 + "]",
-            n,
+            n2,
             "(",
             cv,
             ")",
@@ -31977,18 +31977,18 @@ var require_opentype = __commonJS({
         const prog = state.prog;
         let ip = state.ip;
         const stack = state.stack;
-        const n = prog[++ip];
-        if (false) console.log(state.step, "NPUSHB[]", n);
-        for (let i = 0; i < n; i++) stack.push(prog[++ip]);
+        const n2 = prog[++ip];
+        if (false) console.log(state.step, "NPUSHB[]", n2);
+        for (let i = 0; i < n2; i++) stack.push(prog[++ip]);
         state.ip = ip;
       }
       function NPUSHW(state) {
         let ip = state.ip;
         const prog = state.prog;
         const stack = state.stack;
-        const n = prog[++ip];
-        if (false) console.log(state.step, "NPUSHW[]", n);
-        for (let i = 0; i < n; i++) {
+        const n2 = prog[++ip];
+        if (false) console.log(state.step, "NPUSHW[]", n2);
+        for (let i = 0; i < n2; i++) {
           let w = prog[++ip] << 8 | prog[++ip];
           if (w & 32768) w = -((w ^ 65535) + 1);
           stack.push(w);
@@ -32094,15 +32094,15 @@ var require_opentype = __commonJS({
       }
       function ODD(state) {
         const stack = state.stack;
-        const n = stack.pop();
-        if (false) console.log(state.step, "ODD[]", n);
-        stack.push(Math.trunc(n) & 1 ? 1 : 0);
+        const n2 = stack.pop();
+        if (false) console.log(state.step, "ODD[]", n2);
+        stack.push(Math.trunc(n2) & 1 ? 1 : 0);
       }
       function EVEN(state) {
         const stack = state.stack;
-        const n = stack.pop();
-        if (false) console.log(state.step, "EVEN[]", n);
-        stack.push(Math.trunc(n) & 1 ? 0 : 1);
+        const n2 = stack.pop();
+        if (false) console.log(state.step, "EVEN[]", n2);
+        stack.push(Math.trunc(n2) & 1 ? 0 : 1);
       }
       function IF(state) {
         let test = state.stack.pop();
@@ -32138,15 +32138,15 @@ var require_opentype = __commonJS({
       }
       function DELTAP123(b, state) {
         const stack = state.stack;
-        const n = stack.pop();
+        const n2 = stack.pop();
         const fv = state.fv;
         const pv = state.pv;
         const ppem = state.ppem;
         const base = state.deltaBase + (b - 1) * 16;
         const ds = state.deltaShift;
         const z0 = state.z0;
-        if (false) console.log(state.step, "DELTAP[" + b + "]", n, stack);
-        for (let i = 0; i < n; i++) {
+        if (false) console.log(state.step, "DELTAP[" + b + "]", n2, stack);
+        for (let i = 0; i < n2; i++) {
           const pi = stack.pop();
           const arg = stack.pop();
           const appem = base + ((arg & 240) >> 4);
@@ -32160,15 +32160,15 @@ var require_opentype = __commonJS({
       }
       function SDB(state) {
         const stack = state.stack;
-        const n = stack.pop();
-        if (false) console.log(state.step, "SDB[]", n);
-        state.deltaBase = n;
+        const n2 = stack.pop();
+        if (false) console.log(state.step, "SDB[]", n2);
+        state.deltaBase = n2;
       }
       function SDS(state) {
         const stack = state.stack;
-        const n = stack.pop();
-        if (false) console.log(state.step, "SDS[]", n);
-        state.deltaShift = Math.pow(0.5, n);
+        const n2 = stack.pop();
+        if (false) console.log(state.step, "SDS[]", n2);
+        state.deltaShift = Math.pow(0.5, n2);
       }
       function ADD(state) {
         const stack = state.stack;
@@ -32200,33 +32200,33 @@ var require_opentype = __commonJS({
       }
       function ABS(state) {
         const stack = state.stack;
-        const n = stack.pop();
-        if (false) console.log(state.step, "ABS[]", n);
-        stack.push(Math.abs(n));
+        const n2 = stack.pop();
+        if (false) console.log(state.step, "ABS[]", n2);
+        stack.push(Math.abs(n2));
       }
       function NEG(state) {
         const stack = state.stack;
-        let n = stack.pop();
-        if (false) console.log(state.step, "NEG[]", n);
-        stack.push(-n);
+        let n2 = stack.pop();
+        if (false) console.log(state.step, "NEG[]", n2);
+        stack.push(-n2);
       }
       function FLOOR(state) {
         const stack = state.stack;
-        const n = stack.pop();
-        if (false) console.log(state.step, "FLOOR[]", n);
-        stack.push(Math.floor(n / 64) * 64);
+        const n2 = stack.pop();
+        if (false) console.log(state.step, "FLOOR[]", n2);
+        stack.push(Math.floor(n2 / 64) * 64);
       }
       function CEILING(state) {
         const stack = state.stack;
-        const n = stack.pop();
-        if (false) console.log(state.step, "CEILING[]", n);
-        stack.push(Math.ceil(n / 64) * 64);
+        const n2 = stack.pop();
+        if (false) console.log(state.step, "CEILING[]", n2);
+        stack.push(Math.ceil(n2 / 64) * 64);
       }
       function ROUND(dt, state) {
         const stack = state.stack;
-        const n = stack.pop();
+        const n2 = stack.pop();
         if (false) console.log(state.step, "ROUND[]");
-        stack.push(state.round(n / 64) * 64);
+        stack.push(state.round(n2 / 64) * 64);
       }
       function WCVTF(state) {
         const stack = state.stack;
@@ -32237,12 +32237,12 @@ var require_opentype = __commonJS({
       }
       function DELTAC123(b, state) {
         const stack = state.stack;
-        const n = stack.pop();
+        const n2 = stack.pop();
         const ppem = state.ppem;
         const base = state.deltaBase + (b - 1) * 16;
         const ds = state.deltaShift;
-        if (false) console.log(state.step, "DELTAC[" + b + "]", n, stack);
-        for (let i = 0; i < n; i++) {
+        if (false) console.log(state.step, "DELTAC[" + b + "]", n2, stack);
+        for (let i = 0; i < n2; i++) {
           const c = stack.pop();
           const arg = stack.pop();
           const appem = base + ((arg & 240) >> 4);
@@ -32255,11 +32255,11 @@ var require_opentype = __commonJS({
         }
       }
       function SROUND(state) {
-        let n = state.stack.pop();
-        if (false) console.log(state.step, "SROUND[]", n);
+        let n2 = state.stack.pop();
+        if (false) console.log(state.step, "SROUND[]", n2);
         state.round = roundSuper;
         let period;
-        switch (n & 192) {
+        switch (n2 & 192) {
           case 0:
             period = 0.5;
             break;
@@ -32273,7 +32273,7 @@ var require_opentype = __commonJS({
             throw new Error("invalid SROUND value");
         }
         state.srPeriod = period;
-        switch (n & 48) {
+        switch (n2 & 48) {
           case 0:
             state.srPhase = 0;
             break;
@@ -32289,16 +32289,16 @@ var require_opentype = __commonJS({
           default:
             throw new Error("invalid SROUND value");
         }
-        n &= 15;
-        if (n === 0) state.srThreshold = 0;
-        else state.srThreshold = (n / 8 - 0.5) * period;
+        n2 &= 15;
+        if (n2 === 0) state.srThreshold = 0;
+        else state.srThreshold = (n2 / 8 - 0.5) * period;
       }
       function S45ROUND(state) {
-        let n = state.stack.pop();
-        if (false) console.log(state.step, "S45ROUND[]", n);
+        let n2 = state.stack.pop();
+        if (false) console.log(state.step, "S45ROUND[]", n2);
         state.round = roundSuper;
         let period;
-        switch (n & 192) {
+        switch (n2 & 192) {
           case 0:
             period = Math.sqrt(2) / 2;
             break;
@@ -32312,7 +32312,7 @@ var require_opentype = __commonJS({
             throw new Error("invalid S45ROUND value");
         }
         state.srPeriod = period;
-        switch (n & 48) {
+        switch (n2 & 48) {
           case 0:
             state.srPhase = 0;
             break;
@@ -32328,9 +32328,9 @@ var require_opentype = __commonJS({
           default:
             throw new Error("invalid S45ROUND value");
         }
-        n &= 15;
-        if (n === 0) state.srThreshold = 0;
-        else state.srThreshold = (n / 8 - 0.5) * period;
+        n2 &= 15;
+        if (n2 === 0) state.srThreshold = 0;
+        else state.srThreshold = (n2 / 8 - 0.5) * period;
       }
       function ROFF(state) {
         if (false) console.log(state.step, "ROFF[]");
@@ -32345,8 +32345,8 @@ var require_opentype = __commonJS({
         state.round = roundDownToGrid;
       }
       function SCANCTRL(state) {
-        const n = state.stack.pop();
-        if (false) console.log(state.step, "SCANCTRL[]", n);
+        const n2 = state.stack.pop();
+        if (false) console.log(state.step, "SCANCTRL[]", n2);
       }
       function SDPVTL(a, state) {
         const stack = state.stack;
@@ -32400,8 +32400,8 @@ var require_opentype = __commonJS({
         stack.push(Math.min(e1, e2));
       }
       function SCANTYPE(state) {
-        const n = state.stack.pop();
-        if (false) console.log(state.step, "SCANTYPE[]", n);
+        const n2 = state.stack.pop();
+        if (false) console.log(state.step, "SCANTYPE[]", n2);
       }
       function INSTCTRL(state) {
         const s = state.stack.pop();
@@ -32418,20 +32418,20 @@ var require_opentype = __commonJS({
             throw new Error("invalid INSTCTRL[] selector");
         }
       }
-      function PUSHB(n, state) {
+      function PUSHB(n2, state) {
         const stack = state.stack;
         const prog = state.prog;
         let ip = state.ip;
-        if (false) console.log(state.step, "PUSHB[" + n + "]");
-        for (let i = 0; i < n; i++) stack.push(prog[++ip]);
+        if (false) console.log(state.step, "PUSHB[" + n2 + "]");
+        for (let i = 0; i < n2; i++) stack.push(prog[++ip]);
         state.ip = ip;
       }
-      function PUSHW(n, state) {
+      function PUSHW(n2, state) {
         let ip = state.ip;
         const prog = state.prog;
         const stack = state.stack;
-        if (false) console.log(state.ip, "PUSHW[" + n + "]");
-        for (let i = 0; i < n; i++) {
+        if (false) console.log(state.ip, "PUSHW[" + n2 + "]");
+        for (let i = 0; i < n2; i++) {
           let w = prog[++ip] << 8 | prog[++ip];
           if (w & 32768) w = -((w ^ 65535) + 1);
           stack.push(w);
@@ -35590,7 +35590,7 @@ var require_opentype = __commonJS({
 
 // src/main.ts
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname as dirname3, join as join4 } from "node:path";
+import { dirname as dirname3, join as join5 } from "node:path";
 
 // node_modules/@actions/core/lib/command.js
 import * as os from "os";
@@ -36313,12 +36313,12 @@ var ToolRunner = class extends events.EventEmitter {
   _processLineBuffer(data, strBuffer, onLine) {
     try {
       let s = strBuffer + data.toString();
-      let n = s.indexOf(os2.EOL);
-      while (n > -1) {
-        const line = s.substring(0, n);
+      let n2 = s.indexOf(os2.EOL);
+      while (n2 > -1) {
+        const line = s.substring(0, n2);
         onLine(line);
-        s = s.substring(n + os2.EOL.length);
-        n = s.indexOf(os2.EOL);
+        s = s.substring(n2 + os2.EOL.length);
+        n2 = s.indexOf(os2.EOL);
       }
       return s;
     } catch (err) {
@@ -36760,29 +36760,6 @@ function info(message) {
   process.stdout.write(message + os4.EOL);
 }
 
-// src/styles/classic/assets.ts
-var import_opentype = __toESM(require_opentype(), 1);
-import { readFileSync } from "node:fs";
-import { join as join3 } from "node:path";
-function loadAssets(dir) {
-  const font = readFileSync(join3(dir, "font/Gaegu-Bold.ttf"));
-  const own = join3(dir, "classic");
-  const tag = JSON.parse(readFileSync(join3(own, "sheep/tag.json"), "utf8"));
-  const cache = /* @__PURE__ */ new Map();
-  return {
-    font: import_opentype.default.parse(new Uint8Array(font).buffer),
-    tagSpots: tag.stand,
-    image(path4) {
-      let base64 = cache.get(path4);
-      if (base64 === void 0) {
-        base64 = readFileSync(join3(own, path4)).toString("base64");
-        cache.set(path4, base64);
-      }
-      return base64;
-    }
-  };
-}
-
 // src/commit.ts
 var BOT = [
   "-c",
@@ -36808,6 +36785,46 @@ async function commitAndPush(files, cwd) {
 // src/config.ts
 import { isAbsolute, relative as relative2, resolve as resolve2, sep as sep2 } from "node:path";
 
+// src/flock.ts
+var SHAPES = ["lump", "loaf", "noodle"];
+var WOOLS = ["milky", "smudgy", "toasty", "dusty", "inky"];
+var ODDS = {
+  lump: { milky: 24, smudgy: 15, toasty: 9, dusty: 9, inky: 3 },
+  loaf: { milky: 10, smudgy: 6, toasty: 4, dusty: 4, inky: 1 },
+  noodle: { milky: 6, smudgy: 4, toasty: 2, dusty: 2, inky: 1 }
+};
+var FLOCK = SHAPES.flatMap((shape) => WOOLS.map((wool) => ({ shape, wool })));
+function hashOf(text) {
+  let hash = 2166136261;
+  for (const byte of new TextEncoder().encode(text.toLowerCase())) hash = Math.imul(hash ^ byte, 16777619);
+  return hash >>> 0;
+}
+function sheepOf(username) {
+  let left = hashOf(username) % 100;
+  for (const breed of FLOCK) {
+    left -= ODDS[breed.shape][breed.wool];
+    if (left < 0) return breed;
+  }
+  throw new Error("ODDS has to add up to 100.");
+}
+function breedName({ shape, wool }) {
+  return [wool, shape].map((word) => word.charAt(0).toUpperCase() + word.slice(1)).join(" ");
+}
+
+// src/background.ts
+var BACKGROUNDS = ["field", "ranch", "hill", "pond"];
+function shuffled(username, round2) {
+  const rank = (background) => hashOf(`${username}/${round2}/${background}`);
+  return [...BACKGROUNDS].sort((a, b) => rank(a) - rank(b));
+}
+function backgroundOn(username, today) {
+  const day = Date.parse(`${today}T00:00:00Z`) / 864e5;
+  const round2 = Math.floor(day / BACKGROUNDS.length);
+  const order = shuffled(username, round2);
+  if (order[0] === shuffled(username, round2 - 1).at(-1)) order.splice(0, 2, order[1], order[0]);
+  return order[day % BACKGROUNDS.length];
+}
+
 // src/styles/classic/render.ts
 var COLORS = ["green", "mustard", "navy", "pink", "purple", "sky", "rainbow"];
 var WIDTH = 840;
@@ -36828,7 +36845,7 @@ var TITLE = {
   dirty: "a dirty sheep",
   sulky: "a sulky sheep"
 };
-var round = (n) => Number(n.toFixed(2));
+var round = (n2) => Number(n2.toFixed(2));
 var LINE_MAX = 12;
 var NAME_MAX = LINE_MAX * 2;
 var segmenter = new Intl.Segmenter("ko", { granularity: "grapheme" });
@@ -36875,11 +36892,11 @@ function pathData(commands) {
       steps.push(end[0] - x, end[1] - y);
     }
     const letter = c.type.toLowerCase();
-    if (letter !== "m" && steps.every((n) => n === 0)) continue;
-    const numbers = steps.map((n) => String(n / 100).replace(/^(-?)0\./, "$1."));
+    if (letter !== "m" && steps.every((n2) => n2 === 0)) continue;
+    const numbers = steps.map((n2) => String(n2 / 100).replace(/^(-?)0\./, "$1."));
     if (letter !== previous) d += letter;
     else if (!numbers[0]?.startsWith("-")) d += " ";
-    d += numbers.reduce((all, n) => all + (n.startsWith("-") ? n : ` ${n}`));
+    d += numbers.reduce((all, n2) => all + (n2.startsWith("-") ? n2 : ` ${n2}`));
     previous = letter === "m" ? "" : letter;
     [x, y] = end;
     if (letter === "m") [startX, startY] = end;
@@ -36984,7 +37001,9 @@ ${bubble(state, assets.font)}
 }
 
 // src/config.ts
+var STYLES = ["classic", "felt"];
 var CHOICES = COLORS.filter((c) => c !== "rainbow");
+var BACKGROUND_CHOICES = ["random", ...BACKGROUNDS];
 function readConfig(input, workspace) {
   const username = input("username");
   if (!/^[a-z\d][\w-]*$/i.test(username)) {
@@ -36996,6 +37015,8 @@ function readConfig(input, workspace) {
   } catch {
     throw new Error(`timezone: "${timezone}" is not a time zone. Use a name such as Asia/Seoul or UTC.`);
   }
+  const style = oneOf("style", input("style") || "classic", STYLES);
+  const background = input("background");
   const color = input("color") || "navy";
   if (!isColor(color)) {
     const why = color === "rainbow" ? "has to be earned with 182 commit days" : "is not a color";
@@ -37008,11 +37029,18 @@ function readConfig(input, workspace) {
     username,
     name: input("name") || username,
     timezone,
+    style,
+    background: background ? oneOf("background", background, BACKGROUND_CHOICES) : null,
     color,
     dayFile,
     nightFile: dayFile.replace(/\.svg$/i, (extension) => `-dark${extension}`),
     token
   };
+}
+function oneOf(setting, value, choices) {
+  const found = choices.find((choice) => choice === value);
+  if (!found) throw new Error(`${setting}: "${value}" is not a ${setting}. Choose one of ${choices.join(", ")}.`);
+  return found;
 }
 function isColor(color) {
   return CHOICES.includes(color);
@@ -37032,6 +37060,285 @@ function checkName(name, font) {
   if (missing.length > 0) {
     throw new Error(`name: the font has no letter for ${missing.join(" ")}. Set a different name.`);
   }
+}
+
+// src/styles/classic/assets.ts
+var import_opentype = __toESM(require_opentype(), 1);
+import { readFileSync } from "node:fs";
+import { join as join3 } from "node:path";
+function loadAssets(dir) {
+  const font = readFileSync(join3(dir, "font/Gaegu-Bold.ttf"));
+  const own = join3(dir, "classic");
+  const tag = JSON.parse(readFileSync(join3(own, "sheep/tag.json"), "utf8"));
+  const cache = /* @__PURE__ */ new Map();
+  return {
+    font: import_opentype.default.parse(new Uint8Array(font).buffer),
+    tagSpots: tag.stand,
+    image(path4) {
+      let base64 = cache.get(path4);
+      if (base64 === void 0) {
+        base64 = readFileSync(join3(own, path4)).toString("base64");
+        cache.set(path4, base64);
+      }
+      return base64;
+    }
+  };
+}
+
+// src/styles/felt/render.ts
+var COMMON = ["graze", "run", "jump"];
+var WIDTH2 = 830;
+var HEIGHT2 = 300;
+var GROUND = 268;
+var STAND = GROUND - 48.41;
+var ENTER = -87;
+var COMMON_AT = 213;
+var OWN_AT = { lump: 623, loaf: 553, noodle: 503 };
+var LEAVE = 963;
+var REST_AT = WIDTH2 / 2;
+var STEP_MS = 90;
+var DIRTY_STEP_MS = 130;
+var WALK_CUTS = 8;
+var HEAD_START = 2.5;
+var BUG = 44;
+var TRAIL = [4, 3, 2, 1];
+var SOCKS = ["far1", "far2", "slipped", "near"];
+var SAY_BEFORE = 400;
+var AWAY = "translate(-500px,0)";
+var DIM2 = ["R", "G", "B"].map((c) => `<feFunc${c} type="linear" slope=".86"/>`).join("");
+var TITLE2 = {
+  fluffy: "fluffy",
+  dusty: "a little dusty",
+  dirty: "dirty",
+  shorn: "freshly shorn",
+  sulky: "sulking"
+};
+function commonOn(today) {
+  const day = Date.parse(`${today}T00:00:00Z`) / 864e5;
+  return COMMON[day % COMMON.length];
+}
+function timeline({ breed, common, night, state, clothes }, { walk, shapes, sulk, on_hat }) {
+  if (state === "sulky") return { sheep: sulk.map(([ms, pose]) => [ms, REST_AT, STAND, 0, pose, 0]), bug: [] };
+  const { moves } = shapes[breed.shape];
+  const step = state === "dirty" ? DIRTY_STEP_MS : STEP_MS;
+  const [hatX, hatY] = clothes.includes("hat") ? on_hat : [0, 0];
+  const sheep = [];
+  const bug = [];
+  let x = ENTER;
+  let now = 0;
+  const add = ([ms, dx, dy, turn, pose, up]) => {
+    sheep.push([ms, x + dx, STAND + dy, turn, pose, up]);
+    now += ms;
+  };
+  const walkTo = (end) => {
+    for (let i = 0; x < end; i++, x += walk) add([step, 0, 0, 0, `walk${i % WALK_CUTS}`, 0]);
+  };
+  const act = ({ frames, fly, advance }) => {
+    if (fly) {
+      bug.push([now, -100, -100, 0, 0, 1]);
+      for (const [ms, dx, dy, ...rest] of fly) bug.push([ms, x + dx + hatX, STAND + dy + hatY, ...rest]);
+      bug.push([0, -100, -100, 0, 0, 1]);
+    }
+    frames.forEach(add);
+    x += advance;
+  };
+  walkTo(COMMON_AT);
+  act(moves[common]);
+  walkTo(OWN_AT[breed.shape]);
+  act(night && moves.own_night || state === "shorn" && moves.own_shorn || moves.own);
+  walkTo(LEAVE);
+  return { sheep, bug };
+}
+function talks({ state }, sheep) {
+  const walks = [];
+  let now = 0;
+  let walking = false;
+  for (const [ms, x, , , pose] of sheep) {
+    if (state === "sulky" && pose === "sulk_peek") return [[now + 250, now + 3250]];
+    const walk = pose.startsWith("walk");
+    if (walk && !walking) walks.push({ from: now, to: now, x });
+    walking = walk;
+    now += ms;
+    if (walk) walks.at(-1).to = now;
+  }
+  const [first, second] = walks;
+  if (!first) return [];
+  const out = [[first.to - 2900, first.to - 150]];
+  if (second && second.to - second.from > 4e3 && second.x < SAY_BEFORE) out.push([second.from + 600, second.from + 3600]);
+  return out;
+}
+function speech(sheep, times, left, top) {
+  const moves = [];
+  let total = 0;
+  for (const [ms, x] of sheep) {
+    moves.push([total, x]);
+    total += ms;
+  }
+  const marks = [[0, AWAY]];
+  for (const [from, to] of times) {
+    const inside = moves.map(([at]) => at).filter((at) => at > from && at < to);
+    const cuts = /* @__PURE__ */ new Set([from, from + 60, from + 120, ...inside, to - 100, to - 50]);
+    for (const at of [...cuts].sort((a, b) => a - b)) {
+      const size = at < from + 60 ? 0.6 : at < from + 120 ? 0.85 : at >= to - 50 ? 0.5 : at >= to - 100 ? 0.8 : 1;
+      const x = moves.findLast(([moved]) => moved <= at)[1];
+      marks.push([at, `translate(${n(x + left)}px,${n(top)}px)${size < 1 ? ` scale(${size})` : ""}`]);
+    }
+    marks.push([to, AWAY]);
+  }
+  return marks.map(([at, transform], i) => ({ ms: (marks[i + 1]?.[0] ?? total) - at, transform }));
+}
+var n = (value, digits = 1) => String(Number(value.toFixed(digits)));
+function keyframes(name, total, steps) {
+  let now = 0;
+  let last = "";
+  let body = "";
+  for (const { ms, transform } of steps) {
+    if (transform !== last) body += `${n(now / total * 100, 3)}%{transform:${transform}}`;
+    last = transform;
+    now += ms;
+  }
+  return `@keyframes ${name}{${body}}`;
+}
+function dress({ hat, socks }, left, clothes) {
+  let out = "";
+  if (clothes.includes("socks")) {
+    socks.forEach((sock, i) => {
+      if (!sock) return;
+      const [x, y, tilt, long] = sock;
+      out += `<use href="#k${i}" transform="translate(${n(left + x)} ${n(y)})${tilt ? `rotate(${n(tilt)})` : ""}${long < 1 ? `scale(1 ${n(long, 2)})` : ""}"/>`;
+    });
+  }
+  if (clothes.includes("hat")) {
+    const [x, y, tilt] = hat;
+    out += `<use href="#h" transform="translate(${n(left + x)} ${n(y)})rotate(${n(tilt)})"/>`;
+  }
+  return out;
+}
+function render2(scene, assets) {
+  const { breed, background, common, night, state, clothes, color } = scene;
+  const { cell, shapes, sulk, hat, sock, bubble: bubble2 } = assets.moves;
+  const [cellWidth, cellHeight] = cell;
+  const time = night ? "night" : "day";
+  const webp = (path4) => `data:image/webp;base64,${assets.image(path4)}`;
+  const folder = `sheep/${breed.shape}_${breed.wool}${night && breed.wool === "inky" ? "-night" : ""}/${state}`;
+  const { sheets, wear } = shapes[breed.shape];
+  const sulky = state === "sulky";
+  const rest = sulky ? "sulk" : "stand";
+  const cuts = /* @__PURE__ */ new Map();
+  let strip = "";
+  let worn = "";
+  let width = 0;
+  for (const sheet of sulky ? ["sulk"] : ["base", common, "own"]) {
+    const poses = sheets[sheet];
+    if (poses.length === 0) continue;
+    poses.forEach((pose, i) => {
+      if (!cuts.has(pose)) cuts.set(pose, width + i);
+      worn += dress(wear[pose], (width + i) * cellWidth, clothes);
+    });
+    strip += `<image x="${width * cellWidth}" width="${poses.length * cellWidth}" height="${cellHeight}" href="${webp(`${folder}/${sheet}.webp`)}"/>`;
+    width += poses.length;
+  }
+  const cut = (pose) => {
+    const at = cuts.get(pose);
+    if (at === void 0) throw new Error(`felt: no picture of ${breed.shape} for ${pose}.`);
+    return `translateX(${-at * cellWidth}px)`;
+  };
+  const picture = (id, [size, x, y], file) => `<image id="${id}" x="${-x}" y="${-y}" width="${size}" height="${size}" href="${webp(`clothes/${file}_${color}.webp`)}"/>`;
+  const wardrobe = [
+    ...clothes.includes("hat") ? [picture("h", hat, "hat")] : [],
+    ...clothes.includes("socks") ? SOCKS.map((kind, i) => picture(`k${i}`, sock, `sock_${kind}`)) : []
+  ].join("");
+  const { sheep, bug } = timeline(scene, assets.moves);
+  const total = sheep.reduce((sum, [ms]) => sum + ms, 0);
+  const shadow = (x, up) => `translate(${n(x)}px,${GROUND}px) scale(${n(1 - up / 75, 2)})`;
+  const seconds = total / 1e3;
+  const css = [
+    keyframes("x", total, sheep.map(([ms, x, y]) => ({ ms, transform: `translate(${n(x)}px,${n(y)}px)` }))),
+    keyframes("r", total, sheep.map(([ms, , , turn]) => ({ ms, transform: `rotate(${n(turn)}deg)` }))),
+    keyframes("c", total, sheep.map(([ms, , , , pose]) => ({ ms, transform: cut(pose) }))),
+    keyframes("s", total, sheep.map(([ms, x, , , , up]) => ({ ms, transform: shadow(x, up) })))
+  ];
+  if (sulky) {
+    const foot = GROUND - STAND;
+    const breath = (tall) => `translate(0px,${n(foot)}px) scale(${n(2 - tall, 3)},${n(tall, 3)}) translate(0px,${n(-foot)}px)`;
+    css.push(keyframes("q", total, sulk.map(([ms, , tall]) => ({ ms, transform: breath(tall) }))));
+  }
+  const [headX, headY] = wear[rest].hat;
+  const sayX = headX - cellWidth / 2 + (breed.shape === "noodle" ? 8 : 2);
+  const sayY = STAND - cellHeight / 2 + headY - (clothes.includes("hat") ? 29 : 11);
+  css.push(keyframes("t", total, speech(sheep, talks(scene, sheep), sayX, sayY)));
+  const [sayWidth, sayHeight, tailX, tailY] = bubble2[state].size;
+  if (bug.length > 0) {
+    const fly = ([ms, x, y, , turn, side]) => ({
+      ms,
+      transform: `translate(${n(x)}px,${n(y)}px)${turn || side !== 1 ? ` rotate(${turn}deg) scale(${side},1)` : ""}`
+    });
+    css.push(
+      keyframes("b", total, bug.map(fly)),
+      keyframes("w", total, bug.map(([ms, , , wing]) => ({ ms, transform: `translateX(${-wing * BUG}px)` })))
+    );
+  }
+  const trail = night ? TRAIL.map(
+    (i) => `<g class="b" style="animation-delay:${n(-HEAD_START + i * 0.05 - seconds, 2)}s"><circle cy="-4" r="${n(3.4 - i * 0.45, 2)}" fill="#ffe978" opacity="${n(0.42 - i * 0.08, 2)}"/></g>`
+  ).join("") : "";
+  const visitor = bug.length > 0 ? `${trail}<g class="b"><svg x="${-BUG / 2}" y="-39" width="${BUG}" height="${BUG}"><image class="w" width="${BUG * 3}" height="${BUG}" href="${webp(night ? "firefly.webp" : "butterfly.webp")}"/></svg></g>
+` : "";
+  const box = `x="${-cellWidth / 2}" y="${-cellHeight / 2}" width="${cellWidth}" height="${cellHeight}"`;
+  const dim = night ? `<filter id="n" filterUnits="userSpaceOnUse" ${box} color-interpolation-filters="sRGB"><feComponentTransfer>${DIM2}</feComponentTransfer></filter>` : "";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH2}" height="${HEIGHT2}" viewBox="0 0 ${WIDTH2} ${HEIGHT2}" role="img" aria-labelledby="t">
+<title id="t">git-baack: ${breedName(breed)}, ${TITLE2[state]} (${time})</title>
+<style>
+.x{transform:translate(${REST_AT}px,${n(STAND)}px)}.c{transform:${cut(rest)}}.s{transform:${shadow(REST_AT, 0)}}.b{transform:translate(-100px,-100px)}.t{transform:translate(${n(REST_AT + sayX)}px,${n(sayY)}px)}
+.x,.r,.c,.s,.b,.w,.q,.t{animation:x ${n(seconds, 2)}s ${-HEAD_START}s step-end infinite}.r{animation-name:r}.c{animation-name:c}.s{animation-name:s}.b{animation-name:b}.w{animation-name:w}.q{animation-name:q}.t{animation-name:t}
+${css.join("\n")}
+@media (prefers-reduced-motion:reduce){.x,.r,.c,.s,.b,.w,.q,.t{animation:none}}
+</style>
+<defs><clipPath id="o"><rect width="${WIDTH2}" height="${HEIGHT2}" rx="16"/></clipPath>${dim}${wardrobe}</defs>
+<g clip-path="url(#o)">
+<image width="${WIDTH2}" height="${HEIGHT2}" href="${webp(`background/${background}_${time}.webp`)}"/>
+<g class="s"><ellipse rx="56" ry="5" fill="${night ? "#0c1a14" : "#2d4a1e"}" opacity=".28"/></g>
+<g class="x"><g class="r"${night ? ' filter="url(#n)"' : ""}><g class="q"><svg ${box}><g class="c">${strip}${worn}</g></svg></g></g></g>
+${visitor}<image class="t" x="${n(-tailX)}" y="${-tailY}" width="${sayWidth}" height="${sayHeight}" href="${webp(`bubble/${state}.webp`)}"/>
+</g>
+</svg>
+`;
+}
+
+// src/styles/felt/assets.ts
+import { readFileSync as readFileSync2 } from "node:fs";
+import { join as join4 } from "node:path";
+function loadAssets2(dir) {
+  const own = join4(dir, "felt");
+  const cache = /* @__PURE__ */ new Map();
+  return {
+    moves: JSON.parse(readFileSync2(join4(own, "moves.json"), "utf8")),
+    image(path4) {
+      let base64 = cache.get(path4);
+      if (base64 === void 0) {
+        base64 = readFileSync2(join4(own, path4)).toString("base64");
+        cache.set(path4, base64);
+      }
+      return base64;
+    }
+  };
+}
+
+// src/draw.ts
+function draw(config, { state, clothes, rainbow }, today, dir) {
+  const look = { state, clothes, color: rainbow ? "rainbow" : config.color };
+  if (config.style === "classic") {
+    const assets2 = loadAssets(dir);
+    checkName(config.name, assets2.font);
+    const picture2 = (night) => render({ ...look, name: config.name, night }, assets2);
+    const ignored = config.background ? ' The classic style has only one background, so "background" was ignored.' : "";
+    return { day: picture2(false), night: picture2(true), note: `Style: classic.${ignored}` };
+  }
+  const breed = sheepOf(config.username);
+  const wanted = config.background ?? "random";
+  const background = wanted === "random" ? backgroundOn(config.username, today) : wanted;
+  const assets = loadAssets2(dir);
+  const picture = (night) => render2({ ...look, breed, background, common: commonOn(today), night }, assets);
+  return { day: picture(false), night: picture(true), note: `Style: felt. ${breedName(breed)}, background: ${background}.` };
 }
 
 // src/github.ts
@@ -37114,21 +37421,19 @@ async function run() {
   const workspace = process.env.GITHUB_WORKSPACE || process.cwd();
   const config = readConfig((name) => getInput(name), workspace);
   setSecret(config.token);
-  const assets = loadAssets(join4(import.meta.dirname, "..", "assets"));
-  checkName(config.name, assets.font);
   const days = await fetchContributions(config.username, config.token);
   const today = todayIn(config.timezone, /* @__PURE__ */ new Date());
-  const { state, clothes, rainbow } = sheepOn(days, today);
+  const sheep = sheepOn(days, today);
+  const { day, night, note } = draw(config, sheep, today, join5(import.meta.dirname, "..", "assets"));
   notice(
-    `${today}: ${state}, wearing ${clothes.join(", ") || "nothing"}. Commit days this year: ${daysThisYear(days, today)}. Days since the last one: ${restDays(days, today) ?? "over a year"}.`
+    `${today}: ${sheep.state}, wearing ${sheep.clothes.join(", ") || "nothing"}. Commit days this year: ${daysThisYear(days, today)}. Days since the last one: ${restDays(days, today) ?? "over a year"}. ${note}`
   );
-  const scene = { state, clothes, color: rainbow ? "rainbow" : config.color, name: config.name };
   const pictures = [
-    { file: config.dayFile, svg: render({ ...scene, night: false }, assets) },
-    { file: config.nightFile, svg: render({ ...scene, night: true }, assets) }
+    { file: config.dayFile, svg: day },
+    { file: config.nightFile, svg: night }
   ];
   for (const { file, svg } of pictures) {
-    const path4 = join4(workspace, file);
+    const path4 = join5(workspace, file);
     mkdirSync(dirname3(path4), { recursive: true });
     writeFileSync(path4, svg);
   }

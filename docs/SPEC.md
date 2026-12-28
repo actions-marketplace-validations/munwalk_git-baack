@@ -183,7 +183,9 @@ README에 아래를 추가한다. GitHub 테마가 밝으면 낮, 어두우면 �
 | 이름 | 기본값 | 설명 |
 |---|---|---|
 | `username` | 저장소 주인 | 누구의 기여를 볼지 |
-| `name` | `username` | 이름표에 적을 이름. 길면 두 줄로 나누고, 25자부터는 줄인다 |
+| `style` | `classic` | 양 버전. `classic`, `felt` |
+| `background` | `random` | 펠트 배경. `random`, `field`, `ranch`, `hill`, `pond`. classic이면 쓰지 않고, 안 쓴다고 알려준다 |
+| `name` | `username` | 이름표에 적을 이름. classic에서만 쓴다. 길면 두 줄로 나누고, 25자부터는 줄인다 |
 | `timezone` | `UTC` | 오늘을 정하는 시간대 |
 | `color` | `navy` | 옷 색. `rainbow`는 고를 수 없다 |
 | `output` | `sheep.svg` | 낮 그림을 저장할 위치. 밤 그림은 확장자 앞에 `-dark`를 붙여 같은 곳에 저장한다 (`sheep-dark.svg`). 저장소 밖은 거절 |
@@ -205,7 +207,7 @@ git-baack/
 ├ assets/
 │ ├ classic/     양, 옷, 들판, tag.json
 │ ├ pixel/       도트 양과 배경. 아직 쓰지 않는다
-│ ├ felt/        펠트 양 15마리의 다섯 상태, 옷, 말풍선, 배경, 움직임(moves.json). 아직 쓰지 않는다
+│ ├ felt/        펠트 양 15마리의 다섯 상태, 옷, 말풍선, 배경, 움직임(moves.json)
 │ └ font/        폰트
 ├ src/
 │ ├ main.ts      전체 순서
@@ -213,6 +215,8 @@ git-baack/
 │ ├ github.ts    기여 기록 가져오기
 │ ├ sheep.ts     상태, 털, 옷 계산 (순수 함수)
 │ ├ flock.ts     아이디로 양 15마리 중 하나 뽑기 (순수 함수)
+│ ├ background.ts  배경 이름과 날마다 바뀌는 랜덤 (순수 함수)
+│ ├ draw.ts      고른 스타일로 낮과 밤 그리기
 │ ├ commit.ts    바뀌었으면 커밋, 푸시
 │ └ styles/      classic, felt
 │   ├ render.ts  SVG 만들기 (순수 함수)
@@ -235,6 +239,7 @@ git-baack/
 - 삐지면 가운데에서 등을 돌린다. Noodle은 엎드려 목을 바닥에 늘어뜨린다. 옮겨 다니지 않고 꼬리 치기, 슬쩍 보기, 한숨만 한다
 - 모자와 양말은 따로 그려서 컷마다 얹는다. 자리는 `moves.json`의 `wear`에 있다
 - 말풍선은 classic과 같은 말을 한다. 걸을 때 한두 번, 삐지면 쳐다볼 때 3초쯤만 나온다. 움직임을 줄이면 계속 보인다. **이름은 넣지 않는다**
+- 랜덤 배경은 아이디와 날짜로 정한다. 나흘마다 네 배경이 한 번씩 나오고, 이틀 연속 같은 배경은 없다
 - 배경은 들판, 목장, 언덕, 연못가. 움직임을 줄이는 설정이면 가만히 서 있는다
 
 ### 기여 기록

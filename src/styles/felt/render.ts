@@ -1,10 +1,9 @@
 // 펠트 양 SVG 만들기. 걷기 → 공통행동 → 걷기 → 고유행동 → 걷기를 되풀이하고, 삐지면 한자리에 있다. 그림과 움직임은 scripts/felt.py가 만든다
+import type { Background } from '../../background.ts';
 import { type Breed, type Shape, breedName } from '../../flock.ts';
 import type { Clothing, State } from '../../sheep.ts';
 import type { Color } from '../classic/render.ts';
 
-export const BACKGROUNDS = ['field', 'ranch', 'hill', 'pond'] as const;
-export type Background = (typeof BACKGROUNDS)[number];
 
 /** 모든 양이 하는 행동 */
 export const COMMON = ['graze', 'run', 'jump'] as const;
