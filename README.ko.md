@@ -30,6 +30,22 @@ GitHub Action이라 서버도 가입도 필요 없어요. 하루에 한 번 내 
 
 둘 다 쓰려면 `picture: both`라고 적어요.
 
+### 낮과 밤
+
+보는 사람의 GitHub 테마가 밝으면 낮, 어두우면 밤 그림이 나와요.<br>
+실제 시각과는 상관없고, 두 그림 모두 저절로 만들어져서 따로 설정할 것은 없어요.
+
+<table>
+<tr>
+<th width="50%">밝은 테마: 낮</th>
+<th width="50%">어두운 테마: 밤</th>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/classic-day.svg" alt="낮 들판에 서 있는 펠트 양" width="100%"></td>
+<td width="50%"><img src="docs/images/classic-night.svg" alt="밤 들판에 서 있는 펠트 양" width="100%"></td>
+</tr>
+</table>
+
 **함께 보는 설명:** [양이 자라는 규칙](#양이-자라는-규칙) · [설치 방법](#설치-방법) · [설정](#설정) · [안 될 때](#안-될-때)
 
 ---
