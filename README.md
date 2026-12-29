@@ -30,6 +30,22 @@ Use one, or use both. Click a picture to read more.
 
 To use both, write `picture: both`.
 
+### Day and night
+
+People using GitHub's light theme see the day picture, and people using the dark theme see the night one.<br>
+It doesn't depend on the time of day. Both pictures are made for you, so there is nothing to set.
+
+<table>
+<tr>
+<th width="50%">Light theme: day</th>
+<th width="50%">Dark theme: night</th>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/classic-day.svg" alt="A felt sheep standing in a meadow by day" width="100%"></td>
+<td width="50%"><img src="docs/images/classic-night.svg" alt="A felt sheep standing in a meadow at night" width="100%"></td>
+</tr>
+</table>
+
 **For both pictures:** [How your sheep grows](#how-your-sheep-grows) · [Install](#install) · [Settings](#settings) · [Troubleshooting](#troubleshooting)
 
 ---
